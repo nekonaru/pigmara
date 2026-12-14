@@ -1,0 +1,406 @@
+import 'package:flutter/material.dart';
+
+import '../../app.dart';
+import '../../data/app_state.dart';
+import '../theme.dart';
+import '../widgets/chunky_button.dart';
+import '../widgets/pills.dart';
+import 'daily_reward_dialog.dart';
+import 'purchase_helper.dart';
+
+class ShopScreen extends StatelessWidget {
+  const ShopScreen({super.key});
+
+  Future<void> _demoBuy(
+    BuildContext context,
+    AppState app, {
+    required String title,
+    required String price,
+    required VoidCallback grant,
+  }) async {
+    final ok = await confirmDemoPurchase(context, title: title, price: price);
+    if (!context.mounted || !ok) return;
+    grant();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$title unlocked', style: bodyStyle(color: Colors.white)),
+        backgroundColor: PigTheme.mint,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final save = app.save;
+    return Scaffold(
+      backgroundColor: PigTheme.cream,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.arrow_back_rounded,
+                          color: PigTheme.cocoa),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('Shop', style: titleStyle(size: 24)),
+                  const Spacer(),
+                  CoinPill(coins: save.coins),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const SectionTitle(title: 'Coin packs'),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ShopTile(
+                          title: '500 coins',
+                          subtitle: r'$0.99',
+                          icon: Icons.monetization_on_rounded,
+                          color: PigTheme.honey,
+                          onTap: () => _demoBuy(
+                            context,
+                            app,
+                            title: '500 coins',
+                            price: r'$0.99',
+                            grant: () => app.addCoins(500),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ShopTile(
+                          title: '1 500 coins',
+                          subtitle: r'$2.99',
+                          icon: Icons.monetization_on_rounded,
+                          color: PigTheme.honey,
+                          highlight: true,
+                          onTap: () => _demoBuy(
+                            context,
+                            app,
+                            title: '1 500 coins',
+                            price: r'$2.99',
+                            grant: () => app.addCoins(1500),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ShopTile(
+                          title: '5 000 coins',
+                          subtitle: r'$7.99',
+                          icon: Icons.monetization_on_rounded,
+                          color: PigTheme.honey,
+                          onTap: () => _demoBuy(
+                            context,
+                            app,
+                            title: '5 000 coins',
+                            price: r'$7.99',
+                            grant: () => app.addCoins(5000),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  const SectionTitle(title: 'Hearts'),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ShopTile(
+                          title: '5 hearts',
+                          subtitle: '300 coins',
+                          icon: Icons.favorite_rounded,
+                          color: PigTheme.coral,
+                          onTap: () {
+                            if (app.spendCoins(300)) app.refillHearts();
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ShopTile(
+                          title: 'Infinite hearts',
+                          subtitle: '1 hour · demo',
+                          icon: Icons.favorite_border_rounded,
+                          color: PigTheme.coral,
+                          onTap: () => _demoBuy(
+                            context,
+                            app,
+                            title: 'Infinite hearts (1h)',
+                            price: r'$1.99',
+                            grant: app.refillHearts,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  const SectionTitle(title: 'Boosters'),
+                  const SizedBox(height: 10),
+                  _BoosterRow(
+                    title: 'Add Column',
+                    icon: Icons.view_column_rounded,
+                    color: PigTheme.sky,
+                    count: app.boosterCount('addColumn'),
+                    price: 250,
+                    onBuy: () => app.buyBooster('addColumn', 250),
+                  ),
+                  _BoosterRow(
+                    title: 'Clear Column',
+                    icon: Icons.cleaning_services_rounded,
+                    color: PigTheme.lilac,
+                    count: app.boosterCount('clearColumn'),
+                    price: 400,
+                    onBuy: () => app.buyBooster('clearColumn', 400),
+                  ),
+                  _BoosterRow(
+                    title: 'Scissors',
+                    icon: Icons.content_cut_rounded,
+                    color: PigTheme.coral,
+                    count: app.boosterCount('scissors'),
+                    price: 400,
+                    onBuy: () => app.buyBooster('scissors', 400),
+                  ),
+                  const SizedBox(height: 18),
+                  const SectionTitle(title: 'Premium'),
+                  const SizedBox(height: 10),
+                  _PremiumRow(
+                    title: save.removeAds ? 'Ads removed' : 'Remove ads',
+                    subtitle: save.removeAds
+                        ? 'Thank you for supporting Pigmara'
+                        : r'$4.99 · demo',
+                    icon: Icons.block_rounded,
+                    color: PigTheme.mint,
+                    done: save.removeAds,
+                    onTap: () => _demoBuy(
+                      context,
+                      app,
+                      title: 'Remove ads',
+                      price: r'$4.99',
+                      grant: app.enableRemoveAds,
+                    ),
+                  ),
+                  _PremiumRow(
+                    title: 'Battle Pass Premium',
+                    subtitle: save.battlePassPremium
+                        ? 'Premium track unlocked'
+                        : r'$9.99 · demo',
+                    icon: Icons.workspace_premium_rounded,
+                    color: PigTheme.lilac,
+                    done: save.battlePassPremium,
+                    onTap: () => _demoBuy(
+                      context,
+                      app,
+                      title: 'Battle Pass Premium',
+                      price: r'$9.99',
+                      grant: app.buyBattlePassPremium,
+                    ),
+                  ),
+                  _PremiumRow(
+                    title: 'Piggy Bank',
+                    subtitle: '${save.piggyBankCoins} coins saved',
+                    icon: Icons.savings_rounded,
+                    color: PigTheme.coral,
+                    onTap: () => showPiggyBank(context, app),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShopTile extends StatelessWidget {
+  const _ShopTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    this.highlight = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        decoration: BoxDecoration(
+          color: highlight ? color.withValues(alpha: 0.18) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: highlight
+                ? color
+                : PigTheme.cocoa.withValues(alpha: 0.06),
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 30),
+            const SizedBox(height: 6),
+            Text(title,
+                style: titleStyle(size: 12),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 2),
+            Text(subtitle, style: bodyStyle(size: 11)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BoosterRow extends StatelessWidget {
+  const _BoosterRow({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.count,
+    required this.price,
+    required this.onBuy,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final int count;
+  final int price;
+  final VoidCallback onBuy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: PigTheme.cocoa.withValues(alpha: 0.06), width: 2),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: Icon(icon, color: Colors.white, size: 22),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: titleStyle(size: 14)),
+                Text('Owned: $count', style: bodyStyle(size: 11)),
+              ],
+            ),
+          ),
+          ChunkyButton(
+            label: '$price',
+            color: PigTheme.honey,
+            height: 40,
+            fontSize: 13,
+            width: 96,
+            icon: const Icon(Icons.monetization_on_rounded,
+                color: Colors.white, size: 16),
+            onTap: onBuy,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PremiumRow extends StatelessWidget {
+  const _PremiumRow({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    this.done = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: PigTheme.cocoa.withValues(alpha: 0.06), width: 2),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: Icon(icon, color: Colors.white, size: 22),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: titleStyle(size: 14)),
+                  Text(subtitle, style: bodyStyle(size: 11)),
+                ],
+              ),
+            ),
+            Icon(
+              done ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+              color: done ? PigTheme.mint : PigTheme.cocoaSoft,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

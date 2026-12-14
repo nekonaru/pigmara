@@ -1,0 +1,458 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../data/app_state.dart';
+import '../theme.dart';
+import '../widgets/chunky_button.dart';
+
+Future<T?> showGameDialog<T>(BuildContext context, Widget child) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: false,
+    barrierLabel: 'dialog',
+    barrierColor: PigTheme.cocoa.withValues(alpha: 0.55),
+    transitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (context, animation, secondaryAnimation) => child,
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final curved =
+          CurvedAnimation(parent: animation, curve: Curves.easeOutBack);
+      return FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.85, end: 1).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+class StarsRow extends StatelessWidget {
+  const StarsRow({super.key, required this.stars, this.size = 52});
+
+  final int stars;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < 3; i++)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: size * 0.06),
+            child: Icon(
+              i < stars ? Icons.star_rounded : Icons.star_rounded,
+              size: size + (i == 1 ? 6 : 0),
+              color: i < stars
+                  ? PigTheme.honey
+                  : PigTheme.cocoa.withValues(alpha: 0.15),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class CoinRewardRow extends StatelessWidget {
+  const CoinRewardRow({super.key, required this.coins});
+
+  final int coins;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.monetization_on_rounded, color: PigTheme.honey, size: 28),
+        const SizedBox(width: 6),
+        Text('+$coins', style: titleStyle(size: 24)),
+      ],
+    );
+  }
+}
+
+class WinPopup extends StatelessWidget {
+  const WinPopup({
+    super.key,
+    required this.level,
+    required this.stars,
+    required this.coins,
+    required this.onNext,
+    required this.onHome,
+  });
+
+  final int level;
+  final int stars;
+  final int coins;
+  final VoidCallback onNext;
+  final VoidCallback onHome;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: SoftCard(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('LEVEL $level CLEARED',
+                  style: titleStyle(size: 13, color: PigTheme.coral)),
+              const SizedBox(height: 6),
+              Text('Wool collected!', style: titleStyle(size: 26)),
+              const SizedBox(height: 10),
+              StarsRow(stars: stars),
+              const SizedBox(height: 14),
+              CoinRewardRow(coins: coins),
+              const SizedBox(height: 18),
+              ChunkyButton(
+                label: 'NEXT LEVEL',
+                color: PigTheme.mint,
+                width: 260,
+                onTap: onNext,
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: onHome,
+                child: Text('Back to home',
+                    style: bodyStyle(color: PigTheme.cocoaSoft)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class FailPopup extends StatelessWidget {
+  const FailPopup({
+    super.key,
+    required this.onRetry,
+    required this.onRevive,
+    required this.onHome,
+    required this.canRevive,
+    this.reviveCostLabel = 'Watch demo ad',
+  });
+
+  final VoidCallback onRetry;
+  final VoidCallback onRevive;
+  final VoidCallback onHome;
+  final bool canRevive;
+  final String reviveCostLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: SoftCard(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Stockroom jammed!', style: titleStyle(size: 24)),
+              const SizedBox(height: 6),
+              Text(
+                'No column can take that yarn.',
+                style: bodyStyle(),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 18),
+              ChunkyButton(
+                label: 'RETRY',
+                color: PigTheme.coral,
+                width: 260,
+                icon: const Icon(Icons.favorite_rounded,
+                    color: Colors.white, size: 20),
+                onTap: onRetry,
+              ),
+              const SizedBox(height: 10),
+              ChunkyButton(
+                label: canRevive ? 'REVIVE' : 'NO REVIVE LEFT',
+                color: PigTheme.mint,
+                width: 260,
+                enabled: canRevive,
+                icon: const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 20),
+                onTap: onRevive,
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: onHome,
+                child: Text('Quit level',
+                    style: bodyStyle(color: PigTheme.cocoaSoft)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PausePopup extends StatelessWidget {
+  const PausePopup({
+    super.key,
+    required this.app,
+    required this.onResume,
+    required this.onRestart,
+    required this.onQuit,
+  });
+
+  final AppState app;
+  final VoidCallback onResume;
+  final VoidCallback onRestart;
+  final VoidCallback onQuit;
+
+  @override
+  Widget build(BuildContext context) {
+    final save = app.save;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: SoftCard(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Paused', style: titleStyle(size: 26)),
+              const SizedBox(height: 14),
+              _ToggleRow(
+                label: 'Sound',
+                icon: save.soundOn
+                    ? Icons.volume_up_rounded
+                    : Icons.volume_off_rounded,
+                value: save.soundOn,
+                onTap: app.toggleSound,
+              ),
+              _ToggleRow(
+                label: 'Music',
+                icon: Icons.music_note_rounded,
+                value: save.musicOn,
+                onTap: app.toggleMusic,
+              ),
+              _ToggleRow(
+                label: 'Vibration',
+                icon: Icons.vibration_rounded,
+                value: save.vibrateOn,
+                onTap: app.toggleVibrate,
+              ),
+              const SizedBox(height: 12),
+              ChunkyButton(
+                label: 'RESUME',
+                color: PigTheme.mint,
+                width: 240,
+                onTap: onResume,
+              ),
+              const SizedBox(height: 10),
+              ChunkyButton(
+                label: 'RESTART',
+                color: PigTheme.honey,
+                width: 240,
+                height: 50,
+                fontSize: 17,
+                onTap: onRestart,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: onQuit,
+                child: Text('Quit level',
+                    style: bodyStyle(color: PigTheme.cocoaSoft)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({
+    required this.label,
+    required this.icon,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        child: Row(
+          children: [
+            Icon(icon, color: PigTheme.cocoa, size: 22),
+            const SizedBox(width: 10),
+            Expanded(child: Text(label, style: bodyStyle(size: 16, color: PigTheme.cocoa))),
+            Container(
+              width: 46,
+              height: 26,
+              decoration: BoxDecoration(
+                color: value ? PigTheme.mint : PigTheme.cocoa.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 150),
+                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  margin: const EdgeInsets.all(3),
+                  width: 20,
+                  height: 20,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Clearly labelled placeholder for a rewarded ad.
+class DemoAdDialog extends StatefulWidget {
+  const DemoAdDialog({super.key, this.seconds = 3});
+
+  final int seconds;
+
+  @override
+  State<DemoAdDialog> createState() => _DemoAdDialogState();
+}
+
+class _DemoAdDialogState extends State<DemoAdDialog> {
+  late int _left = widget.seconds;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      setState(() => _left--);
+      if (_left <= 0) timer.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: SoftCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                height: 150,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [PigTheme.lilac, PigTheme.sky],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Center(
+                  child: Icon(Icons.movie_rounded,
+                      size: 54, color: Colors.white70),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text('Demo ad placeholder',
+                  style: titleStyle(size: 18)),
+              const SizedBox(height: 4),
+              Text(
+                'Pigmara ships without ad SDKs. This stand-in keeps the reward flow.',
+                style: bodyStyle(size: 13),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 14),
+              ChunkyButton(
+                label: _left > 0 ? 'Please wait $_left' : 'CLAIM REWARD',
+                color: _left > 0 ? PigTheme.honey : PigTheme.mint,
+                enabled: _left <= 0,
+                width: 240,
+                onTap: () => Navigator.of(context).pop(true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NoHeartsPopup extends StatelessWidget {
+  const NoHeartsPopup({
+    super.key,
+    required this.app,
+    required this.onClose,
+  });
+
+  final AppState app;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = app.timeToNextHeart;
+    final label = next == null
+        ? 'Full'
+        : '${next.inMinutes.toString().padLeft(2, '0')}:'
+            '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: SoftCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.favorite_rounded,
+                  color: PigTheme.coral, size: 46),
+              const SizedBox(height: 8),
+              Text('No hearts left', style: titleStyle(size: 24)),
+              const SizedBox(height: 4),
+              Text('Next heart in $label', style: bodyStyle()),
+              const SizedBox(height: 16),
+              ChunkyButton(
+                label: 'REFILL 5 HEARTS',
+                color: PigTheme.coral,
+                width: 250,
+                fontSize: 16,
+                onTap: () {
+                  if (app.spendCoins(300)) {
+                    app.refillHearts();
+                    onClose();
+                  }
+                },
+              ),
+              TextButton(
+                onPressed: onClose,
+                child: Text('Later', style: bodyStyle()),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

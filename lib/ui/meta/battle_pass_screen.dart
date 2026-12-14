@@ -1,0 +1,343 @@
+import 'package:flutter/material.dart';
+
+import '../../app.dart';
+import '../theme.dart';
+import '../widgets/chunky_button.dart';
+import 'purchase_helper.dart';
+
+class _BpReward {
+  const _BpReward({
+    required this.label,
+    this.coins = 0,
+    this.booster,
+    this.cardTokens = 0,
+  });
+
+  final String label;
+  final int coins;
+  final String? booster;
+  final int cardTokens;
+}
+
+const List<_BpReward> _freeRewards = [
+  _BpReward(label: '50 coins', coins: 50),
+  _BpReward(label: 'Scissors x1', booster: 'scissors'),
+  _BpReward(label: '80 coins', coins: 80),
+  _BpReward(label: 'Card token', cardTokens: 1),
+  _BpReward(label: '120 coins', coins: 120),
+  _BpReward(label: 'Add Column x1', booster: 'addColumn'),
+  _BpReward(label: '150 coins', coins: 150),
+  _BpReward(label: 'Card token', cardTokens: 1),
+  _BpReward(label: '200 coins', coins: 200),
+  _BpReward(label: 'Clear Column x1', booster: 'clearColumn'),
+];
+
+const List<_BpReward> _premiumRewards = [
+  _BpReward(label: '150 coins', coins: 150),
+  _BpReward(label: 'Card token', cardTokens: 1),
+  _BpReward(label: '200 coins', coins: 200),
+  _BpReward(label: 'Scissors x2', booster: 'scissors'),
+  _BpReward(label: '300 coins', coins: 300),
+  _BpReward(label: 'Card token', cardTokens: 1),
+  _BpReward(label: '400 coins', coins: 400),
+  _BpReward(label: 'Add Column x2', booster: 'addColumn'),
+  _BpReward(label: '500 coins', coins: 500),
+  _BpReward(label: 'Card token x2', cardTokens: 2),
+];
+
+class BattlePassScreen extends StatelessWidget {
+  const BattlePassScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final save = app.save;
+    final tier = app.battlePassTier;
+    final xpInTier = save.battlePassXp % 50;
+
+    return Scaffold(
+      backgroundColor: PigTheme.cream,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.arrow_back_rounded,
+                          color: PigTheme.cocoa),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('Battle Pass', style: titleStyle(size: 24)),
+                  const Spacer(),
+                  if (save.battlePassPremium)
+                    const Icon(Icons.workspace_premium_rounded,
+                        color: PigTheme.honey, size: 28),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [PigTheme.lilac, PigTheme.sky],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Tier $tier',
+                                style: titleStyle(
+                                    size: 22, color: Colors.white)),
+                            const Spacer(),
+                            Text('$xpInTier / 50 XP',
+                                style: bodyStyle(
+                                    size: 13, color: Colors.white)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: xpInTier / 50,
+                            minHeight: 10,
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.3),
+                            valueColor: const AlwaysStoppedAnimation(
+                                Colors.white),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Earn 12 XP for every level you clear.',
+                          style: bodyStyle(size: 12, color: Colors.white),
+                        ),
+                        if (!save.battlePassPremium) ...[
+                          const SizedBox(height: 10),
+                          ChunkyButton(
+                            label: 'UNLOCK PREMIUM',
+                            color: PigTheme.honey,
+                            height: 46,
+                            fontSize: 14,
+                            onTap: () async {
+                              final ok = await confirmDemoPurchase(
+                                context,
+                                title: 'Battle Pass Premium',
+                                price: r'$9.99',
+                              );
+                              if (ok) app.buyBattlePassPremium();
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  for (var i = 0; i < _freeRewards.length; i++) ...[
+                    _TierRow(
+                      tier: i + 1,
+                      reached: tier > i,
+                      free: _freeRewards[i],
+                      premium: _premiumRewards[i],
+                      freeClaimed: save.battlePassClaimed.contains(i * 2),
+                      premiumClaimed:
+                          save.battlePassClaimed.contains(i * 2 + 1),
+                      premiumUnlocked: save.battlePassPremium,
+                      onClaimFree: () => app.claimBattlePassReward(
+                        i + 1,
+                        false,
+                        coins: _freeRewards[i].coins,
+                        booster: _freeRewards[i].booster,
+                        cardTokens: _freeRewards[i].cardTokens,
+                      ),
+                      onClaimPremium: () => app.claimBattlePassReward(
+                        i + 1,
+                        true,
+                        coins: _premiumRewards[i].coins,
+                        booster: _premiumRewards[i].booster,
+                        cardTokens: _premiumRewards[i].cardTokens,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TierRow extends StatelessWidget {
+  const _TierRow({
+    required this.tier,
+    required this.reached,
+    required this.free,
+    required this.premium,
+    required this.freeClaimed,
+    required this.premiumClaimed,
+    required this.premiumUnlocked,
+    required this.onClaimFree,
+    required this.onClaimPremium,
+  });
+
+  final int tier;
+  final bool reached;
+  final _BpReward free;
+  final _BpReward premium;
+  final bool freeClaimed;
+  final bool premiumClaimed;
+  final bool premiumUnlocked;
+  final VoidCallback onClaimFree;
+  final VoidCallback onClaimPremium;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: reached
+              ? PigTheme.lilac.withValues(alpha: 0.5)
+              : PigTheme.cocoa.withValues(alpha: 0.06),
+          width: 2,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: reached
+                  ? PigTheme.lilac
+                  : PigTheme.cocoa.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text('$tier',
+                  style: titleStyle(size: 14, color: Colors.white)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          _RewardChip(
+            reward: free,
+            claimed: freeClaimed,
+            enabled: reached && !freeClaimed,
+            color: PigTheme.mint,
+            onTap: onClaimFree,
+          ),
+          const SizedBox(width: 6),
+          _RewardChip(
+            reward: premium,
+            claimed: premiumClaimed,
+            enabled: reached && premiumUnlocked && !premiumClaimed,
+            color: PigTheme.honey,
+            premium: true,
+            onTap: onClaimPremium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RewardChip extends StatelessWidget {
+  const _RewardChip({
+    required this.reward,
+    required this.claimed,
+    required this.enabled,
+    required this.color,
+    required this.onTap,
+    this.premium = false,
+  });
+
+  final _BpReward reward;
+  final bool claimed;
+  final bool enabled;
+  final Color color;
+  final VoidCallback onTap;
+  final bool premium;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: Container(
+          height: 44,
+          decoration: BoxDecoration(
+            color: claimed
+                ? color.withValues(alpha: 0.25)
+                : enabled
+                    ? color.withValues(alpha: 0.18)
+                    : PigTheme.cocoa.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: premium
+                  ? PigTheme.honey.withValues(alpha: 0.6)
+                  : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              Icon(
+                claimed
+                    ? Icons.check_circle_rounded
+                    : premium
+                        ? Icons.workspace_premium_rounded
+                        : Icons.card_giftcard_rounded,
+                size: 15,
+                color: claimed
+                    ? color
+                    : enabled
+                        ? PigTheme.cocoa
+                        : PigTheme.cocoa.withValues(alpha: 0.3),
+              ),
+              const SizedBox(width: 3),
+              Expanded(
+                child: Text(
+                  reward.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: bodyStyle(
+                    size: 10,
+                    color: enabled || claimed
+                        ? PigTheme.cocoa
+                        : PigTheme.cocoa.withValues(alpha: 0.35),
+                    weight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
