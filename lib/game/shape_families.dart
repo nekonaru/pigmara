@@ -5,11 +5,7 @@ import '../core/surface_nets.dart';
 
 /// One primitive piece of a sculpture. The region index is a local color slot.
 class ShapePart {
-  const ShapePart({
-    required this.sdf,
-    required this.region,
-    this.blend = 0.10,
-  });
+  const ShapePart({required this.sdf, required this.region, this.blend = 0.10});
 
   final Sdf sdf;
   final int region;
@@ -63,7 +59,8 @@ class ShapeFamily {
 
 Vec3 _v(double x, double y, double z) => Vec3(x, y, z);
 
-double _jitter(math.Random rng, double amount) => (rng.nextDouble() * 2 - 1) * amount;
+double _jitter(math.Random rng, double amount) =>
+    (rng.nextDouble() * 2 - 1) * amount;
 
 // ---------------------------------------------------------------------------
 // Shape families. Each builder receives a random source for small variations.
@@ -97,15 +94,18 @@ ShapeFamily cake(math.Random rng) {
         blend: 0.05,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(-0.48, 0.10, 0.30), _v(-0.50, -0.12, 0.32), 0.075),
+        sdf: (p) =>
+            sdCapsule(p, _v(-0.48, 0.10, 0.30), _v(-0.50, -0.12, 0.32), 0.075),
         region: 1,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(0.40, 0.12, -0.34), _v(0.42, -0.10, -0.36), 0.07),
+        sdf: (p) =>
+            sdCapsule(p, _v(0.40, 0.12, -0.34), _v(0.42, -0.10, -0.36), 0.07),
         region: 1,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(0.14, 0.10, 0.50), _v(0.16, -0.14, 0.52), 0.065),
+        sdf: (p) =>
+            sdCapsule(p, _v(0.14, 0.10, 0.50), _v(0.16, -0.14, 0.52), 0.065),
         region: 1,
       ),
     ],
@@ -139,12 +139,24 @@ ShapeFamily cat(math.Random rng) {
         blend: 0.16,
       ),
       ShapePart(
-        sdf: (p) => sdRoundCone(p, _v(-earTilt, 0.62, 0.02), _v(-0.30, 0.90, 0.06), 0.16, 0.03),
+        sdf: (p) => sdRoundCone(
+          p,
+          _v(-earTilt, 0.62, 0.02),
+          _v(-0.30, 0.90, 0.06),
+          0.16,
+          0.03,
+        ),
         region: 1,
         blend: 0.08,
       ),
       ShapePart(
-        sdf: (p) => sdRoundCone(p, _v(earTilt, 0.62, 0.02), _v(0.30, 0.90, 0.06), 0.16, 0.03),
+        sdf: (p) => sdRoundCone(
+          p,
+          _v(earTilt, 0.62, 0.02),
+          _v(0.30, 0.90, 0.06),
+          0.16,
+          0.03,
+        ),
         region: 1,
         blend: 0.08,
       ),
@@ -159,7 +171,8 @@ ShapeFamily cat(math.Random rng) {
         blend: 0.03,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(0.32, -0.42, -0.12), _v(0.58, -0.08, -0.22), 0.085),
+        sdf: (p) =>
+            sdCapsule(p, _v(0.32, -0.42, -0.12), _v(0.58, -0.08, -0.22), 0.085),
         region: 4,
       ),
       ShapePart(
@@ -288,7 +301,8 @@ ShapeFamily mushroom(math.Random rng) {
         blend: 0.03,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(-0.42, -0.52, 0.05), _v(-0.55, -0.38, 0.08), 0.07),
+        sdf: (p) =>
+            sdCapsule(p, _v(-0.42, -0.52, 0.05), _v(-0.55, -0.38, 0.08), 0.07),
         region: 0,
       ),
     ],
@@ -303,10 +317,7 @@ ShapeFamily donut(math.Random rng) {
     extent: _v(0.95, 0.75, 0.95),
     regionCount: 4,
     parts: [
-      ShapePart(
-        sdf: (p) => sdTorus(p, _v(0, -0.04, 0), 0.46, 0.32),
-        region: 0,
-      ),
+      ShapePart(sdf: (p) => sdTorus(p, _v(0, -0.04, 0), 0.46, 0.32), region: 0),
       ShapePart(
         sdf: (p) => sdTorus(p.rotateY(twist), _v(0, 0.10, 0), 0.46, 0.24),
         region: 1,
@@ -328,7 +339,12 @@ ShapeFamily donut(math.Random rng) {
         blend: 0.02,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(-0.40, -0.12, -0.28), _v(-0.46, -0.26, -0.30), 0.09),
+        sdf: (p) => sdCapsule(
+          p,
+          _v(-0.40, -0.12, -0.28),
+          _v(-0.46, -0.26, -0.30),
+          0.09,
+        ),
         region: 1,
       ),
     ],
@@ -388,20 +404,25 @@ ShapeFamily flower(math.Random rng) {
   ];
   for (var i = 0; i < petals; i++) {
     final a = i * 2 * math.pi / petals;
-    parts.add(ShapePart(
-      sdf: (p) => sdEllipsoid(
-        p,
-        _v(math.cos(a) * 0.42, math.sin(a) * 0.42, 0.0),
-        _v(0.26, 0.16, 0.14),
+    parts.add(
+      ShapePart(
+        sdf: (p) => sdEllipsoid(
+          p,
+          _v(math.cos(a) * 0.42, math.sin(a) * 0.42, 0.0),
+          _v(0.26, 0.16, 0.14),
+        ),
+        region: 1 + (i % 2),
+        blend: 0.10,
       ),
-      region: 1 + (i % 2),
-      blend: 0.10,
-    ));
+    );
   }
-  parts.add(ShapePart(
-    sdf: (p) => sdCapsule(p, _v(0.05, -0.30, -0.05), _v(0.35, -0.70, -0.10), 0.06),
-    region: 3,
-  ));
+  parts.add(
+    ShapePart(
+      sdf: (p) =>
+          sdCapsule(p, _v(0.05, -0.30, -0.05), _v(0.35, -0.70, -0.10), 0.06),
+      region: 3,
+    ),
+  );
   return ShapeFamily(
     id: 'flower',
     name: 'Flower',
@@ -461,12 +482,24 @@ ShapeFamily bunny(math.Random rng) {
         blend: 0.14,
       ),
       ShapePart(
-        sdf: (p) => sdRoundCone(p, _v(-0.13, 0.48, 0), _v(-0.22 - earLean, 0.92, 0.02), 0.11, 0.05),
+        sdf: (p) => sdRoundCone(
+          p,
+          _v(-0.13, 0.48, 0),
+          _v(-0.22 - earLean, 0.92, 0.02),
+          0.11,
+          0.05,
+        ),
         region: 1,
         blend: 0.06,
       ),
       ShapePart(
-        sdf: (p) => sdRoundCone(p, _v(0.13, 0.48, 0), _v(0.20 + earLean, 0.94, 0.02), 0.11, 0.05),
+        sdf: (p) => sdRoundCone(
+          p,
+          _v(0.13, 0.48, 0),
+          _v(0.20 + earLean, 0.94, 0.02),
+          0.11,
+          0.05,
+        ),
         region: 1,
         blend: 0.06,
       ),
@@ -565,7 +598,8 @@ ShapeFamily duck(math.Random rng) {
         blend: 0.12,
       ),
       ShapePart(
-        sdf: (p) => sdRoundCone(p, _v(0, 0.22, 0.42), _v(0, 0.16, 0.62), 0.10, 0.03),
+        sdf: (p) =>
+            sdRoundCone(p, _v(0, 0.22, 0.42), _v(0, 0.16, 0.62), 0.10, 0.03),
         region: 1,
         blend: 0.04,
       ),
@@ -584,15 +618,22 @@ ShapeFamily duck(math.Random rng) {
         region: 3,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(0.12, -0.52, 0.10), _v(0.12, -0.62, 0.28), 0.05),
+        sdf: (p) =>
+            sdCapsule(p, _v(0.12, -0.52, 0.10), _v(0.12, -0.62, 0.28), 0.05),
         region: 3,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(-0.12, -0.52, 0.10), _v(-0.12, -0.62, 0.28), 0.05),
+        sdf: (p) =>
+            sdCapsule(p, _v(-0.12, -0.52, 0.10), _v(-0.12, -0.62, 0.28), 0.05),
         region: 3,
       ),
       ShapePart(
-        sdf: (p) => sdCapsule(p, _v(0.0, -0.10, -0.36), _v(0.0, 0.10 + tail, -0.52), 0.10),
+        sdf: (p) => sdCapsule(
+          p,
+          _v(0.0, -0.10, -0.36),
+          _v(0.0, 0.10 + tail, -0.52),
+          0.10,
+        ),
         region: 0,
       ),
     ],

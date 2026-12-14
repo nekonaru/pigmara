@@ -169,7 +169,11 @@ class LevelGenerator {
       final a = geometry.indices[t * 3];
       final b = geometry.indices[t * 3 + 1];
       final c = geometry.indices[t * 3 + 2];
-      for (final e in [<int>[a, b], <int>[b, c], <int>[c, a]]) {
+      for (final e in [
+        <int>[a, b],
+        <int>[b, c],
+        <int>[c, a],
+      ]) {
         final lo = math.min(e[0], e[1]);
         final hi = math.max(e[0], e[1]);
         final key = lo * 1000003 + hi;
@@ -204,10 +208,7 @@ class LevelGenerator {
     patches.sort((a, b) => b.triangles.length.compareTo(a.triangles.length));
 
     // Palette selection: distinct colors spread over the palette.
-    final colorCount = math.max(
-      spec.colorCount,
-      family.regionCount,
-    );
+    final colorCount = math.max(spec.colorCount, family.regionCount);
     final colors = <int>[];
     final used = <int>{};
     var pick = rng.nextInt(woolPalette.length);
@@ -223,7 +224,10 @@ class LevelGenerator {
     }
 
     // Distribute the yarn piece budget across patches.
-    final totalWeight = patches.fold<int>(0, (sum, p) => sum + p.triangles.length);
+    final totalWeight = patches.fold<int>(
+      0,
+      (sum, p) => sum + p.triangles.length,
+    );
     var assigned = 0;
     for (final patch in patches) {
       final share = patch.triangles.length / totalWeight;
@@ -284,7 +288,11 @@ class LevelGenerator {
       final candidates = surfaces.where((s) => s.triangles.length > 24).toList()
         ..sort((a, b) => b.triangles.length.compareTo(a.triangles.length));
       final chosen = <WoolSurface>[];
-      for (var i = 0; i < candidates.length && chosen.length < twinCount; i += 3) {
+      for (
+        var i = 0;
+        i < candidates.length && chosen.length < twinCount;
+        i += 3
+      ) {
         chosen.add(candidates[i]);
       }
       var nextId = surfaces.length;
@@ -296,8 +304,11 @@ class LevelGenerator {
         for (final t in outer.triangles) {
           final n = triangleNormals[t];
           for (var v = 0; v < 3; v++) {
-            final p = Vec3(pos[t * 9 + v * 3], pos[t * 9 + v * 3 + 1],
-                pos[t * 9 + v * 3 + 2]);
+            final p = Vec3(
+              pos[t * 9 + v * 3],
+              pos[t * 9 + v * 3 + 1],
+              pos[t * 9 + v * 3 + 2],
+            );
             final q = meshCenter + (p - meshCenter) * 0.94 - n * 0.012;
             pos
               ..add(q.x)
@@ -353,8 +364,16 @@ class LevelGenerator {
     var max = Vec3(-1e9, -1e9, -1e9);
     for (var i = 0; i < g.vertexCount; i++) {
       final v = _vertex(g, i);
-      min = Vec3(math.min(min.x, v.x), math.min(min.y, v.y), math.min(min.z, v.z));
-      max = Vec3(math.max(max.x, v.x), math.max(max.y, v.y), math.max(max.z, v.z));
+      min = Vec3(
+        math.min(min.x, v.x),
+        math.min(min.y, v.y),
+        math.min(min.z, v.z),
+      );
+      max = Vec3(
+        math.max(max.x, v.x),
+        math.max(max.y, v.y),
+        math.max(max.z, v.z),
+      );
     }
     return (min + max) * 0.5;
   }

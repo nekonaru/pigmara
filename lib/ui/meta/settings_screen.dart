@@ -61,13 +61,19 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.warning_rounded,
-                    color: PigTheme.coral, size: 44),
+                const Icon(
+                  Icons.warning_rounded,
+                  color: PigTheme.coral,
+                  size: 44,
+                ),
                 const SizedBox(height: 8),
                 Text('Reset progress?', style: titleStyle(size: 20)),
                 const SizedBox(height: 4),
-                Text('Every level, coin and card will be lost.',
-                    style: bodyStyle(size: 13), textAlign: TextAlign.center),
+                Text(
+                  'Every level, coin and card will be lost.',
+                  style: bodyStyle(size: 13),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 14),
                 ChunkyButton(
                   label: 'RESET',
@@ -110,8 +116,10 @@ class SettingsScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -207,8 +215,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Center(
-                    child: Text('Pigmara 1.0.0',
-                        style: bodyStyle(size: 12)),
+                    child: Text('Pigmara 1.0.0', style: bodyStyle(size: 12)),
                   ),
                   const SizedBox(height: 30),
                 ],
@@ -245,7 +252,9 @@ class _SettingTile extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-              color: PigTheme.cocoa.withValues(alpha: 0.06), width: 2),
+            color: PigTheme.cocoa.withValues(alpha: 0.06),
+            width: 2,
+          ),
         ),
         child: Row(
           children: [
@@ -263,8 +272,7 @@ class _SettingTile extends StatelessWidget {
               ),
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 150),
-                alignment:
-                    value ? Alignment.centerRight : Alignment.centerLeft,
+                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
                 child: Container(
                   margin: const EdgeInsets.all(3),
                   width: 20,
@@ -317,22 +325,27 @@ class _InfoTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon,
-                color: danger ? PigTheme.coral : PigTheme.cocoaSoft, size: 22),
+            Icon(
+              icon,
+              color: danger ? PigTheme.coral : PigTheme.cocoaSoft,
+              size: 22,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
                 style: titleStyle(
-                    size: 14,
-                    color: danger ? PigTheme.coral : PigTheme.cocoa),
+                  size: 14,
+                  color: danger ? PigTheme.coral : PigTheme.cocoa,
+                ),
               ),
             ),
-            if (trailing != null)
-              Text(trailing!, style: bodyStyle(size: 13)),
+            if (trailing != null) Text(trailing!, style: bodyStyle(size: 13)),
             if (onTap != null)
-              Icon(Icons.chevron_right_rounded,
-                  color: PigTheme.cocoa.withValues(alpha: 0.35)),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: PigTheme.cocoa.withValues(alpha: 0.35),
+              ),
           ],
         ),
       ),

@@ -103,8 +103,10 @@ class TravelScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -123,8 +125,11 @@ class TravelScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.photo_library_rounded,
-                            color: PigTheme.mint, size: 20),
+                        const Icon(
+                          Icons.photo_library_rounded,
+                          color: PigTheme.mint,
+                          size: 20,
+                        ),
                         const SizedBox(width: 5),
                         Text('$postcards', style: titleStyle(size: 14)),
                       ],
@@ -230,8 +235,11 @@ class _CityCard extends StatelessWidget {
             ),
           ),
           if (unlocked)
-            const Icon(Icons.sticky_note_2_rounded,
-                color: Colors.white70, size: 26),
+            const Icon(
+              Icons.sticky_note_2_rounded,
+              color: Colors.white70,
+              size: 26,
+            ),
         ],
       ),
     );

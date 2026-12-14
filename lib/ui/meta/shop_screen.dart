@@ -53,8 +53,10 @@ class ShopScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -262,9 +264,7 @@ class _ShopTile extends StatelessWidget {
           color: highlight ? color.withValues(alpha: 0.18) : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: highlight
-                ? color
-                : PigTheme.cocoa.withValues(alpha: 0.06),
+            color: highlight ? color : PigTheme.cocoa.withValues(alpha: 0.06),
             width: 2,
           ),
         ),
@@ -272,11 +272,13 @@ class _ShopTile extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 30),
             const SizedBox(height: 6),
-            Text(title,
-                style: titleStyle(size: 12),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              title,
+              style: titleStyle(size: 12),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             const SizedBox(height: 2),
             Text(subtitle, style: bodyStyle(size: 11)),
           ],
@@ -311,7 +313,10 @@ class _BoosterRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PigTheme.cocoa.withValues(alpha: 0.06), width: 2),
+        border: Border.all(
+          color: PigTheme.cocoa.withValues(alpha: 0.06),
+          width: 2,
+        ),
       ),
       child: Row(
         children: [
@@ -337,8 +342,11 @@ class _BoosterRow extends StatelessWidget {
             height: 40,
             fontSize: 13,
             width: 96,
-            icon: const Icon(Icons.monetization_on_rounded,
-                color: Colors.white, size: 16),
+            icon: const Icon(
+              Icons.monetization_on_rounded,
+              color: Colors.white,
+              size: 16,
+            ),
             onTap: onBuy,
           ),
         ],
@@ -374,7 +382,10 @@ class _PremiumRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: PigTheme.cocoa.withValues(alpha: 0.06), width: 2),
+          border: Border.all(
+            color: PigTheme.cocoa.withValues(alpha: 0.06),
+            width: 2,
+          ),
         ),
         child: Row(
           children: [

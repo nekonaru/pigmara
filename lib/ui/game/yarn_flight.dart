@@ -75,11 +75,7 @@ class _FlightPainter extends CustomPainter {
 
       // Yarn ball.
       final radius = 11.0 - 2 * t;
-      canvas.drawCircle(
-        pos,
-        radius,
-        Paint()..color = flight.color,
-      );
+      canvas.drawCircle(pos, radius, Paint()..color = flight.color);
       canvas.drawCircle(
         pos + const Offset(-3, -3),
         radius * 0.35,

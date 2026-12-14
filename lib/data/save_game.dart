@@ -12,11 +12,7 @@ class SaveGame {
   int currentLevel = 1;
   Map<int, int> starsByLevel = {};
 
-  Map<String, int> boosters = {
-    'addColumn': 3,
-    'clearColumn': 3,
-    'scissors': 3,
-  };
+  Map<String, int> boosters = {'addColumn': 3, 'clearColumn': 3, 'scissors': 3};
 
   int dailyDayIndex = 0;
   int? dailyClaimedAt;
@@ -39,30 +35,30 @@ class SaveGame {
   SaveGame copy() => SaveGame.fromJson(toJson());
 
   Map<String, dynamic> toJson() => {
-        'coins': coins,
-        'hearts': hearts,
-        'nextHeartAt': nextHeartAt,
-        'currentLevel': currentLevel,
-        'stars': starsByLevel.map((k, v) => MapEntry(k.toString(), v)),
-        'boosters': boosters,
-        'dailyDayIndex': dailyDayIndex,
-        'dailyClaimedAt': dailyClaimedAt,
-        'soundOn': soundOn,
-        'musicOn': musicOn,
-        'vibrateOn': vibrateOn,
-        'battlePassXp': battlePassXp,
-        'battlePassPremium': battlePassPremium,
-        'battlePassClaimed': battlePassClaimed,
-        'cardToken': cardToken,
-        'ownedCards': ownedCards,
-        'postcards': postcards,
-        'piggyBankCoins': piggyBankCoins,
-        'winningStreak': winningStreak,
-        'maxWinningStreak': maxWinningStreak,
-        'removeAds': removeAds,
-        'levelsWon': levelsWon,
-        'totalStars': totalStars,
-      };
+    'coins': coins,
+    'hearts': hearts,
+    'nextHeartAt': nextHeartAt,
+    'currentLevel': currentLevel,
+    'stars': starsByLevel.map((k, v) => MapEntry(k.toString(), v)),
+    'boosters': boosters,
+    'dailyDayIndex': dailyDayIndex,
+    'dailyClaimedAt': dailyClaimedAt,
+    'soundOn': soundOn,
+    'musicOn': musicOn,
+    'vibrateOn': vibrateOn,
+    'battlePassXp': battlePassXp,
+    'battlePassPremium': battlePassPremium,
+    'battlePassClaimed': battlePassClaimed,
+    'cardToken': cardToken,
+    'ownedCards': ownedCards,
+    'postcards': postcards,
+    'piggyBankCoins': piggyBankCoins,
+    'winningStreak': winningStreak,
+    'maxWinningStreak': maxWinningStreak,
+    'removeAds': removeAds,
+    'levelsWon': levelsWon,
+    'totalStars': totalStars,
+  };
 
   factory SaveGame.fromJson(Map<String, dynamic> json) {
     final g = SaveGame();
@@ -71,7 +67,9 @@ class SaveGame {
     g.nextHeartAt = (json['nextHeartAt'] as num?)?.toInt();
     g.currentLevel = (json['currentLevel'] as num?)?.toInt() ?? 1;
     final stars = json['stars'] as Map<String, dynamic>? ?? {};
-    g.starsByLevel = stars.map((k, v) => MapEntry(int.parse(k), (v as num).toInt()));
+    g.starsByLevel = stars.map(
+      (k, v) => MapEntry(int.parse(k), (v as num).toInt()),
+    );
     final boost = json['boosters'] as Map<String, dynamic>? ?? {};
     for (final entry in boost.entries) {
       g.boosters[entry.key] = (entry.value as num).toInt();

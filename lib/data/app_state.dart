@@ -92,8 +92,9 @@ class AppState extends ChangeNotifier {
     if (save.hearts <= 0) return false;
     save.hearts--;
     if (save.nextHeartAt == null && save.hearts < maxHearts) {
-      save.nextHeartAt =
-          DateTime.now().add(heartInterval).millisecondsSinceEpoch;
+      save.nextHeartAt = DateTime.now()
+          .add(heartInterval)
+          .millisecondsSinceEpoch;
     }
     _commit();
     return true;

@@ -35,9 +35,8 @@ class _ChameleonMascotState extends State<ChameleonMascot>
       height: widget.size,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (context, _) => CustomPaint(
-          painter: _ChameleonPainter(_controller.value),
-        ),
+        builder: (context, _) =>
+            CustomPaint(painter: _ChameleonPainter(_controller.value)),
       ),
     );
   }
@@ -62,7 +61,9 @@ class _ChameleonPainter extends CustomPainter {
       0.88,
     ).toColor();
     final bodyDark = HSLColor.fromColor(body)
-        .withLightness((HSLColor.fromColor(body).lightness - 0.15).clamp(0.0, 1.0))
+        .withLightness(
+          (HSLColor.fromColor(body).lightness - 0.15).clamp(0.0, 1.0),
+        )
         .toColor();
     final belly = Color.lerp(body, Colors.white, 0.55)!;
     final spot = HSLColor.fromColor(body)

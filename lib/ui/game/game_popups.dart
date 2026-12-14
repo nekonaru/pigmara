@@ -15,8 +15,10 @@ Future<T?> showGameDialog<T>(BuildContext context, Widget child) {
     transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (context, animation, secondaryAnimation) => child,
     transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved =
-          CurvedAnimation(parent: animation, curve: Curves.easeOutBack);
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutBack,
+      );
       return FadeTransition(
         opacity: animation,
         child: ScaleTransition(
@@ -100,8 +102,10 @@ class WinPopup extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('LEVEL $level CLEARED',
-                  style: titleStyle(size: 13, color: PigTheme.coral)),
+              Text(
+                'LEVEL $level CLEARED',
+                style: titleStyle(size: 13, color: PigTheme.coral),
+              ),
               const SizedBox(height: 6),
               Text('Wool collected!', style: titleStyle(size: 26)),
               const SizedBox(height: 10),
@@ -118,8 +122,10 @@ class WinPopup extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: onHome,
-                child: Text('Back to home',
-                    style: bodyStyle(color: PigTheme.cocoaSoft)),
+                child: Text(
+                  'Back to home',
+                  style: bodyStyle(color: PigTheme.cocoaSoft),
+                ),
               ),
             ],
           ),
@@ -167,8 +173,11 @@ class FailPopup extends StatelessWidget {
                 label: 'RETRY',
                 color: PigTheme.coral,
                 width: 260,
-                icon: const Icon(Icons.favorite_rounded,
-                    color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.favorite_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 onTap: onRetry,
               ),
               const SizedBox(height: 10),
@@ -177,15 +186,20 @@ class FailPopup extends StatelessWidget {
                 color: PigTheme.mint,
                 width: 260,
                 enabled: canRevive,
-                icon: const Icon(Icons.play_circle_fill_rounded,
-                    color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.play_circle_fill_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 onTap: onRevive,
               ),
               const SizedBox(height: 10),
               TextButton(
                 onPressed: onHome,
-                child: Text('Quit level',
-                    style: bodyStyle(color: PigTheme.cocoaSoft)),
+                child: Text(
+                  'Quit level',
+                  style: bodyStyle(color: PigTheme.cocoaSoft),
+                ),
               ),
             ],
           ),
@@ -261,8 +275,10 @@ class PausePopup extends StatelessWidget {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: onQuit,
-                child: Text('Quit level',
-                    style: bodyStyle(color: PigTheme.cocoaSoft)),
+                child: Text(
+                  'Quit level',
+                  style: bodyStyle(color: PigTheme.cocoaSoft),
+                ),
               ),
             ],
           ),
@@ -296,12 +312,19 @@ class _ToggleRow extends StatelessWidget {
           children: [
             Icon(icon, color: PigTheme.cocoa, size: 22),
             const SizedBox(width: 10),
-            Expanded(child: Text(label, style: bodyStyle(size: 16, color: PigTheme.cocoa))),
+            Expanded(
+              child: Text(
+                label,
+                style: bodyStyle(size: 16, color: PigTheme.cocoa),
+              ),
+            ),
             Container(
               width: 46,
               height: 26,
               decoration: BoxDecoration(
-                color: value ? PigTheme.mint : PigTheme.cocoa.withValues(alpha: 0.15),
+                color: value
+                    ? PigTheme.mint
+                    : PigTheme.cocoa.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(13),
               ),
               child: AnimatedAlign(
@@ -373,13 +396,15 @@ class _DemoAdDialogState extends State<DemoAdDialog> {
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Center(
-                  child: Icon(Icons.movie_rounded,
-                      size: 54, color: Colors.white70),
+                  child: Icon(
+                    Icons.movie_rounded,
+                    size: 54,
+                    color: Colors.white70,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              Text('Demo ad placeholder',
-                  style: titleStyle(size: 18)),
+              Text('Demo ad placeholder', style: titleStyle(size: 18)),
               const SizedBox(height: 4),
               Text(
                 'Pigmara ships without ad SDKs. This stand-in keeps the reward flow.',
@@ -403,11 +428,7 @@ class _DemoAdDialogState extends State<DemoAdDialog> {
 }
 
 class NoHeartsPopup extends StatelessWidget {
-  const NoHeartsPopup({
-    super.key,
-    required this.app,
-    required this.onClose,
-  });
+  const NoHeartsPopup({super.key, required this.app, required this.onClose});
 
   final AppState app;
   final VoidCallback onClose;
@@ -418,7 +439,7 @@ class NoHeartsPopup extends StatelessWidget {
     final label = next == null
         ? 'Full'
         : '${next.inMinutes.toString().padLeft(2, '0')}:'
-            '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
+              '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -426,8 +447,11 @@ class NoHeartsPopup extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.favorite_rounded,
-                  color: PigTheme.coral, size: 46),
+              const Icon(
+                Icons.favorite_rounded,
+                color: PigTheme.coral,
+                size: 46,
+              ),
               const SizedBox(height: 8),
               Text('No hearts left', style: titleStyle(size: 24)),
               const SizedBox(height: 4),

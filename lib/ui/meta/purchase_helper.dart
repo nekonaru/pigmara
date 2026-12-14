@@ -20,14 +20,25 @@ Future<bool> confirmDemoPurchase(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.shopping_bag_rounded,
-                  color: PigTheme.honey, size: 42),
+              const Icon(
+                Icons.shopping_bag_rounded,
+                color: PigTheme.honey,
+                size: 42,
+              ),
               const SizedBox(height: 8),
-              Text(title, style: titleStyle(size: 20), textAlign: TextAlign.center),
+              Text(
+                title,
+                style: titleStyle(size: 20),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 4),
               Text(price, style: titleStyle(size: 18, color: PigTheme.coral)),
               const SizedBox(height: 6),
-              Text(blurb, style: bodyStyle(size: 12), textAlign: TextAlign.center),
+              Text(
+                blurb,
+                style: bodyStyle(size: 12),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               ChunkyButton(
                 label: 'CONFIRM',

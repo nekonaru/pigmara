@@ -24,6 +24,7 @@ class DailyRewardDialog extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
           child: ConstrainedBox(
             constraints: BoxConstraints(
+              maxWidth: 380,
               maxHeight: MediaQuery.of(context).size.height - 90,
             ),
             child: SingleChildScrollView(

@@ -73,16 +73,21 @@ class BattlePassScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Text('Battle Pass', style: titleStyle(size: 24)),
                   const Spacer(),
                   if (save.battlePassPremium)
-                    const Icon(Icons.workspace_premium_rounded,
-                        color: PigTheme.honey, size: 28),
+                    const Icon(
+                      Icons.workspace_premium_rounded,
+                      color: PigTheme.honey,
+                      size: 28,
+                    ),
                 ],
               ),
             ),
@@ -105,13 +110,15 @@ class BattlePassScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Text('Tier $tier',
-                                style: titleStyle(
-                                    size: 22, color: Colors.white)),
+                            Text(
+                              'Tier $tier',
+                              style: titleStyle(size: 22, color: Colors.white),
+                            ),
                             const Spacer(),
-                            Text('$xpInTier / 50 XP',
-                                style: bodyStyle(
-                                    size: 13, color: Colors.white)),
+                            Text(
+                              '$xpInTier / 50 XP',
+                              style: bodyStyle(size: 13, color: Colors.white),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -120,10 +127,12 @@ class BattlePassScreen extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: xpInTier / 50,
                             minHeight: 10,
-                            backgroundColor:
-                                Colors.white.withValues(alpha: 0.3),
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.3,
+                            ),
                             valueColor: const AlwaysStoppedAnimation(
-                                Colors.white),
+                              Colors.white,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -159,8 +168,9 @@ class BattlePassScreen extends StatelessWidget {
                       free: _freeRewards[i],
                       premium: _premiumRewards[i],
                       freeClaimed: save.battlePassClaimed.contains(i * 2),
-                      premiumClaimed:
-                          save.battlePassClaimed.contains(i * 2 + 1),
+                      premiumClaimed: save.battlePassClaimed.contains(
+                        i * 2 + 1,
+                      ),
                       premiumUnlocked: save.battlePassPremium,
                       onClaimFree: () => app.claimBattlePassReward(
                         i + 1,
@@ -238,8 +248,10 @@ class _TierRow extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text('$tier',
-                  style: titleStyle(size: 14, color: Colors.white)),
+              child: Text(
+                '$tier',
+                style: titleStyle(size: 14, color: Colors.white),
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -293,8 +305,8 @@ class _RewardChip extends StatelessWidget {
             color: claimed
                 ? color.withValues(alpha: 0.25)
                 : enabled
-                    ? color.withValues(alpha: 0.18)
-                    : PigTheme.cocoa.withValues(alpha: 0.06),
+                ? color.withValues(alpha: 0.18)
+                : PigTheme.cocoa.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: premium
@@ -310,14 +322,14 @@ class _RewardChip extends StatelessWidget {
                 claimed
                     ? Icons.check_circle_rounded
                     : premium
-                        ? Icons.workspace_premium_rounded
-                        : Icons.card_giftcard_rounded,
+                    ? Icons.workspace_premium_rounded
+                    : Icons.card_giftcard_rounded,
                 size: 15,
                 color: claimed
                     ? color
                     : enabled
-                        ? PigTheme.cocoa
-                        : PigTheme.cocoa.withValues(alpha: 0.3),
+                    ? PigTheme.cocoa
+                    : PigTheme.cocoa.withValues(alpha: 0.3),
               ),
               const SizedBox(width: 3),
               Expanded(

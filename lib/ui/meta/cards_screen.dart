@@ -27,13 +27,20 @@ class CardsScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(card == null ? 'Duplicate card' : 'New card!',
-                    style: titleStyle(size: 20)),
+                Text(
+                  card == null ? 'Duplicate card' : 'New card!',
+                  style: titleStyle(size: 20),
+                ),
                 const SizedBox(height: 12),
                 CardTile(
-                  card: card ??
+                  card:
+                      card ??
                       const GameCard(
-                          id: 'dup', name: 'Coin bonus', colorId: 2, rarity: 1),
+                        id: 'dup',
+                        name: 'Coin bonus',
+                        colorId: 2,
+                        rarity: 1,
+                      ),
                   owned: true,
                   big: true,
                 ),
@@ -82,8 +89,10 @@ class CardsScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -102,11 +111,13 @@ class CardsScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.style_rounded,
-                            color: PigTheme.lilac, size: 20),
+                        const Icon(
+                          Icons.style_rounded,
+                          color: PigTheme.lilac,
+                          size: 20,
+                        ),
                         const SizedBox(width: 5),
-                        Text('${save.cardToken}',
-                            style: titleStyle(size: 14)),
+                        Text('${save.cardToken}', style: titleStyle(size: 14)),
                       ],
                     ),
                   ),
@@ -131,20 +142,24 @@ class CardsScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.auto_awesome_rounded,
-                                color: Colors.white, size: 26),
+                            const Icon(
+                              Icons.auto_awesome_rounded,
+                              color: Colors.white,
+                              size: 26,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Card packs',
                                 style: titleStyle(
-                                    size: 19, color: Colors.white),
+                                  size: 19,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                             Text(
                               '${owned.length}/${allCardIds.length}',
-                              style: titleStyle(
-                                  size: 14, color: Colors.white),
+                              style: titleStyle(size: 14, color: Colors.white),
                             ),
                           ],
                         ),
@@ -169,9 +184,10 @@ class CardsScreen extends StatelessWidget {
                                 height: 46,
                                 fontSize: 14,
                                 icon: const Icon(
-                                    Icons.monetization_on_rounded,
-                                    color: Colors.white,
-                                    size: 16),
+                                  Icons.monetization_on_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
                                 onTap: () => app.buyCardPack(),
                               ),
                             ),
@@ -197,8 +213,7 @@ class CardsScreen extends StatelessWidget {
                       childAspectRatio: 0.8,
                       children: [
                         for (final card in set.cards)
-                          CardTile(
-                              card: card, owned: owned.contains(card.id)),
+                          CardTile(card: card, owned: owned.contains(card.id)),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -257,9 +272,11 @@ class CardTile extends StatelessWidget {
           if (owned)
             YarnBall(color: color, size: big ? 64 : 30)
           else
-            Icon(Icons.question_mark_rounded,
-                color: PigTheme.cocoa.withValues(alpha: 0.35),
-                size: big ? 48 : 26),
+            Icon(
+              Icons.question_mark_rounded,
+              color: PigTheme.cocoa.withValues(alpha: 0.35),
+              size: big ? 48 : 26,
+            ),
           const SizedBox(height: 4),
           Text(
             owned ? card.name : '???',
@@ -274,11 +291,13 @@ class CardTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < card.rarity; i++)
-                Icon(Icons.star_rounded,
-                    size: big ? 16 : 8,
-                    color: owned
-                        ? Colors.white
-                        : PigTheme.cocoa.withValues(alpha: 0.2)),
+                Icon(
+                  Icons.star_rounded,
+                  size: big ? 16 : 8,
+                  color: owned
+                      ? Colors.white
+                      : PigTheme.cocoa.withValues(alpha: 0.2),
+                ),
             ],
           ),
         ],

@@ -13,9 +13,11 @@ double sdSphere(Vec3 p, Vec3 c, double r) => (p - c).length - r;
 double sdEllipsoid(Vec3 p, Vec3 c, Vec3 radii) {
   final q = p - c;
   final k0 = Vec3(q.x / radii.x, q.y / radii.y, q.z / radii.z).length;
-  final k1 = Vec3(q.x / (radii.x * radii.x), q.y / (radii.y * radii.y),
-          q.z / (radii.z * radii.z))
-      .length;
+  final k1 = Vec3(
+    q.x / (radii.x * radii.x),
+    q.y / (radii.y * radii.y),
+    q.z / (radii.z * radii.z),
+  ).length;
   if (k1 < 1e-9) return -math.min(radii.x, math.min(radii.y, radii.z));
   return k0 * (k0 - 1.0) / k1;
 }
@@ -74,9 +76,7 @@ double sdCylinderY(Vec3 p, Vec3 c, double radius, double halfHeight, double r) {
   final dy = q.y.abs() - halfHeight + r;
   final mx = math.max(dx, 0.0);
   final my = math.max(dy, 0.0);
-  return math.min(math.max(dx, dy), 0.0) +
-      math.sqrt(mx * mx + my * my) -
-      r;
+  return math.min(math.max(dx, dy), 0.0) + math.sqrt(mx * mx + my * my) - r;
 }
 
 double sdCone(Vec3 p, Vec3 c, double radius, double height, bool flip) {
@@ -153,17 +153,31 @@ class SurfaceNets {
       ..fillRange(0, resolution * resolution * resolution, -1);
     final verts = <double>[];
 
-    int cellIndex(int i, int j, int k) =>
-        (k * resolution + j) * resolution + i;
+    int cellIndex(int i, int j, int k) => (k * resolution + j) * resolution + i;
 
     const cornerOffsets = <List<int>>[
-      [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0],
-      [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1],
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 1, 0],
+      [1, 1, 0],
+      [0, 0, 1],
+      [1, 0, 1],
+      [0, 1, 1],
+      [1, 1, 1],
     ];
     const edges = <List<int>>[
-      [0, 1], [2, 3], [4, 5], [6, 7],
-      [0, 2], [1, 3], [4, 6], [5, 7],
-      [0, 4], [1, 5], [2, 6], [3, 7],
+      [0, 1],
+      [2, 3],
+      [4, 5],
+      [6, 7],
+      [0, 2],
+      [1, 3],
+      [4, 6],
+      [5, 7],
+      [0, 4],
+      [1, 5],
+      [2, 6],
+      [3, 7],
     ];
 
     for (var k = 0; k < resolution; k++) {
@@ -172,7 +186,8 @@ class SurfaceNets {
           final values = List<double>.filled(8, 0);
           for (var c = 0; c < 8; c++) {
             final off = cornerOffsets[c];
-            values[c] = samples[sampleIndex(i + off[0], j + off[1], k + off[2])];
+            values[c] =
+                samples[sampleIndex(i + off[0], j + off[1], k + off[2])];
           }
           var sum = Vec3.zero;
           var crossings = 0;
@@ -265,8 +280,10 @@ class SurfaceNets {
     final positions = Float32List.fromList(verts);
     final normals = Float32List(vertexCount * 3);
     for (var v = 0; v < vertexCount; v++) {
-      final n = _gradient(sdf,
-          Vec3(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]));
+      final n = _gradient(
+        sdf,
+        Vec3(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]),
+      );
       normals[v * 3] = n.x;
       normals[v * 3 + 1] = n.y;
       normals[v * 3 + 2] = n.z;
@@ -275,8 +292,11 @@ class SurfaceNets {
     // Orient every triangle so its winding agrees with the outward gradient.
     for (var t = 0; t < indices.length; t += 3) {
       final ia = indices[t], ib = indices[t + 1], ic = indices[t + 2];
-      Vec3 p(int idx) =>
-          Vec3(positions[idx * 3], positions[idx * 3 + 1], positions[idx * 3 + 2]);
+      Vec3 p(int idx) => Vec3(
+        positions[idx * 3],
+        positions[idx * 3 + 1],
+        positions[idx * 3 + 2],
+      );
       final a = p(ia), b = p(ib), c = p(ic);
       final n = (b - a).cross(c - a);
       final g = _gradient(sdf, (a + b + c) * (1.0 / 3.0));

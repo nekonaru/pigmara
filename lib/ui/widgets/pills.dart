@@ -28,8 +28,11 @@ class CoinPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.monetization_on_rounded,
-                color: PigTheme.honey, size: 22),
+            const Icon(
+              Icons.monetization_on_rounded,
+              color: PigTheme.honey,
+              size: 22,
+            ),
             const SizedBox(width: 5),
             Text('$coins', style: titleStyle(size: 14)),
             if (onTap != null) ...[
@@ -41,8 +44,11 @@ class CoinPill extends StatelessWidget {
                   color: PigTheme.mint,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.add_rounded,
-                    color: Colors.white, size: 14),
+                child: const Icon(
+                  Icons.add_rounded,
+                  color: Colors.white,
+                  size: 14,
+                ),
               ),
             ],
           ],
@@ -82,8 +88,7 @@ class HeartsPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.favorite_rounded,
-                color: PigTheme.coral, size: 21),
+            const Icon(Icons.favorite_rounded, color: PigTheme.coral, size: 21),
             const SizedBox(width: 5),
             Text('$hearts', style: titleStyle(size: 14)),
             if (timerLabel != null) ...[
@@ -220,8 +225,10 @@ class SectionTitle extends StatelessWidget {
         if (action != null)
           GestureDetector(
             onTap: onAction,
-            child: Text(action!,
-                style: bodyStyle(size: 13, color: PigTheme.coral)),
+            child: Text(
+              action!,
+              style: bodyStyle(size: 13, color: PigTheme.coral),
+            ),
           ),
       ],
     );

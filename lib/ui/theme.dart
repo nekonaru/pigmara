@@ -25,23 +25,21 @@ class PigTheme {
   static ThemeData theme() {
     final base = ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: coral,
-        brightness: Brightness.light,
-      ).copyWith(
-        primary: coral,
-        secondary: mint,
-        surface: paper,
-        onSurface: cocoa,
-      ),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: coral,
+            brightness: Brightness.light,
+          ).copyWith(
+            primary: coral,
+            secondary: mint,
+            surface: paper,
+            onSurface: cocoa,
+          ),
       scaffoldBackgroundColor: cream,
       fontFamily: 'Roboto',
     );
     return base.copyWith(
-      textTheme: base.textTheme.apply(
-        bodyColor: cocoa,
-        displayColor: cocoa,
-      ),
+      textTheme: base.textTheme.apply(bodyColor: cocoa, displayColor: cocoa),
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
     );
@@ -53,23 +51,16 @@ TextStyle titleStyle({
   double size = 28,
   Color color = PigTheme.cocoa,
   double spacing = 0.5,
-}) =>
-    TextStyle(
-      fontSize: size,
-      fontWeight: FontWeight.w900,
-      color: color,
-      letterSpacing: spacing,
-      height: 1.05,
-    );
+}) => TextStyle(
+  fontSize: size,
+  fontWeight: FontWeight.w900,
+  color: color,
+  letterSpacing: spacing,
+  height: 1.05,
+);
 
 TextStyle bodyStyle({
   double size = 15,
   Color color = PigTheme.cocoaSoft,
   FontWeight weight = FontWeight.w600,
-}) =>
-    TextStyle(
-      fontSize: size,
-      fontWeight: weight,
-      color: color,
-      height: 1.3,
-    );
+}) => TextStyle(fontSize: size, fontWeight: weight, color: color, height: 1.3);

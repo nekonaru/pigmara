@@ -41,9 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _push(Widget screen) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => screen),
-    );
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
   Future<void> _play() async {
@@ -58,7 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => GameScreen(app: app, levelNumber: app.save.currentLevel),
+        builder: (_) =>
+            GameScreen(app: app, levelNumber: app.save.currentLevel),
       ),
     );
   }
@@ -71,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final timerLabel = next == null
         ? null
         : '${next.inMinutes.toString().padLeft(2, '0')}:'
-            '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
+              '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
     final level = specForLevel(save.currentLevel);
 
     return Scaffold(
@@ -80,9 +79,17 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           _DecorDot(left: -40, top: 60, size: 150, color: PigTheme.blush),
           _DecorDot(
-              right: -30, top: 180, size: 120, color: PigTheme.lilac.withValues(alpha: 0.4)),
+            right: -30,
+            top: 180,
+            size: 120,
+            color: PigTheme.lilac.withValues(alpha: 0.4),
+          ),
           _DecorDot(
-              left: 30, bottom: 120, size: 90, color: PigTheme.mint.withValues(alpha: 0.35)),
+            left: 30,
+            bottom: 120,
+            size: 90,
+            color: PigTheme.mint.withValues(alpha: 0.35),
+          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
@@ -171,7 +178,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _push(const BattlePassScreen()),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [PigTheme.lilac, PigTheme.sky],
@@ -187,21 +196,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.workspace_premium_rounded,
-                              color: Colors.white, size: 26),
+                          const Icon(
+                            Icons.workspace_premium_rounded,
+                            color: Colors.white,
+                            size: 26,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Battle Pass',
-                                    style: titleStyle(
-                                        size: 15, color: Colors.white)),
+                                Text(
+                                  'Battle Pass',
+                                  style: titleStyle(
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                ),
                                 Text(
                                   'Tier ${1 + save.battlePassXp ~/ 50}  ·  '
                                   '${save.battlePassXp % 50}/50 XP',
                                   style: bodyStyle(
-                                      size: 11, color: Colors.white),
+                                    size: 11,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ],
                             ),
@@ -213,8 +231,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Colors.white.withValues(alpha: 0.25),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.chevron_right_rounded,
-                                color: Colors.white, size: 20),
+                            child: const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
                         ],
                       ),
@@ -233,15 +254,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color:
-                                    PigTheme.cocoa.withValues(alpha: 0.08),
+                                color: PigTheme.cocoa.withValues(alpha: 0.08),
                                 width: 2,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.grid_view_rounded,
-                                    color: PigTheme.sky, size: 22),
+                                const Icon(
+                                  Icons.grid_view_rounded,
+                                  color: PigTheme.sky,
+                                  size: 22,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Column(
@@ -249,8 +272,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text('LEVELS',
-                                          style: titleStyle(size: 12)),
+                                      Text(
+                                        'LEVELS',
+                                        style: titleStyle(size: 12),
+                                      ),
                                       Text(
                                         '${level.shapeName} · ${save.currentLevel}',
                                         style: bodyStyle(size: 11),
@@ -285,8 +310,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 2,
                             ),
                           ),
-                          child: const Icon(Icons.savings_rounded,
-                              color: PigTheme.coral, size: 26),
+                          child: const Icon(
+                            Icons.savings_rounded,
+                            color: PigTheme.coral,
+                            size: 26,
+                          ),
                         ),
                       ),
                     ],
@@ -298,8 +326,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 72,
                     fontSize: 26,
                     width: double.infinity,
-                    icon: const Icon(Icons.play_arrow_rounded,
-                        color: Colors.white, size: 34),
+                    icon: const Icon(
+                      Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 34,
+                    ),
                     onTap: _play,
                   ),
                 ],

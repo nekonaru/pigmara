@@ -63,8 +63,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -72,11 +74,13 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                   const Spacer(),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded,
-                          color: PigTheme.honey, size: 22),
+                      const Icon(
+                        Icons.star_rounded,
+                        color: PigTheme.honey,
+                        size: 22,
+                      ),
                       const SizedBox(width: 3),
-                      Text('${save.totalStars}',
-                          style: titleStyle(size: 16)),
+                      Text('${save.totalStars}', style: titleStyle(size: 16)),
                     ],
                   ),
                 ],
@@ -106,7 +110,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     onTap: () => _open(number, app),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: unlocked ? Colors.white : Colors.white.withValues(alpha: 0.4),
+                        color: unlocked
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(14),
                         border: number == save.currentLevel
                             ? Border.all(color: PigTheme.coral, width: 2.5)
@@ -119,9 +125,11 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (!unlocked)
-                            Icon(Icons.lock_rounded,
-                                color: PigTheme.cocoa.withValues(alpha: 0.3),
-                                size: 18)
+                            Icon(
+                              Icons.lock_rounded,
+                              color: PigTheme.cocoa.withValues(alpha: 0.3),
+                              size: 18,
+                            )
                           else
                             Container(
                               width: 10,
@@ -176,8 +184,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     onTap: () => setState(() => _page--),
                   ),
                   const Spacer(),
-                  Text('$start - $end of $total',
-                      style: bodyStyle(size: 13)),
+                  Text('$start - $end of $total', style: bodyStyle(size: 13)),
                   const Spacer(),
                   ChunkyButton(
                     label: 'NEXT',
