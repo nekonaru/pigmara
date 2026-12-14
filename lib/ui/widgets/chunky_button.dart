@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app.dart';
+import '../../data/native_bridge.dart';
 import '../theme.dart';
 
 /// A chunky rounded button with a solid bottom edge, the house style.
@@ -36,6 +38,14 @@ class ChunkyButton extends StatefulWidget {
 class _ChunkyButtonState extends State<ChunkyButton> {
   bool _down = false;
 
+  void _handleTap() {
+    final app = AppScope.maybeOf(context);
+    if (app == null || app.save.soundOn) {
+      NativeBridge.playSound('tap');
+    }
+    widget.onTap();
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = widget.darkColor ?? _darken(widget.color);
@@ -46,7 +56,7 @@ class _ChunkyButtonState extends State<ChunkyButton> {
       onTapUp: widget.enabled
           ? (_) {
               setState(() => _down = false);
-              widget.onTap();
+              _handleTap();
             }
           : null,
       child: Opacity(

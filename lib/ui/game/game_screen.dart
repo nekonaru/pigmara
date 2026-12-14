@@ -20,11 +20,7 @@ enum PauseAction { resume, restart, quit }
 enum FailAction { retry, revive, quit }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({
-    super.key,
-    required this.app,
-    required this.levelNumber,
-  });
+  const GameScreen({super.key, required this.app, required this.levelNumber});
 
   final AppState app;
   final int levelNumber;
@@ -82,7 +78,8 @@ class _GameScreenState extends State<GameScreen>
     if (_flights.isNotEmpty) {
       setState(() {
         _flights.removeWhere(
-            (f) => _scene.clock - f.startedAt > YarnFlight.duration);
+          (f) => _scene.clock - f.startedAt > YarnFlight.duration,
+        );
       });
     }
   }
@@ -148,12 +145,14 @@ class _GameScreenState extends State<GameScreen>
       Offset(cellBox.size.width / 2, cellBox.size.height * 0.45),
     );
     setState(() {
-      _flights.add(YarnFlight(
-        start: stackBox.globalToLocal(startGlobal),
-        end: stackBox.globalToLocal(endGlobal),
-        color: woolPalette[colorId % woolPalette.length].color,
-        startedAt: _scene.clock,
-      ));
+      _flights.add(
+        YarnFlight(
+          start: stackBox.globalToLocal(startGlobal),
+          end: stackBox.globalToLocal(endGlobal),
+          color: woolPalette[colorId % woolPalette.length].color,
+          startedAt: _scene.clock,
+        ),
+      );
     });
   }
 
@@ -199,10 +198,8 @@ class _GameScreenState extends State<GameScreen>
     if (goNext == true) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => GameScreen(
-            app: widget.app,
-            levelNumber: widget.levelNumber + 1,
-          ),
+          builder: (_) =>
+              GameScreen(app: widget.app, levelNumber: widget.levelNumber + 1),
         ),
       );
     } else if (goNext == false) {
@@ -243,8 +240,10 @@ class _GameScreenState extends State<GameScreen>
           setState(() {});
           return;
         }
-        final claimed =
-            await showGameDialog<bool>(context, const DemoAdDialog());
+        final claimed = await showGameDialog<bool>(
+          context,
+          const DemoAdDialog(),
+        );
         if (!mounted) return;
         if (claimed == true) {
           _revived = true;
@@ -274,10 +273,8 @@ class _GameScreenState extends State<GameScreen>
   void _restart() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => GameScreen(
-          app: widget.app,
-          levelNumber: widget.levelNumber,
-        ),
+        builder: (_) =>
+            GameScreen(app: widget.app, levelNumber: widget.levelNumber),
       ),
     );
   }
@@ -354,8 +351,11 @@ class _GameScreenState extends State<GameScreen>
                 children: [
                   Text('Out of ${labels[type]}', style: titleStyle(size: 22)),
                   const SizedBox(height: 6),
-                  Text('Buy one for $price coins?',
-                      style: bodyStyle(), textAlign: TextAlign.center),
+                  Text(
+                    'Buy one for $price coins?',
+                    style: bodyStyle(),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 16),
                   ChunkyButton(
                     label: 'BUY',
@@ -419,8 +419,7 @@ class _GameScreenState extends State<GameScreen>
               Positioned.fill(
                 child: YarnFlightLayer(flights: _flights, clock: _scene.clock),
               ),
-              if (_tutorialVisible && widget.levelNumber <= 3)
-                _buildTutorial(),
+              if (_tutorialVisible && widget.levelNumber <= 3) _buildTutorial(),
             ],
           ),
         ),
@@ -435,10 +434,7 @@ class _GameScreenState extends State<GameScreen>
         children: [
           Row(
             children: [
-              _RoundIconButton(
-                icon: Icons.pause_rounded,
-                onTap: _openPause,
-              ),
+              _RoundIconButton(icon: Icons.pause_rounded, onTap: _openPause),
               const SizedBox(width: 10),
               Expanded(
                 child: Container(
@@ -538,9 +534,7 @@ class _GameScreenState extends State<GameScreen>
               Positioned(
                 right: 10,
                 top: 8,
-                child: _HintBadge(
-                  text: 'Look for a glowing patch',
-                ),
+                child: _HintBadge(text: 'Look for a glowing patch'),
               ),
             if (_tutorialVisible && widget.levelNumber <= 3)
               Positioned.fill(
@@ -667,8 +661,11 @@ class _GameScreenState extends State<GameScreen>
           ),
           child: Row(
             children: [
-              const Icon(Icons.touch_app_rounded,
-                  color: PigTheme.honey, size: 24),
+              const Icon(
+                Icons.touch_app_rounded,
+                color: PigTheme.honey,
+                size: 24,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -736,8 +733,11 @@ class _CoinPill extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.monetization_on_rounded,
-              color: PigTheme.honey, size: 22),
+          const Icon(
+            Icons.monetization_on_rounded,
+            color: PigTheme.honey,
+            size: 22,
+          ),
           const SizedBox(width: 4),
           Text('$coins', style: titleStyle(size: 14)),
         ],
@@ -845,7 +845,9 @@ class _BoosterButton extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: hasStock ? color : PigTheme.cocoa.withValues(alpha: 0.15),
+                color: hasStock
+                    ? color
+                    : PigTheme.cocoa.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 boxShadow: hasStock
                     ? [
@@ -864,8 +866,10 @@ class _BoosterButton extends StatelessWidget {
                 right: 2,
                 top: 0,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: PigTheme.cocoa,
                     borderRadius: BorderRadius.circular(10),
@@ -945,8 +949,7 @@ class _HintBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.lightbulb_rounded,
-                size: 14, color: Colors.white),
+            const Icon(Icons.lightbulb_rounded, size: 14, color: Colors.white),
             const SizedBox(width: 4),
             Text(
               text,

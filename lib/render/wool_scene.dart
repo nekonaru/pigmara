@@ -142,9 +142,15 @@ class WoolPainter extends CustomPainter {
         alpha = ((1 - age / 0.35) * 255).clamp(0, 255).toInt();
       }
 
-      var p0x = pos[t * 9] - cx, p0y = pos[t * 9 + 1] - cyy, p0z = pos[t * 9 + 2] - cz;
-      var p1x = pos[t * 9 + 3] - cx, p1y = pos[t * 9 + 4] - cyy, p1z = pos[t * 9 + 5] - cz;
-      var p2x = pos[t * 9 + 6] - cx, p2y = pos[t * 9 + 7] - cyy, p2z = pos[t * 9 + 8] - cz;
+      var p0x = pos[t * 9] - cx,
+          p0y = pos[t * 9 + 1] - cyy,
+          p0z = pos[t * 9 + 2] - cz;
+      var p1x = pos[t * 9 + 3] - cx,
+          p1y = pos[t * 9 + 4] - cyy,
+          p1z = pos[t * 9 + 5] - cz;
+      var p2x = pos[t * 9 + 6] - cx,
+          p2y = pos[t * 9 + 7] - cyy,
+          p2z = pos[t * 9 + 8] - cz;
 
       if (shrink != 1) {
         final sc = surface.center;
@@ -193,10 +199,12 @@ class WoolPainter extends CustomPainter {
       final ndl = math.max(0.0, nx * light.x + ny * light.y + nz * light.z);
       final vdx = -r0x, vdy = -v0y, vdz = camDist - v0z;
       final vl = math.sqrt(vdx * vdx + vdy * vdy + vdz * vdz);
-      final facing = ((nx * vdx + ny * vdy + nz * vdz) / math.max(vl, 1e-6)).abs();
+      final facing = ((nx * vdx + ny * vdy + nz * vdz) / math.max(vl, 1e-6))
+          .abs();
       final rim = (1 - facing) * (1 - facing) * (1 - facing) * 0.22;
 
-      final hsh = (((p0x * 9.7).floor() * 37 +
+      final hsh =
+          (((p0x * 9.7).floor() * 37 +
                   (p0y * 11.3).floor() * 59 +
                   (p0z * 13.1).floor() * 101) &
               15) /
@@ -293,7 +301,8 @@ class WoolPicker {
     if (w == 0 || h == 0) return null;
     const fov = WoolPainter._fov;
     final f = (h / 2) / math.tan(fov / 2);
-    final camDist = math.max(level.radius, 0.2) / math.sin(fov / 2) * 1.18 / zoom;
+    final camDist =
+        math.max(level.radius, 0.2) / math.sin(fov / 2) * 1.18 / zoom;
 
     final dx = (point.dx - w / 2) / f;
     final dy = -(point.dy - h / 2) / f;

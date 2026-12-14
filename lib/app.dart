@@ -8,13 +8,16 @@ import 'ui/widgets/mascot.dart';
 /// Provides the single [AppState] instance to the whole widget tree.
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({super.key, required AppState app, required super.child})
-      : super(notifier: app);
+    : super(notifier: app);
 
   static AppState of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'AppScope is missing above this widget');
     return scope!.notifier!;
   }
+
+  static AppState? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()?.notifier;
 }
 
 class PigmaraApp extends StatefulWidget {
@@ -74,8 +77,7 @@ class _SplashScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text('Pigmara', style: titleStyle(size: 40)),
             const SizedBox(height: 6),
-            Text('Sort the yarn, free the wool',
-                style: bodyStyle(size: 14)),
+            Text('Sort the yarn, free the wool', style: bodyStyle(size: 14)),
             const SizedBox(height: 24),
             const SizedBox(
               width: 26,

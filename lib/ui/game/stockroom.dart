@@ -120,50 +120,67 @@ class StockroomCellView extends StatelessWidget {
                 color: PigTheme.cocoa.withValues(alpha: 0.35),
               ),
             )
-          : Stack(
-              alignment: Alignment.bottomCenter,
-              children: [
-                Positioned(
-                  bottom: 8,
-                  child: Container(
-                    width: width * 0.62,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: PigTheme.cocoa.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                for (var i = 0; i < yarns.length; i++)
-                  Positioned(
-                    bottom: 10 + i * (height * 0.24),
-                    child: YarnBall(
-                      color: woolPalette[yarns[i] % woolPalette.length].color,
-                      size: width * 0.52,
-                    ),
-                  ),
-                if (yarns.length > 1)
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: PigTheme.cocoa,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '${yarns.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
+          : AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutBack,
+              switchOutCurve: Curves.easeIn,
+              transitionBuilder: (child, animation) => ScaleTransition(
+                scale: animation,
+                child: FadeTransition(opacity: animation, child: child),
+              ),
+              child: SizedBox(
+                key: ValueKey<int>(yarns.length),
+                width: width,
+                height: height,
+                child: Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Positioned(
+                      bottom: 8,
+                      child: Container(
+                        width: width * 0.62,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: PigTheme.cocoa.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                    for (var i = 0; i < yarns.length; i++)
+                      Positioned(
+                        bottom: 10 + i * (height * 0.24),
+                        child: YarnBall(
+                          color:
+                              woolPalette[yarns[i] % woolPalette.length].color,
+                          size: width * 0.52,
+                        ),
+                      ),
+                    if (yarns.length > 1)
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: PigTheme.cocoa,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${yarns.length}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
     );
   }

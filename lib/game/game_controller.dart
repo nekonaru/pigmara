@@ -24,7 +24,9 @@ class QueueCell {
   bool get isFull => yarns.length >= capacity;
 
   bool canAccept(int colorId) =>
-      !locked && yarns.length < capacity && (yarns.isEmpty || yarns.first == colorId);
+      !locked &&
+      yarns.length < capacity &&
+      (yarns.isEmpty || yarns.first == colorId);
 }
 
 class TapOutcome {
