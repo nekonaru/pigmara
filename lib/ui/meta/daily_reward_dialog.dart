@@ -22,46 +22,56 @@ class DailyRewardDialog extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 22),
         child: SoftCard(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Daily Reward', style: titleStyle(size: 26)),
-              const SizedBox(height: 4),
-              Text('Come back every day for more', style: bodyStyle(size: 13)),
-              const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 4,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 0.82,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height - 90,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (var i = 0; i < AppState.dailyRewards.length; i++)
-                    _DailyCell(
-                      day: i + 1,
-                      reward: AppState.dailyRewards[i],
-                      claimed: i < today,
-                      today: i == today,
-                    ),
+                  Text('Daily Reward', style: titleStyle(size: 26)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Come back every day for more',
+                    style: bodyStyle(size: 13),
+                  ),
+                  const SizedBox(height: 14),
+                  GridView.count(
+                    crossAxisCount: 4,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 0.82,
+                    children: [
+                      for (var i = 0; i < AppState.dailyRewards.length; i++)
+                        _DailyCell(
+                          day: i + 1,
+                          reward: AppState.dailyRewards[i],
+                          claimed: i < today,
+                          today: i == today,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  ChunkyButton(
+                    label: app.dailyAvailable ? 'CLAIM' : 'CLAIMED TODAY',
+                    color: PigTheme.mint,
+                    width: 250,
+                    enabled: app.dailyAvailable,
+                    onTap: () {
+                      app.claimDaily();
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text('Later', style: bodyStyle()),
+                  ),
                 ],
               ),
-              const SizedBox(height: 14),
-              ChunkyButton(
-                label: app.dailyAvailable ? 'CLAIM' : 'CLAIMED TODAY',
-                color: PigTheme.mint,
-                width: 250,
-                enabled: app.dailyAvailable,
-                onTap: () {
-                  app.claimDaily();
-                  Navigator.of(context).pop();
-                },
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text('Later', style: bodyStyle()),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -108,15 +118,15 @@ class _DailyCell extends StatelessWidget {
             reward['coins'] != null
                 ? Icons.monetization_on_rounded
                 : reward['booster'] != null
-                    ? Icons.auto_awesome_rounded
-                    : Icons.style_rounded,
+                ? Icons.auto_awesome_rounded
+                : Icons.style_rounded,
             color: claimed
                 ? PigTheme.cocoa.withValues(alpha: 0.3)
                 : reward['coins'] != null
-                    ? PigTheme.honey
-                    : reward['booster'] != null
-                        ? PigTheme.coral
-                        : PigTheme.lilac,
+                ? PigTheme.honey
+                : reward['booster'] != null
+                ? PigTheme.coral
+                : PigTheme.lilac,
             size: 22,
           ),
           const SizedBox(height: 3),
@@ -124,13 +134,16 @@ class _DailyCell extends StatelessWidget {
             reward['coins'] != null
                 ? '${reward['coins']}'
                 : reward['booster'] != null
-                    ? 'x${reward['amount']}'
-                    : 'x${reward['cardToken']}',
+                ? 'x${reward['amount']}'
+                : 'x${reward['cardToken']}',
             style: bodyStyle(size: 10, color: PigTheme.cocoa),
           ),
           if (claimed)
-            const Icon(Icons.check_circle_rounded,
-                color: PigTheme.mint, size: 14),
+            const Icon(
+              Icons.check_circle_rounded,
+              color: PigTheme.mint,
+              size: 14,
+            ),
         ],
       ),
     );
@@ -145,11 +158,7 @@ Future<void> showPiggyBank(BuildContext context, AppState app) {
 }
 
 class PiggyBankDialog extends StatelessWidget {
-  const PiggyBankDialog({
-    super.key,
-    required this.app,
-    required this.onClose,
-  });
+  const PiggyBankDialog({super.key, required this.app, required this.onClose});
 
   final AppState app;
   final VoidCallback onClose;
@@ -164,8 +173,11 @@ class PiggyBankDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.savings_rounded,
-                  size: 70, color: PigTheme.coral),
+              const Icon(
+                Icons.savings_rounded,
+                size: 70,
+                color: PigTheme.coral,
+              ),
               const SizedBox(height: 6),
               Text('Piggy Bank', style: titleStyle(size: 24)),
               const SizedBox(height: 4),
