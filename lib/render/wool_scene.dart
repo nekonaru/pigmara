@@ -1,0 +1,344 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/widgets.dart';
+
+import '../core/math3d.dart';
+import '../game/palette.dart';
+import '../game/wool_level.dart';
+
+/// Mutable view state for one wool sculpture: rotation, held surface and
+/// collection animations. The painter listens to this object directly.
+class WoolSceneState extends ChangeNotifier {
+  WoolLevel? level;
+  double yaw = 0.55;
+  double pitch = -0.10;
+  double idle = 0;
+  double zoom = 1;
+  int? heldSurfaceId;
+  int? hintSurfaceId;
+
+  /// Surface id to the clock time when it was fully collected.
+  final Map<int, double> collectedAt = {};
+
+  /// Monotonic animation clock in seconds, advanced by the host ticker.
+  double clock = 0;
+
+  void reset(WoolLevel newLevel) {
+    level = newLevel;
+    yaw = 0.55;
+    pitch = -0.10;
+    idle = 0;
+    zoom = 1;
+    heldSurfaceId = null;
+    collectedAt.clear();
+    clock = 0;
+    notifyListeners();
+  }
+
+  void tick(double dt) {
+    if (heldSurfaceId == null) {
+      idle += dt * 0.12;
+    }
+    clock += dt;
+    if (collectedAt.isNotEmpty) {
+      collectedAt.removeWhere((id, at) => clock - at > 1.0);
+    }
+    notifyListeners();
+  }
+
+  void rotateBy(double dx, double dy) {
+    yaw += dx;
+    pitch = (pitch - dy).clamp(-0.85, 0.85);
+    notifyListeners();
+  }
+
+  void setHeld(int? surfaceId) {
+    if (heldSurfaceId == surfaceId) return;
+    heldSurfaceId = surfaceId;
+    notifyListeners();
+  }
+
+  void setZoom(double value) {
+    zoom = value.clamp(0.7, 1.6);
+    notifyListeners();
+  }
+
+  void setHint(int? surfaceId) {
+    hintSurfaceId = surfaceId;
+    notifyListeners();
+  }
+
+  void markCollected(int surfaceId) {
+    collectedAt[surfaceId] = clock;
+    notifyListeners();
+  }
+}
+
+/// Painter for the wool sculpture.
+class WoolPainter extends CustomPainter {
+  WoolPainter(this.state) : super(repaint: state);
+
+  final WoolSceneState state;
+
+  static const double _fov = 42 * math.pi / 180;
+
+  // Scratch buffers reused across frames.
+  final List<int> _visible = <int>[];
+  Float64List _depth = Float64List(0);
+  Float64List _screen = Float64List(0);
+  Int32List _colors = Int32List(0);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final level = state.level;
+    if (level == null || size.isEmpty) return;
+
+    final w = size.width;
+    final h = size.height;
+    final f = (h / 2) / math.tan(_fov / 2);
+    final radius = math.max(level.radius, 0.2);
+    final camDist = radius / math.sin(_fov / 2) * 1.18 / state.zoom;
+
+    final yaw = state.yaw + state.idle;
+    final cy = math.cos(yaw);
+    final sy = math.sin(yaw);
+    final cp = math.cos(state.pitch);
+    final sp = math.sin(state.pitch);
+    final cx = level.center.x;
+    final cyy = level.center.y;
+    final cz = level.center.z;
+
+    final light = const Vec3(-0.35, 0.75, 0.55).normalized;
+
+    final pos = level.positions;
+    final triCount = level.surfaceOfTriangle.length;
+    final surfaces = level.surfaces;
+
+    if (_depth.length < triCount) {
+      _depth = Float64List(triCount);
+      _screen = Float64List(triCount * 6);
+      _colors = Int32List(triCount);
+      _visible.clear();
+    }
+    _visible.clear();
+
+    final clock = state.clock;
+
+    for (var t = 0; t < triCount; t++) {
+      final sid = level.surfaceOfTriangle[t];
+      if (sid < 0) continue;
+      final surface = surfaces[sid];
+      final gone = surface.isGone;
+      var shrink = 1.0;
+      var alpha = 255;
+      if (gone) {
+        final at = state.collectedAt[sid];
+        if (at == null) continue;
+        final age = clock - at;
+        if (age > 0.35) continue;
+        shrink = 1 - age / 0.35;
+        alpha = ((1 - age / 0.35) * 255).clamp(0, 255).toInt();
+      }
+
+      var p0x = pos[t * 9] - cx, p0y = pos[t * 9 + 1] - cyy, p0z = pos[t * 9 + 2] - cz;
+      var p1x = pos[t * 9 + 3] - cx, p1y = pos[t * 9 + 4] - cyy, p1z = pos[t * 9 + 5] - cz;
+      var p2x = pos[t * 9 + 6] - cx, p2y = pos[t * 9 + 7] - cyy, p2z = pos[t * 9 + 8] - cz;
+
+      if (shrink != 1) {
+        final sc = surface.center;
+        final ox = sc.x - cx, oy = sc.y - cyy, oz = sc.z - cz;
+        p0x = ox + (p0x - ox) * shrink;
+        p0y = oy + (p0y - oy) * shrink;
+        p0z = oz + (p0z - oz) * shrink;
+        p1x = ox + (p1x - ox) * shrink;
+        p1y = oy + (p1y - oy) * shrink;
+        p1z = oz + (p1z - oz) * shrink;
+        p2x = ox + (p2x - ox) * shrink;
+        p2y = oy + (p2y - oy) * shrink;
+        p2z = oz + (p2z - oz) * shrink;
+      }
+
+      final r0x = cy * p0x + sy * p0z, r0z = -sy * p0x + cy * p0z;
+      final r1x = cy * p1x + sy * p1z, r1z = -sy * p1x + cy * p1z;
+      final r2x = cy * p2x + sy * p2z, r2z = -sy * p2x + cy * p2z;
+      final v0y = cp * p0y - sp * r0z, v0z = sp * p0y + cp * r0z;
+      final v1y = cp * p1y - sp * r1z, v1z = sp * p1y + cp * r1z;
+      final v2y = cp * p2y - sp * r2z, v2z = sp * p2y + cp * r2z;
+
+      final d0 = camDist - v0z;
+      final d1 = camDist - v1z;
+      final d2 = camDist - v2z;
+      if (d0 < 0.1 || d1 < 0.1 || d2 < 0.1) continue;
+
+      final x0 = w / 2 + r0x * f / d0, y0 = h / 2 - v0y * f / d0;
+      final x1 = w / 2 + r1x * f / d1, y1 = h / 2 - v1y * f / d1;
+      final x2 = w / 2 + r2x * f / d2, y2 = h / 2 - v2y * f / d2;
+
+      final area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+      if (area >= 0) continue;
+
+      final ax = r1x - r0x, ay = v1y - v0y, az = v1z - v0z;
+      final bx = r2x - r0x, by = v2y - v0y, bz = v2z - v0z;
+      var nx = ay * bz - az * by;
+      var ny = az * bx - ax * bz;
+      var nz = ax * by - ay * bx;
+      final nl = math.sqrt(nx * nx + ny * ny + nz * nz);
+      if (nl < 1e-9) continue;
+      nx /= nl;
+      ny /= nl;
+      nz /= nl;
+
+      final ndl = math.max(0.0, nx * light.x + ny * light.y + nz * light.z);
+      final vdx = -r0x, vdy = -v0y, vdz = camDist - v0z;
+      final vl = math.sqrt(vdx * vdx + vdy * vdy + vdz * vdz);
+      final facing = ((nx * vdx + ny * vdy + nz * vdz) / math.max(vl, 1e-6)).abs();
+      final rim = (1 - facing) * (1 - facing) * (1 - facing) * 0.22;
+
+      final hsh = (((p0x * 9.7).floor() * 37 +
+                  (p0y * 11.3).floor() * 59 +
+                  (p0z * 13.1).floor() * 101) &
+              15) /
+          15;
+      final knit = 0.965 + hsh * 0.05;
+
+      final shade = (0.55 + 0.45 * ndl) * knit;
+      final baseColor = paletteArgb(surface.colorId);
+      var r = ((baseColor >> 16) & 0xFF) * shade + 255 * rim;
+      var g = ((baseColor >> 8) & 0xFF) * shade + 255 * rim;
+      var b = (baseColor & 0xFF) * shade + 255 * rim;
+
+      if (!surface.active) {
+        r *= 0.55;
+        g *= 0.55;
+        b *= 0.55;
+      }
+      if (state.heldSurfaceId == sid) {
+        alpha = math.min(alpha, 80);
+      }
+      if (state.hintSurfaceId == sid) {
+        final pulse = 0.5 + 0.5 * math.sin(clock * 7);
+        r += (255 - r) * 0.55 * pulse;
+        g += (255 - g) * 0.55 * pulse;
+        b += (255 - b) * 0.55 * pulse;
+      }
+      if (!gone && surface.piecesTotal > 0) {
+        final done = 1 - surface.piecesLeft / surface.piecesTotal;
+        r += (255 - r) * done * 0.25;
+        g += (255 - g) * done * 0.25;
+        b += (255 - b) * done * 0.25;
+      }
+
+      final ri = r.clamp(0, 255).toInt();
+      final gi = g.clamp(0, 255).toInt();
+      final bi = b.clamp(0, 255).toInt();
+
+      _depth[t] = (d0 + d1 + d2) / 3;
+      _screen[t * 6] = x0;
+      _screen[t * 6 + 1] = y0;
+      _screen[t * 6 + 2] = x1;
+      _screen[t * 6 + 3] = y1;
+      _screen[t * 6 + 4] = x2;
+      _screen[t * 6 + 5] = y2;
+      _colors[t] = (alpha << 24) | (ri << 16) | (gi << 8) | bi;
+      _visible.add(t);
+    }
+
+    final visible = _visible.length;
+    if (visible < 2) return;
+
+    _visible.sort((a, b) => _depth[b].compareTo(_depth[a]));
+
+    final positions = Float32List(visible * 6);
+    final colors = Int32List(visible * 3);
+    for (var i = 0; i < visible; i++) {
+      final t = _visible[i];
+      positions[i * 6] = _screen[t * 6];
+      positions[i * 6 + 1] = _screen[t * 6 + 1];
+      positions[i * 6 + 2] = _screen[t * 6 + 2];
+      positions[i * 6 + 3] = _screen[t * 6 + 3];
+      positions[i * 6 + 4] = _screen[t * 6 + 4];
+      positions[i * 6 + 5] = _screen[t * 6 + 5];
+      final c = _colors[t];
+      colors[i * 3] = c;
+      colors[i * 3 + 1] = c;
+      colors[i * 3 + 2] = c;
+    }
+
+    final vertices = ui.Vertices.raw(
+      ui.VertexMode.triangles,
+      positions,
+      colors: colors,
+    );
+    canvas.drawVertices(vertices, BlendMode.srcOver, Paint());
+  }
+
+  @override
+  bool shouldRepaint(covariant WoolPainter oldDelegate) => true;
+}
+
+/// Ray casting against the sculpture triangles.
+class WoolPicker {
+  static int? pick(
+    WoolLevel level,
+    Offset point,
+    Size size,
+    double yaw,
+    double pitch,
+    double zoom,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    if (w == 0 || h == 0) return null;
+    const fov = WoolPainter._fov;
+    final f = (h / 2) / math.tan(fov / 2);
+    final camDist = math.max(level.radius, 0.2) / math.sin(fov / 2) * 1.18 / zoom;
+
+    final dx = (point.dx - w / 2) / f;
+    final dy = -(point.dy - h / 2) / f;
+    var dir = Vec3(dx, dy, -1).normalized;
+    var origin = Vec3(0, 0, camDist);
+
+    dir = dir.rotateX(-pitch).rotateY(-yaw);
+    origin = origin.rotateX(-pitch).rotateY(-yaw) + level.center;
+
+    final pos = level.positions;
+    final triCount = level.surfaceOfTriangle.length;
+    final surfaces = level.surfaces;
+    var bestT = double.infinity;
+    int? bestSurface;
+
+    for (var t = 0; t < triCount; t++) {
+      final surface = surfaces[level.surfaceOfTriangle[t]];
+      if (!surface.active || surface.isGone) continue;
+      final a = Vec3(pos[t * 9], pos[t * 9 + 1], pos[t * 9 + 2]);
+      final b = Vec3(pos[t * 9 + 3], pos[t * 9 + 4], pos[t * 9 + 5]);
+      final c = Vec3(pos[t * 9 + 6], pos[t * 9 + 7], pos[t * 9 + 8]);
+      final hit = _intersect(origin, dir, a, b, c);
+      if (hit != null && hit < bestT) {
+        bestT = hit;
+        bestSurface = surface.id;
+      }
+    }
+    return bestSurface;
+  }
+
+  static double? _intersect(Vec3 o, Vec3 d, Vec3 a, Vec3 b, Vec3 c) {
+    const eps = 1e-7;
+    final e1 = b - a;
+    final e2 = c - a;
+    final p = d.cross(e2);
+    final det = e1.dot(p);
+    if (det.abs() < eps) return null;
+    final inv = 1 / det;
+    final s = o - a;
+    final u = s.dot(p) * inv;
+    if (u < 0 || u > 1) return null;
+    final q = s.cross(e1);
+    final v = d.dot(q) * inv;
+    if (v < 0 || u + v > 1) return null;
+    final t = e2.dot(q) * inv;
+    return t > 0.01 ? t : null;
+  }
+}

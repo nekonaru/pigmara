@@ -1,0 +1,296 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+import 'level_generator.dart';
+import 'wool_level.dart';
+
+enum GameStatus { playing, won, lost }
+
+enum Booster { addColumn, clearColumn, scissors }
+
+/// One color slot in the stockroom. Holds yarn of a single color and pops
+/// when three strands of that color are together.
+class QueueCell {
+  QueueCell({required this.id, this.capacity = 3});
+
+  final int id;
+  final int capacity;
+  final List<int> yarns = <int>[];
+  bool locked = false;
+
+  int? get color => yarns.isEmpty ? null : yarns.first;
+  bool get isEmpty => yarns.isEmpty;
+  bool get isFull => yarns.length >= capacity;
+
+  bool canAccept(int colorId) =>
+      !locked && yarns.length < capacity && (yarns.isEmpty || yarns.first == colorId);
+}
+
+class TapOutcome {
+  const TapOutcome({
+    required this.surfaceId,
+    required this.colorId,
+    required this.cellIndex,
+    this.cellCleared = false,
+    this.surfaceGone = false,
+    this.won = false,
+  });
+
+  final int surfaceId;
+  final int colorId;
+  final int cellIndex;
+  final bool cellCleared;
+  final bool surfaceGone;
+  final bool won;
+}
+
+/// Runs one level: the stockroom, matching rules, boosters and win state.
+class GameController extends ChangeNotifier {
+  GameController(this.levelNumber) {
+    spec = specForLevel(levelNumber);
+    level = LevelGenerator.generate(levelNumber);
+    cells = <QueueCell>[
+      for (var i = 0; i < 5; i++) QueueCell(id: i),
+      for (var i = 0; i < spec.lockedColumns; i++)
+        QueueCell(id: 5 + i)..locked = true,
+    ];
+  }
+
+  final int levelNumber;
+  late final LevelSpec spec;
+  late final WoolLevel level;
+  late final List<QueueCell> cells;
+
+  GameStatus status = GameStatus.playing;
+  int clearedGroups = 0;
+  int boostersUsed = 0;
+  int reviveCount = 0;
+  int? hintedSurfaceId;
+
+  int get stars => (3 - boostersUsed).clamp(1, 3);
+
+  int get coinReward {
+    const base = [30, 60, 90];
+    return base[spec.levelType] + stars * 10;
+  }
+
+  List<int> get activeColors {
+    final set = <int>{};
+    for (final surface in level.surfaces) {
+      if (!surface.isGone) set.add(surface.colorId);
+    }
+    return set.toList()..sort();
+  }
+
+  Map<int, int> get remainingByColor {
+    final map = <int, int>{};
+    for (final surface in level.surfaces) {
+      if (surface.isGone) continue;
+      map[surface.colorId] = (map[surface.colorId] ?? 0) + surface.piecesLeft;
+    }
+    return map;
+  }
+
+  int get piecesLeft {
+    var total = 0;
+    for (final s in level.surfaces) {
+      total += s.piecesLeft;
+    }
+    return total;
+  }
+
+  double get progress => 1 - piecesLeft / math.max(1, level.totalPieces);
+
+  int? _cellFor(int colorId) {
+    // Prefer a cell already holding this color.
+    for (var i = 0; i < cells.length; i++) {
+      final c = cells[i];
+      if (!c.locked && c.canAccept(colorId) && c.color == colorId) return i;
+    }
+    for (var i = 0; i < cells.length; i++) {
+      final c = cells[i];
+      if (!c.locked && c.canAccept(colorId) && c.isEmpty) return i;
+    }
+    return null;
+  }
+
+  bool canPlace(int colorId) => _cellFor(colorId) != null;
+
+  /// True when no remaining yarn can be placed in the stockroom.
+  bool get isStuck {
+    if (status != GameStatus.playing) return false;
+    if (cells.any((c) => !c.locked && c.isEmpty)) return false;
+    for (final s in level.surfaces) {
+      if (s.active && !s.isGone && canPlace(s.colorId)) return false;
+    }
+    return true;
+  }
+
+  TapOutcome? tapSurface(int surfaceId) {
+    if (status != GameStatus.playing) return null;
+    final surface = level.surfaces[surfaceId];
+    if (!surface.active || surface.isGone) return null;
+
+    final cellIndex = _cellFor(surface.colorId);
+    if (cellIndex == null) {
+      status = GameStatus.lost;
+      hintSurfaceForFailure(surfaceId);
+      notifyListeners();
+      return null;
+    }
+
+    final cell = cells[cellIndex];
+    surface.piecesLeft--;
+    cell.yarns.add(surface.colorId);
+
+    var cleared = false;
+    if (cell.yarns.length >= cell.capacity) {
+      cell.yarns.clear();
+      clearedGroups++;
+      cleared = true;
+      _unlockNextCell();
+    }
+
+    final gone = surface.isGone;
+    if (gone) {
+      _revealChildren(surface);
+    }
+
+    final won = level.surfaces.every((s) => s.isGone);
+    if (won) {
+      status = GameStatus.won;
+    } else if (isStuck) {
+      status = GameStatus.lost;
+    }
+
+    notifyListeners();
+    return TapOutcome(
+      surfaceId: surfaceId,
+      colorId: surface.colorId,
+      cellIndex: cellIndex,
+      cellCleared: cleared,
+      surfaceGone: gone,
+      won: won,
+    );
+  }
+
+  void _revealChildren(WoolSurface gone) {
+    for (final s in level.surfaces) {
+      if (s.blockerId == gone.id) s.active = true;
+    }
+  }
+
+  void _unlockNextCell() {
+    for (final c in cells) {
+      if (c.locked) {
+        c.locked = false;
+        return;
+      }
+    }
+  }
+
+  int hintCount = 0;
+
+  int? hint() {
+    if (status != GameStatus.playing) return null;
+    // Prefer a surface whose color already sits in a cell.
+    final occupied = <int>{};
+    for (final c in cells) {
+      if (!c.locked && c.color != null) occupied.add(c.color!);
+    }
+    int? best;
+    var bestScore = -1.0;
+    for (final s in level.surfaces) {
+      if (!s.active || s.isGone) continue;
+      if (!canPlace(s.colorId)) continue;
+      var score = s.radius;
+      if (occupied.contains(s.colorId)) score += 10;
+      if (score > bestScore) {
+        bestScore = score;
+        best = s.id;
+      }
+    }
+    hintedSurfaceId = best;
+    hintCount++;
+    notifyListeners();
+    return best;
+  }
+
+  void clearHint() {
+    if (hintedSurfaceId == null) return;
+    hintedSurfaceId = null;
+    notifyListeners();
+  }
+
+  void hintSurfaceForFailure(int surfaceId) {
+    hintedSurfaceId = surfaceId;
+  }
+
+  bool addColumn() {
+    if (status != GameStatus.playing) return false;
+    // Unlock a locked cell first, then add a brand new cell.
+    for (final c in cells) {
+      if (c.locked) {
+        c.locked = false;
+        boostersUsed++;
+        notifyListeners();
+        return true;
+      }
+    }
+    if (cells.where((c) => !c.locked).length >= 8) return false;
+    cells.add(QueueCell(id: cells.length));
+    boostersUsed++;
+    notifyListeners();
+    return true;
+  }
+
+  bool clearColumn() {
+    if (status != GameStatus.playing) return false;
+    var any = false;
+    for (final c in cells) {
+      if (c.yarns.isNotEmpty) any = true;
+      c.yarns.clear();
+    }
+    if (!any) return false;
+    boostersUsed++;
+    notifyListeners();
+    return true;
+  }
+
+  bool scissors() {
+    if (status != GameStatus.playing) return false;
+    // Pick the color with most remaining pieces and collect up to three.
+    final remaining = remainingByColor;
+    if (remaining.isEmpty) return false;
+    final color = remaining.entries
+        .reduce((a, b) => a.value >= b.value ? a : b)
+        .key;
+    var taken = 0;
+    for (final s in level.surfaces) {
+      if (s.isGone || s.colorId != color) continue;
+      while (s.piecesLeft > 0 && taken < 3) {
+        s.piecesLeft--;
+        taken++;
+      }
+      if (s.isGone) _revealChildren(s);
+      if (taken >= 3) break;
+    }
+    boostersUsed++;
+    if (level.surfaces.every((s) => s.isGone)) status = GameStatus.won;
+    notifyListeners();
+    return taken > 0;
+  }
+
+  void revive() {
+    if (status != GameStatus.lost) return;
+    reviveCount++;
+    // A second chance: clear the stockroom and open a fresh column.
+    for (final c in cells) {
+      c.yarns.clear();
+    }
+    cells.add(QueueCell(id: cells.length));
+    status = GameStatus.playing;
+    notifyListeners();
+  }
+}
