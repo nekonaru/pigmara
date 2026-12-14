@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -123,7 +125,10 @@ class _GameScreenState extends State<GameScreen>
     _spawnFlight(local, outcome.cellIndex, outcome.colorId);
     _buzz();
     _playSound('tap');
-    if (outcome.surfaceGone) _scene.markCollected(sid);
+    if (outcome.surfaceGone) {
+      _scene.markCollected(sid);
+      _playSound('pop');
+    }
     if (outcome.cellCleared) {
       _playSound('match');
       _buzz(Haptic.medium);
@@ -230,6 +235,14 @@ class _GameScreenState extends State<GameScreen>
         }
         _restart();
       case FailAction.revive:
+        if (widget.app.save.removeAds) {
+          _revived = true;
+          _lostShown = false;
+          _controller.revive();
+          _ensureCellKeys();
+          setState(() {});
+          return;
+        }
         final claimed =
             await showGameDialog<bool>(context, const DemoAdDialog());
         if (!mounted) return;
@@ -527,6 +540,28 @@ class _GameScreenState extends State<GameScreen>
                 top: 8,
                 child: _HintBadge(
                   text: 'Look for a glowing patch',
+                ),
+              ),
+            if (_tutorialVisible && widget.levelNumber <= 3)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _scene,
+                    builder: (context, _) {
+                      final bob = 6 * math.sin(_scene.clock * 3.2);
+                      return Align(
+                        alignment: const Alignment(0, 0.15),
+                        child: Transform.translate(
+                          offset: Offset(0, bob),
+                          child: const Icon(
+                            Icons.touch_app_rounded,
+                            size: 46,
+                            color: PigTheme.cocoa,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
           ],
