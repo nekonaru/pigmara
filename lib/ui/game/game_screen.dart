@@ -31,7 +31,9 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin {
-  late final GameController _controller = GameController(widget.levelNumber);
+  late final bool _superMode = widget.app.save.superCharges > 0;
+  late final GameController _controller =
+      GameController(widget.levelNumber, superMode: _superMode);
   final WoolSceneState _scene = WoolSceneState();
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
@@ -45,8 +47,19 @@ class _GameScreenState extends State<GameScreen>
   bool _dialogOpen = false;
   bool _wonShown = false;
   bool _lostShown = false;
-  bool _tutorialVisible = true;
   bool _revived = false;
+
+  int _tutorialStep = 0;
+  int? _dragSurfaceId;
+  int? _dragColorId;
+  Offset? _dragPos;
+  int? _hoverCell;
+  double _pinchBaseZoom = 1;
+
+  bool get _showTutorial =>
+      widget.levelNumber <= 3 &&
+      widget.levelNumber > widget.app.save.tutorialDone &&
+      _tutorialStep < 90;
 
   @override
   void initState() {
@@ -54,7 +67,11 @@ class _GameScreenState extends State<GameScreen>
     _scene.reset(_controller.level);
     _ensureCellKeys();
     _ticker = createTicker(_onTick)..start();
-    if (widget.levelNumber > 3) _tutorialVisible = false;
+    if (_superMode) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => widget.app.consumeSuperCharge(),
+      );
+    }
   }
 
   @override
@@ -102,6 +119,25 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
+  void _applyOutcome(TapOutcome outcome, Offset local) {
+    _spawnFlight(local, outcome.cellIndex, outcome.colorId);
+    _buzz();
+    _playSound('tap');
+    widget.app.addQuestProgress('yarn', 1);
+    if (outcome.cellCleared) widget.app.addQuestProgress('pops', 1);
+    if (outcome.surfaceGone) {
+      _scene.markCollected(outcome.surfaceId);
+      _playSound('pop');
+    }
+    if (outcome.cellCleared) {
+      _playSound('match');
+      _buzz(Haptic.medium);
+    }
+    _afterCollect(outcome);
+    if (outcome.won) _onWon();
+    setState(() {});
+  }
+
   void _handleTap(Offset local) {
     if (_dialogOpen || _controller.status != GameStatus.playing) return;
     final sid = WoolPicker.pick(
@@ -113,25 +149,29 @@ class _GameScreenState extends State<GameScreen>
       _scene.zoom,
     );
     if (sid == null) return;
-    if (_tutorialVisible) setState(() => _tutorialVisible = false);
     final outcome = _controller.tapSurface(sid);
     if (outcome == null) {
       if (_controller.status == GameStatus.lost) _onLost();
       return;
     }
-    _spawnFlight(local, outcome.cellIndex, outcome.colorId);
-    _buzz();
-    _playSound('tap');
-    if (outcome.surfaceGone) {
-      _scene.markCollected(sid);
-      _playSound('pop');
+    _applyOutcome(outcome, local);
+  }
+
+  void _afterCollect(TapOutcome outcome) {
+    if (widget.levelNumber == 1) {
+      if (_tutorialStep == 0 && !outcome.cellCleared) {
+        setState(() => _tutorialStep = 1);
+      } else if (_tutorialStep == 1 && outcome.cellCleared) {
+        setState(() => _tutorialStep = 2);
+      }
+    } else if (_showTutorial && outcome.cellCleared) {
+      _finishTutorial();
     }
-    if (outcome.cellCleared) {
-      _playSound('match');
-      _buzz(Haptic.medium);
-    }
-    if (outcome.won) _onWon();
-    setState(() {});
+  }
+
+  void _finishTutorial() {
+    widget.app.markTutorialDone(widget.levelNumber);
+    setState(() => _tutorialStep = 99);
   }
 
   void _spawnFlight(Offset local, int cellIndex, int colorId) {
@@ -167,6 +207,85 @@ class _GameScreenState extends State<GameScreen>
       _scene.zoom,
     );
     _scene.setHeld(sid);
+  }
+
+  // ------------------------------------------------------- drag and pinch
+
+  int? _cellAt(Offset localStage) {
+    final stageBox = _stageKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stageBox == null) return null;
+    final global = stageBox.localToGlobal(localStage);
+    for (var i = 0; i < _cellKeys.length && i < _controller.cells.length; i++) {
+      final box = _cellKeys[i].currentContext?.findRenderObject() as RenderBox?;
+      if (box == null) continue;
+      final rect = box.localToGlobal(Offset.zero) & box.size;
+      if (rect.inflate(10).contains(global)) return i;
+    }
+    return null;
+  }
+
+  void _onScaleStart(ScaleStartDetails details) {
+    _pinchBaseZoom = _scene.zoom;
+    _dragSurfaceId = null;
+    _dragColorId = null;
+    _hoverCell = null;
+    if (_dialogOpen || _controller.status != GameStatus.playing) return;
+    if (details.pointerCount != 1) return;
+    final sid = WoolPicker.pick(
+      _controller.level,
+      details.localFocalPoint,
+      _stageSize,
+      _scene.yaw + _scene.idle,
+      _scene.pitch,
+      _scene.zoom,
+    );
+    if (sid == null) return;
+    setState(() {
+      _dragSurfaceId = sid;
+      _dragColorId = _controller.level.surfaces[sid].colorId;
+      _dragPos = details.localFocalPoint;
+    });
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails details) {
+    if (details.pointerCount >= 2) {
+      _scene.setZoom(_pinchBaseZoom * details.scale);
+      return;
+    }
+    if (_dragSurfaceId != null) {
+      setState(() {
+        _dragPos = details.localFocalPoint;
+        _hoverCell = _cellAt(details.localFocalPoint);
+      });
+      return;
+    }
+    _scene.rotateBy(
+      details.focalPointDelta.dx * 0.009,
+      details.focalPointDelta.dy * 0.009,
+    );
+    if (widget.levelNumber == 1 &&
+        _tutorialStep == 2 &&
+        details.focalPointDelta.distance > 4) {
+      _finishTutorial();
+    }
+  }
+
+  void _onScaleEnd(ScaleEndDetails details) {
+    final sid = _dragSurfaceId;
+    final cell = _hoverCell;
+    final pos = _dragPos;
+    if (sid == null || pos == null) return;
+    TapOutcome? outcome;
+    if (cell != null) {
+      outcome = _controller.placeSurfaceInCell(sid, cell);
+    }
+    setState(() {
+      _dragSurfaceId = null;
+      _dragColorId = null;
+      _dragPos = null;
+      _hoverCell = null;
+    });
+    if (outcome != null) _applyOutcome(outcome, pos);
   }
 
   Future<void> _onWon() async {
@@ -327,6 +446,7 @@ class _GameScreenState extends State<GameScreen>
     }
     _playSound('booster');
     _buzz(Haptic.medium);
+    if (_showTutorial && widget.levelNumber > 1) _finishTutorial();
     if (_controller.status == GameStatus.won) _onWon();
     setState(() {});
   }
@@ -419,7 +539,7 @@ class _GameScreenState extends State<GameScreen>
               Positioned.fill(
                 child: YarnFlightLayer(flights: _flights, clock: _scene.clock),
               ),
-              if (_tutorialVisible && widget.levelNumber <= 3) _buildTutorial(),
+              if (_showTutorial) _buildTutorial(),
             ],
           ),
         ),
@@ -451,6 +571,28 @@ class _GameScreenState extends State<GameScreen>
                   child: Row(
                     children: [
                       _LevelTypeDot(type: _controller.spec.levelType),
+                      if (_superMode) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [PigTheme.mint, PigTheme.sky],
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'SUPER x2',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -504,10 +646,9 @@ class _GameScreenState extends State<GameScreen>
                 key: const Key('wool-stage'),
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (details) => _handleTap(details.localPosition),
-                onPanUpdate: (details) => _scene.rotateBy(
-                  details.delta.dx * 0.009,
-                  details.delta.dy * 0.009,
-                ),
+                onScaleStart: _onScaleStart,
+                onScaleUpdate: _onScaleUpdate,
+                onScaleEnd: _onScaleEnd,
                 onLongPressStart: (details) =>
                     _handleHold(details.localPosition),
                 onLongPressMoveUpdate: (details) =>
@@ -519,6 +660,18 @@ class _GameScreenState extends State<GameScreen>
                 ),
               ),
             ),
+            if (_dragPos != null && _dragColorId != null)
+              Positioned(
+                left: _dragPos!.dx - 16,
+                top: _dragPos!.dy - 16,
+                child: IgnorePointer(
+                  child: YarnBall(
+                    color: woolPalette[_dragColorId! % woolPalette.length]
+                        .color,
+                    size: 32,
+                  ),
+                ),
+              ),
             Positioned(
               left: 6,
               top: 0,
@@ -536,15 +689,20 @@ class _GameScreenState extends State<GameScreen>
                 top: 8,
                 child: _HintBadge(text: 'Look for a glowing patch'),
               ),
-            if (_tutorialVisible && widget.levelNumber <= 3)
+            if (_showTutorial)
               Positioned.fill(
                 child: IgnorePointer(
                   child: AnimatedBuilder(
                     animation: _scene,
                     builder: (context, _) {
                       final bob = 6 * math.sin(_scene.clock * 3.2);
+                      final align = switch (_tutorialStep) {
+                        1 => const Alignment(0, 0.62),
+                        2 => const Alignment(0, 0.05),
+                        _ => const Alignment(0, 0.15),
+                      };
                       return Align(
-                        alignment: const Alignment(0, 0.15),
+                        alignment: align,
                         child: Transform.translate(
                           offset: Offset(0, bob),
                           child: const Icon(
@@ -624,6 +782,7 @@ class _GameScreenState extends State<GameScreen>
                       child: StockroomCellView(
                         cell: _controller.cells[i],
                         cellKey: _cellKeys[i],
+                        highlighted: _hoverCell == i,
                       ),
                     ),
                 ],
@@ -636,10 +795,12 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _buildTutorial() {
-    final text = switch (widget.levelNumber) {
-      1 => 'Tap a wool piece to collect it.',
-      2 => 'Three yarns of one color fill a column and pop!',
-      _ => 'Swipe to rotate. Hold to peek inside.',
+    final text = switch ((widget.levelNumber, _tutorialStep)) {
+      (1, 0) => 'Tap a wool piece to collect it.',
+      (1, 1) => 'Three yarns of one color fill a column and pop!',
+      (1, _) => 'Swipe to rotate the sculpture. Hold to peek inside.',
+      (2, _) => 'Short on space? Add Column opens another column.',
+      _ => 'Plan ahead: a full stockroom ends the level.',
     };
     return Positioned(
       left: 20,

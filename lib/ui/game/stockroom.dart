@@ -79,12 +79,14 @@ class StockroomCellView extends StatelessWidget {
     this.cellKey,
     this.width = 58,
     this.height = 74,
+    this.highlighted = false,
   });
 
   final QueueCell cell;
   final GlobalKey? cellKey;
   final double width;
   final double height;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -96,10 +98,16 @@ class StockroomCellView extends StatelessWidget {
       decoration: BoxDecoration(
         color: cell.locked
             ? PigTheme.cocoa.withValues(alpha: 0.12)
-            : Colors.white.withValues(alpha: 0.92),
+            : highlighted
+                ? PigTheme.honey.withValues(alpha: 0.25)
+                : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: PigTheme.cocoa.withValues(alpha: cell.locked ? 0.15 : 0.10),
+          color: cell.locked
+              ? PigTheme.cocoa.withValues(alpha: 0.15)
+              : highlighted
+                  ? PigTheme.honey
+                  : PigTheme.cocoa.withValues(alpha: 0.10),
           width: 2,
         ),
         boxShadow: cell.locked

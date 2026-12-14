@@ -49,7 +49,7 @@ class TapOutcome {
 
 /// Runs one level: the stockroom, matching rules, boosters and win state.
 class GameController extends ChangeNotifier {
-  GameController(this.levelNumber) {
+  GameController(this.levelNumber, {this.superMode = false}) {
     spec = specForLevel(levelNumber);
     level = LevelGenerator.generate(levelNumber);
     cells = <QueueCell>[
@@ -57,9 +57,13 @@ class GameController extends ChangeNotifier {
       for (var i = 0; i < spec.lockedColumns; i++)
         QueueCell(id: 5 + i)..locked = true,
     ];
+    if (superMode) {
+      cells.add(QueueCell(id: cells.length));
+    }
   }
 
   final int levelNumber;
+  final bool superMode;
   late final LevelSpec spec;
   late final WoolLevel level;
   late final List<QueueCell> cells;
@@ -74,7 +78,8 @@ class GameController extends ChangeNotifier {
 
   int get coinReward {
     const base = [30, 60, 90];
-    return base[spec.levelType] + stars * 10;
+    final reward = base[spec.levelType] + stars * 10;
+    return superMode ? reward * 2 : reward;
   }
 
   List<int> get activeColors {
@@ -141,7 +146,20 @@ class GameController extends ChangeNotifier {
       notifyListeners();
       return null;
     }
+    return _collect(surface, cellIndex);
+  }
 
+  /// Places a surface's yarn in one specific cell, used by drag and drop.
+  TapOutcome? placeSurfaceInCell(int surfaceId, int cellIndex) {
+    if (status != GameStatus.playing) return null;
+    final surface = level.surfaces[surfaceId];
+    if (!surface.active || surface.isGone) return null;
+    if (cellIndex < 0 || cellIndex >= cells.length) return null;
+    if (!cells[cellIndex].canAccept(surface.colorId)) return null;
+    return _collect(surface, cellIndex);
+  }
+
+  TapOutcome? _collect(WoolSurface surface, int cellIndex) {
     final cell = cells[cellIndex];
     surface.piecesLeft--;
     cell.yarns.add(surface.colorId);
@@ -168,7 +186,7 @@ class GameController extends ChangeNotifier {
 
     notifyListeners();
     return TapOutcome(
-      surfaceId: surfaceId,
+      surfaceId: surface.id,
       colorId: surface.colorId,
       cellIndex: cellIndex,
       cellCleared: cleared,
