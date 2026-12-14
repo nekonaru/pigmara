@@ -1,5 +1,103 @@
 package com.pigmara.pigmara
 
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.SoundPool
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private var soundPool: SoundPool? = null
+    private val soundIds = HashMap<String, Int>()
+    private var musicPlayer: MediaPlayer? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        soundPool = SoundPool.Builder()
+            .setMaxStreams(8)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .build()
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pigmara/native")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getSaveDir" -> result.success(filesDir.absolutePath)
+                    "playSound" -> {
+                        val name = call.argument<String>("name") ?: ""
+                        playSound(name)
+                        result.success(null)
+                    }
+                    "setMusic" -> {
+                        val on = call.argument<Boolean>("on") ?: false
+                        setMusic(on)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun playSound(name: String) {
+        val pool = soundPool ?: return
+        val existing = soundIds[name]
+        if (existing != null) {
+            if (existing != 0) pool.play(existing, 1f, 1f, 1, 0, 1f)
+            return
+        }
+        try {
+            // SoundPool needs a real file, assets may be compressed inside the apk.
+            val target = File(cacheDir, "sfx_$name.wav")
+            if (!target.exists()) {
+                assets.open("sfx/$name.wav").use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            soundIds[name] = pool.load(target.absolutePath, 1)
+        } catch (_: Exception) {
+            soundIds[name] = 0
+        }
+    }
+
+    private fun setMusic(on: Boolean) {
+        if (on) {
+            if (musicPlayer?.isPlaying == true) return
+            if (musicPlayer == null) {
+                try {
+                    val target = File(cacheDir, "music_cozy_loop.wav")
+                    if (!target.exists()) {
+                        assets.open("music/cozy_loop.wav").use { input ->
+                            target.outputStream().use { output -> input.copyTo(output) }
+                        }
+                    }
+                    musicPlayer = MediaPlayer().apply {
+                        setDataSource(target.absolutePath)
+                        isLooping = true
+                        setVolume(0.5f, 0.5f)
+                        prepare()
+                    }
+                } catch (_: Exception) {
+                    return
+                }
+            }
+            musicPlayer?.start()
+        } else {
+            musicPlayer?.pause()
+        }
+    }
+
+    override fun onDestroy() {
+        musicPlayer?.release()
+        musicPlayer = null
+        soundPool?.release()
+        soundPool = null
+        super.onDestroy()
+    }
+}
