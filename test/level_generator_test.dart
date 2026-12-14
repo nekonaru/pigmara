@@ -7,9 +7,11 @@ void main() {
     final level = LevelGenerator.generate(1);
     watch.stop();
     // ignore: avoid_print
-    print('level 1: ${level.surfaces.length} surfaces, '
-        '${level.totalPieces} pieces, ${level.triangleCount} triangles, '
-        '${watch.elapsedMilliseconds} ms');
+    print(
+      'level 1: ${level.surfaces.length} surfaces, '
+      '${level.totalPieces} pieces, ${level.triangleCount} triangles, '
+      '${watch.elapsedMilliseconds} ms',
+    );
     expect(level.surfaces, isNotEmpty);
     expect(level.totalPieces, greaterThan(0));
     expect(level.positions.length, level.triangleCount * 9);
