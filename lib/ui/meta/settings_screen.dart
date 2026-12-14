@@ -5,6 +5,7 @@ import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/pills.dart';
+import 'profile_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -133,6 +134,12 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   const SectionTitle(title: 'Preferences'),
                   const SizedBox(height: 10),
+                  _InfoTile(
+                    icon: Icons.person_rounded,
+                    title: 'Profile',
+                    trailing: app.save.playerName,
+                    onTap: () => showProfile(context, app),
+                  ),
                   _SettingTile(
                     icon: Icons.volume_up_rounded,
                     title: 'Sound effects',

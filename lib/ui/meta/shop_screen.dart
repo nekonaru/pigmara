@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/app_state.dart';
+import '../../data/live_ops.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/countdown_text.dart';
 import '../widgets/pills.dart';
 import 'daily_reward_dialog.dart';
 import 'purchase_helper.dart';
@@ -70,6 +72,43 @@ class ShopScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  if (!save.starterPackBought) ...[
+                    _FeaturedDeal(
+                      deal: starterPack,
+                      badge: 'ONE TIME',
+                      colors: const [PigTheme.mint, PigTheme.sky],
+                      onBuy: () async {
+                        final ok = await confirmDemoPurchase(
+                          context,
+                          title: 'Starter Pack',
+                          price: starterPack.price,
+                        );
+                        if (!ok || !context.mounted) return;
+                        app.grantDeal(starterPack);
+                        app.markStarterPackBought();
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  _FeaturedDeal(
+                    deal: app.currentSpecialDeal,
+                    badge: app.specialDealBought ? 'CLAIMED' : 'LIMITED',
+                    colors: const [PigTheme.honey, PigTheme.coral],
+                    countdown: DateTime.now().add(app.specialDealRemaining),
+                    onBuy: () async {
+                      if (app.specialDealBought) return;
+                      final deal = app.currentSpecialDeal;
+                      final ok = await confirmDemoPurchase(
+                        context,
+                        title: deal.title,
+                        price: deal.price,
+                      );
+                      if (!ok || !context.mounted) return;
+                      app.grantDeal(deal);
+                      app.markSpecialDealBought();
+                    },
+                  ),
+                  const SizedBox(height: 18),
                   const SectionTitle(title: 'Coin packs'),
                   const SizedBox(height: 10),
                   Row(
@@ -232,6 +271,106 @@ class ShopScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FeaturedDeal extends StatelessWidget {
+  const _FeaturedDeal({
+    required this.deal,
+    required this.badge,
+    required this.colors,
+    required this.onBuy,
+    this.countdown,
+  });
+
+  final SpecialDeal deal;
+  final String badge;
+  final List<Color> colors;
+  final VoidCallback onBuy;
+  final DateTime? countdown;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: colors.last.withValues(alpha: 0.35),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(Icons.card_giftcard_rounded,
+                color: Colors.white, size: 30),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(deal.title,
+                        style: titleStyle(size: 16, color: Colors.white)),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: Text(badge,
+                          style: bodyStyle(
+                              size: 8.5, color: Colors.white)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(deal.blurb,
+                    style: bodyStyle(size: 10.5, color: Colors.white),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                if (countdown != null) ...[
+                  const SizedBox(height: 3),
+                  CountdownText(
+                    target: countdown!,
+                    prefix: 'Ends in ',
+                    style: bodyStyle(size: 9.5, color: Colors.white),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ChunkyButton(
+            label: deal.price,
+            color: PigTheme.honey,
+            height: 40,
+            width: 88,
+            fontSize: 13,
+            onTap: onBuy,
+          ),
+        ],
       ),
     );
   }

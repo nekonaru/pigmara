@@ -1,0 +1,118 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pigmara/data/app_state.dart';
+import 'package:pigmara/data/live_ops.dart';
+import 'package:pigmara/data/save_game.dart';
+import 'package:pigmara/game/game_controller.dart';
+
+void main() {
+  test('save file round trip keeps every new field', () {
+    final g = SaveGame()
+      ..playerName = 'Mara'
+      ..avatarIndex = 3
+      ..questDay = 20261215
+      ..questProgress = {'yarn': 7}
+      ..questClaimed = ['pops']
+      ..raceStartAt = 123
+      ..racePoints = 42
+      ..raceSettledAt = 100
+      ..starterPackBought = true
+      ..specialDealAt = 999
+      ..lastChooseAtLevel = 10
+      ..superCharges = 2
+      ..cardStars = {'cake': 2}
+      ..travelParts = {'tokyo': 1}
+      ..tutorialDone = 2;
+    final h = SaveGame.decode(g.encode());
+    expect(h.playerName, 'Mara');
+    expect(h.avatarIndex, 3);
+    expect(h.questDay, 20261215);
+    expect(h.questProgress['yarn'], 7);
+    expect(h.questClaimed, ['pops']);
+    expect(h.raceStartAt, 123);
+    expect(h.racePoints, 42);
+    expect(h.raceSettledAt, 100);
+    expect(h.starterPackBought, true);
+    expect(h.specialDealAt, 999);
+    expect(h.lastChooseAtLevel, 10);
+    expect(h.superCharges, 2);
+    expect(h.cardStars['cake'], 2);
+    expect(h.travelParts['tokyo'], 1);
+    expect(h.tutorialDone, 2);
+  });
+
+  test('quest progress and claiming', () {
+    final app = AppState();
+    app.addQuestProgress('yarn', 40);
+    expect(app.questProgressOf('yarn'), 40);
+    expect(app.claimQuest('yarn'), isTrue);
+    expect(app.save.coins, 250 + 50);
+    expect(app.questClaimedOf('yarn'), isTrue);
+    // A second claim does nothing.
+    expect(app.claimQuest('yarn'), isFalse);
+    // An unfinished quest cannot be claimed.
+    expect(app.claimQuest('pops'), isFalse);
+  });
+
+  test('profile is trimmed and stored', () {
+    final app = AppState();
+    app.setProfile(name: 'Mara the Chameleon', avatar: 4);
+    expect(app.save.playerName, 'Mara the Cha');
+    expect(app.save.avatarIndex, 4);
+  });
+
+  test('super mode adds a column and doubles coins', () {
+    final normal = GameController(1);
+    final superMode = GameController(1, superMode: true);
+    expect(superMode.cells.length, normal.cells.length + 1);
+    expect(superMode.coinReward, normal.coinReward * 2);
+  });
+
+  test('travel parts cost coins and stop at three', () {
+    final app = AppState()..save.coins = 1000;
+    expect(app.buildTravelPart('tokyo', 150), isTrue);
+    expect(app.travelPartOf('tokyo'), 1);
+    expect(app.save.coins, 850);
+    app.buildTravelPart('tokyo', 150);
+    app.buildTravelPart('tokyo', 150);
+    // Third part pays a completion bonus.
+    expect(app.travelPartOf('tokyo'), 3);
+    expect(app.save.coins, 1000 - 450 + 100);
+    expect(app.buildTravelPart('tokyo', 150), isFalse);
+  });
+
+  test('offer pick grants the chosen option once', () {
+    final app = AppState()..save.levelsWon = 10;
+    expect(app.pickAvailable, isTrue);
+    app.claimPick(0);
+    expect(app.save.coins, 250 + 200);
+    expect(app.pickAvailable, isFalse);
+  });
+
+  test('ocean race rivals are deterministic and grow over the event', () {
+    const start = 1700000000000;
+    final early = raceRivalPoints(start, start + 1000);
+    final late = raceRivalPoints(start, start + raceEventDurationMs ~/ 2);
+    expect(raceRivalPoints(start, start + 1000), early);
+    expect(raceRivalNames.length, early.length);
+    for (var i = 0; i < early.length; i++) {
+      expect(late[i], greaterThanOrEqualTo(early[i]));
+    }
+    expect(raceEventStart(start + 12345), raceEventStart(start + 12345));
+  });
+
+  test('new race events reset only after settling', () {
+    final app = AppState();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    app.save.raceStartAt = raceEventStart(now) - raceEventDurationMs;
+    app.save.racePoints = 77;
+    app.save.raceSettledAt = 0;
+    expect(app.raceRewardPending, isTrue);
+    final rank = app.pendingRaceRank;
+    expect(rank, inInclusiveRange(1, 8));
+    final before = app.save.coins;
+    app.claimRaceReward();
+    expect(app.save.coins, greaterThan(before));
+    expect(app.save.racePoints, 0);
+    expect(app.raceRewardPending, isFalse);
+  });
+}

@@ -85,3 +85,5 @@ GameCard? cardById(String id) {
   }
   return null;
 }
+
+int cardRarity(String id) => cardById(id)?.rarity ?? 1;

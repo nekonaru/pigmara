@@ -11,13 +11,20 @@ import '../widgets/pills.dart';
 class CardsScreen extends StatelessWidget {
   const CardsScreen({super.key});
 
-  Future<void> _openPack(BuildContext context) async {
+  Future<void> _openPack(BuildContext context, {bool premium = false}) async {
     final app = AppScope.of(context);
     final before = app.save.ownedCards.toSet();
-    if (!app.openCardPack(catalog: allCardIds)) return;
+    final beforeStars = Map<String, int>.of(app.save.cardStars);
+    if (!app.openCardPack(catalog: allCardIds, premium: premium)) return;
     final after = app.save.ownedCards.toSet();
     final gained = after.difference(before);
     final card = gained.isEmpty ? null : cardById(gained.first);
+    final starred = app.save.cardStars.entries
+        .where((e) => (beforeStars[e.key] ?? 0) < e.value)
+        .toList();
+    final starCard = starred.isEmpty ? null : cardById(starred.first.key);
+    final starCount =
+        starred.isEmpty ? 0 : app.save.cardStars[starred.first.key] ?? 0;
     await showGameDialog<void>(
       context,
       Center(
@@ -28,13 +35,17 @@ class CardsScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  card == null ? 'Duplicate card' : 'New card!',
+                  card != null
+                      ? (premium ? 'Premium card!' : 'New card!')
+                      : starred.isNotEmpty
+                          ? 'Card star!'
+                          : 'Duplicate card',
                   style: titleStyle(size: 20),
                 ),
                 const SizedBox(height: 12),
                 CardTile(
-                  card:
-                      card ??
+                  card: card ??
+                      starCard ??
                       const GameCard(
                         id: 'dup',
                         name: 'Coin bonus',
@@ -43,11 +54,14 @@ class CardsScreen extends StatelessWidget {
                       ),
                   owned: true,
                   big: true,
+                  stars: starCount,
                 ),
                 const SizedBox(height: 10),
                 Text(
                   card == null
-                      ? 'You already own every card. +50 coins.'
+                      ? (starred.isNotEmpty
+                          ? 'Star $starCount/3, +20 coins'
+                          : 'You already own every card. +60 coins.')
                       : card.name,
                   style: bodyStyle(),
                 ),
@@ -176,17 +190,27 @@ class CardsScreen extends StatelessWidget {
                                 onTap: () => _openPack(context),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: ChunkyButton(
+                                label: 'PREMIUM',
+                                color: PigTheme.lilac,
+                                height: 46,
+                                fontSize: 12,
+                                onTap: () => _openPack(context, premium: true),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: ChunkyButton(
                                 label: 'BUY 200',
                                 color: PigTheme.honey,
                                 height: 46,
-                                fontSize: 14,
+                                fontSize: 13,
                                 icon: const Icon(
                                   Icons.monetization_on_rounded,
                                   color: Colors.white,
-                                  size: 16,
+                                  size: 14,
                                 ),
                                 onTap: () => app.buyCardPack(),
                               ),
@@ -213,7 +237,11 @@ class CardsScreen extends StatelessWidget {
                       childAspectRatio: 0.8,
                       children: [
                         for (final card in set.cards)
-                          CardTile(card: card, owned: owned.contains(card.id)),
+                          CardTile(
+                            card: card,
+                            owned: owned.contains(card.id),
+                            stars: save.cardStars[card.id] ?? 0,
+                          ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -234,11 +262,13 @@ class CardTile extends StatelessWidget {
     required this.card,
     required this.owned,
     this.big = false,
+    this.stars = 0,
   });
 
   final GameCard card;
   final bool owned;
   final bool big;
+  final int stars;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +330,18 @@ class CardTile extends StatelessWidget {
                 ),
             ],
           ),
+          if (stars > 0)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < stars; i++)
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    size: big ? 14 : 7,
+                    color: PigTheme.honey,
+                  ),
+              ],
+            ),
         ],
       ),
     );

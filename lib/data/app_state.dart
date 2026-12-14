@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'cards.dart';
+import 'live_ops.dart';
 import 'native_bridge.dart';
 import 'save_game.dart';
 
@@ -142,10 +144,11 @@ class AppState extends ChangeNotifier {
     if (save.winningStreak > save.maxWinningStreak) {
       save.maxWinningStreak = save.winningStreak;
     }
+    if (save.winningStreak % 5 == 0) save.superCharges++;
     if (save.levelsWon % 5 == 0) save.postcards++;
-    if (save.removeAds) {
-      // No double reward, but keep the ad flag stable.
-    }
+    _ensureRaceEvent();
+    save.racePoints += 12 + stars * 4;
+    addQuestProgress('levels', 1);
     _commit();
   }
 
@@ -222,23 +225,242 @@ class AppState extends ChangeNotifier {
 
   // ---------------------------------------------------------------- cards
 
-  bool openCardPack({List<String> catalog = const []}) {
-    if (save.cardToken <= 0 || catalog.isEmpty) return false;
-    save.cardToken--;
-    final missing = catalog.where((c) => !save.ownedCards.contains(c)).toList();
-    if (missing.isEmpty) {
-      save.coins += 50;
+  void buyCardPack() {
+    if (!spendCoins(200)) return;
+    save.cardToken++;
+    _commit();
+  }
+
+  // ---------------------------------------------------------------- profile
+
+  void setProfile({String? name, int? avatar}) {
+    if (name != null && name.trim().isNotEmpty) {
+      save.playerName = name.trim().substring(0, name.trim().length.clamp(0, 12));
+    }
+    if (avatar != null) save.avatarIndex = avatar;
+    _commit();
+  }
+
+  // ---------------------------------------------------------------- quests
+
+  static int dayStamp(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
+  void _ensureQuestDay() {
+    final today = dayStamp(DateTime.now());
+    if (save.questDay == today) return;
+    save.questDay = today;
+    save.questProgress = {};
+    save.questClaimed = [];
+    unawaited(_save());
+  }
+
+  int questProgressOf(String id) {
+    _ensureQuestDay();
+    return save.questProgress[id] ?? 0;
+  }
+
+  bool questClaimedOf(String id) {
+    _ensureQuestDay();
+    return save.questClaimed.contains(id);
+  }
+
+  void addQuestProgress(String id, int amount) {
+    _ensureQuestDay();
+    save.questProgress[id] = (save.questProgress[id] ?? 0) + amount;
+  }
+
+  bool claimQuest(String id) {
+    _ensureQuestDay();
+    final def = dailyQuestDefs.firstWhere((q) => q.id == id);
+    if (save.questClaimed.contains(id)) return false;
+    if ((save.questProgress[id] ?? 0) < def.target) return false;
+    save.questClaimed = [...save.questClaimed, id];
+    save.coins += def.coins;
+    _commit();
+    return true;
+  }
+
+  // ---------------------------------------------------------------- super
+
+  bool get hasSuperCharge => save.superCharges > 0;
+
+  void consumeSuperCharge() {
+    if (save.superCharges <= 0) return;
+    save.superCharges--;
+    _commit();
+  }
+
+  // ---------------------------------------------------------------- race
+
+  int get currentRaceStart =>
+      raceEventStart(DateTime.now().millisecondsSinceEpoch);
+
+  bool get raceRewardPending =>
+      save.raceStartAt != 0 &&
+      save.raceStartAt != currentRaceStart &&
+      save.raceSettledAt < save.raceStartAt;
+
+  void _ensureRaceEvent() {
+    if (save.raceStartAt == 0) {
+      save.raceStartAt = currentRaceStart;
+      save.racePoints = 0;
+      return;
+    }
+    if (save.raceStartAt != currentRaceStart && save.raceSettledAt >= save.raceStartAt) {
+      save.raceStartAt = currentRaceStart;
+      save.racePoints = 0;
+    }
+  }
+
+  /// Standings for the running event: name, points, isPlayer.
+  List<({String name, int points, bool isPlayer})> get raceStandings {
+    _ensureRaceEvent();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final rivals = raceRivalPoints(save.raceStartAt, now);
+    final list = <({String name, int points, bool isPlayer})>[
+      (name: save.playerName, points: save.racePoints, isPlayer: true),
+      for (var i = 0; i < raceRivalNames.length; i++)
+        (name: raceRivalNames[i], points: rivals[i], isPlayer: false),
+    ];
+    list.sort((a, b) => b.points.compareTo(a.points));
+    return list;
+  }
+
+  int get raceRank =>
+      raceStandings.indexWhere((r) => r.isPlayer) + 1;
+
+  /// Rank and reward for the event that just ended.
+  int get pendingRaceRank {
+    if (!raceRewardPending) return 0;
+    final finals = raceRivalPoints(save.raceStartAt, save.raceStartAt + raceEventDurationMs);
+    var rank = 1 + finals.where((p) => p > save.racePoints).length;
+    return rank;
+  }
+
+  void claimRaceReward() {
+    if (!raceRewardPending) return;
+    final rank = pendingRaceRank;
+    final coins = raceRankCoins[(rank - 1).clamp(0, raceRankCoins.length - 1)];
+    save.coins += coins;
+    save.raceSettledAt = save.raceStartAt;
+    save.raceStartAt = currentRaceStart;
+    save.racePoints = 0;
+    _commit();
+  }
+
+  // ---------------------------------------------------------------- offers
+
+  int get specialDealIndex =>
+      (DateTime.now().millisecondsSinceEpoch ~/ dealRotationMs) %
+      specialDeals.length;
+
+  Duration get specialDealRemaining {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return Duration(milliseconds: dealRotationMs - now % dealRotationMs);
+  }
+
+  SpecialDeal get currentSpecialDeal => specialDeals[specialDealIndex];
+
+  bool get specialDealBought =>
+      save.specialDealAt ~/ dealRotationMs ==
+      DateTime.now().millisecondsSinceEpoch ~/ dealRotationMs;
+
+  bool get pickAvailable =>
+      save.levelsWon >= 10 && save.levelsWon - save.lastChooseAtLevel >= 10;
+
+  void claimPick(int index) {
+    final option = pickOptions[index];
+    save.coins += option.coins;
+    if (option.hearts > 0) {
+      save.hearts = (save.hearts + option.hearts).clamp(0, maxHearts);
+      if (save.hearts >= maxHearts) save.nextHeartAt = null;
+    }
+    for (final entry in option.boosters.entries) {
+      save.boosters[entry.key] = boosterCount(entry.key) + entry.value;
+    }
+    save.cardToken += option.cardTokens;
+    save.lastChooseAtLevel = save.levelsWon;
+    _commit();
+  }
+
+  void grantDeal(SpecialDeal deal) {
+    save.coins += deal.coins;
+    if (deal.hearts > 0) {
+      save.hearts = (save.hearts + deal.hearts).clamp(0, maxHearts);
+      if (save.hearts >= maxHearts) save.nextHeartAt = null;
+    }
+    for (final entry in deal.boosters.entries) {
+      save.boosters[entry.key] = boosterCount(entry.key) + entry.value;
+    }
+    save.cardToken += deal.cardTokens;
+    _commit();
+  }
+
+  void markSpecialDealBought() {
+    save.specialDealAt = DateTime.now().millisecondsSinceEpoch;
+    _commit();
+  }
+
+  void markStarterPackBought() {
+    save.starterPackBought = true;
+    _commit();
+  }
+
+  // ---------------------------------------------------------------- cards
+
+  bool openCardPack({List<String> catalog = const [], bool premium = false}) {
+    if (catalog.isEmpty) return false;
+    if (premium) {
+      if (!spendCoins(500)) return false;
     } else {
-      missing.shuffle();
-      save.ownedCards = [...save.ownedCards, missing.first];
+      if (save.cardToken <= 0) return false;
+      save.cardToken--;
+    }
+    final missing = catalog.where((c) => !save.ownedCards.contains(c)).toList();
+    final pool = premium
+        ? missing.where((id) => _rarityOf(id) >= 2).toList()
+        : missing;
+    if (missing.isEmpty) {
+      save.coins += 60;
+    } else if (pool.isNotEmpty) {
+      pool.shuffle();
+      save.ownedCards = [...save.ownedCards, pool.first];
+    } else {
+      // Duplicate turns into a star.
+      final owned = save.ownedCards.toList()..shuffle();
+      final id = owned.first;
+      final stars = (save.cardStars[id] ?? 0) + 1;
+      save.cardStars[id] = stars.clamp(0, 3);
+      save.coins += 20;
     }
     _commit();
     return true;
   }
 
-  void buyCardPack() {
-    if (!spendCoins(200)) return;
-    save.cardToken++;
+  static int _rarityOf(String id) {
+    // Rarity lives in cards.dart; a light lookup keeps the save layer clean.
+    return cardRarity(id);
+  }
+
+  // ---------------------------------------------------------------- travel
+
+  int travelPartOf(String city) => save.travelParts[city] ?? 0;
+
+  bool buildTravelPart(String city, int cost) {
+    final part = travelPartOf(city);
+    if (part >= 3) return false;
+    if (!spendCoins(cost)) return false;
+    save.travelParts[city] = part + 1;
+    if (part + 1 >= 3) save.coins += 100;
+    _commit();
+    return true;
+  }
+
+  // ---------------------------------------------------------------- tutorial
+
+  void markTutorialDone(int level) {
+    if (level <= save.tutorialDone) return;
+    save.tutorialDone = level;
     _commit();
   }
 

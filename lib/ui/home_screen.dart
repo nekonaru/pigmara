@@ -8,10 +8,15 @@ import 'meta/battle_pass_screen.dart';
 import 'meta/cards_screen.dart';
 import 'meta/daily_reward_dialog.dart';
 import 'meta/level_select_screen.dart';
+import 'meta/ocean_race_screen.dart';
+import 'meta/pick_offer_dialog.dart';
+import 'meta/profile_dialog.dart';
+import 'meta/quests_screen.dart';
 import 'meta/settings_screen.dart';
 import 'meta/shop_screen.dart';
 import 'meta/travel_screen.dart';
 import 'theme.dart';
+import 'widgets/avatar.dart';
 import 'widgets/chunky_button.dart';
 import 'widgets/mascot.dart';
 import 'widgets/pills.dart';
@@ -35,8 +40,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _maybeShowDaily() async {
     if (!mounted || _dailyShown) return;
     final app = AppScope.of(context);
+    if (app.pickAvailable || app.dailyAvailable) {
+      _dailyShown = true;
+    }
+    if (app.pickAvailable) {
+      await showPickOffer(context, app);
+    }
+    if (!mounted) return;
     if (!app.dailyAvailable) return;
-    _dailyShown = true;
     await showDailyReward(context, app);
   }
 
@@ -97,6 +108,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Row(
                     children: [
+                      GestureDetector(
+                        onTap: () => showProfile(context, app),
+                        child: PlayerAvatar(index: save.avatarIndex),
+                      ),
+                      const SizedBox(width: 8),
                       HeartsPill(
                         hearts: save.hearts,
                         timerLabel: timerLabel,
@@ -143,37 +159,97 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      QuickAction(
-                        icon: Icons.card_giftcard_rounded,
-                        label: 'Daily',
-                        color: PigTheme.honey,
-                        badge: app.dailyAvailable,
-                        onTap: () => showDailyReward(context, app),
-                      ),
-                      QuickAction(
-                        icon: Icons.storefront_rounded,
-                        label: 'Shop',
-                        color: PigTheme.sky,
-                        onTap: () => _push(const ShopScreen()),
-                      ),
-                      QuickAction(
-                        icon: Icons.style_rounded,
-                        label: 'Cards',
-                        color: PigTheme.lilac,
-                        onTap: () => _push(const CardsScreen()),
-                      ),
-                      QuickAction(
-                        icon: Icons.map_rounded,
-                        label: 'Travel',
-                        color: PigTheme.mint,
-                        onTap: () => _push(const TravelScreen()),
-                      ),
-                    ],
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        QuickAction(
+                          icon: Icons.card_giftcard_rounded,
+                          label: 'Daily',
+                          color: PigTheme.honey,
+                          badge: app.dailyAvailable,
+                          onTap: () => showDailyReward(context, app),
+                        ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.task_alt_rounded,
+                          label: 'Quests',
+                          color: PigTheme.mint,
+                          onTap: () => _push(const QuestsScreen()),
+                        ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.storefront_rounded,
+                          label: 'Shop',
+                          color: PigTheme.sky,
+                          onTap: () => _push(const ShopScreen()),
+                        ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.style_rounded,
+                          label: 'Cards',
+                          color: PigTheme.lilac,
+                          onTap: () => _push(const CardsScreen()),
+                        ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.map_rounded,
+                          label: 'Travel',
+                          color: PigTheme.coral,
+                          onTap: () => _push(const TravelScreen()),
+                        ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.sailing_rounded,
+                          label: 'Race',
+                          color: const Color(0xFF4D6DF0),
+                          badge: app.raceRewardPending,
+                          onTap: () => _push(const OceanRaceScreen()),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 14),
+                  if (save.superCharges > 0) ...[
+                    GestureDetector(
+                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Super Mode: your next level gets an extra column and double coins.',
+                            style: bodyStyle(color: Colors.white),
+                          ),
+                          backgroundColor: PigTheme.mint,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [PigTheme.mint, PigTheme.sky],
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.bolt_rounded,
+                                color: Colors.white, size: 20),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text('SUPER MODE READY',
+                                  style: titleStyle(
+                                      size: 12, color: Colors.white)),
+                            ),
+                            Text('x${save.superCharges}',
+                                style: titleStyle(
+                                    size: 13, color: Colors.white)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   GestureDetector(
                     onTap: () => _push(const BattlePassScreen()),
                     child: Container(
