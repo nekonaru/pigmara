@@ -296,6 +296,29 @@ class WoolPicker {
     double pitch,
     double zoom,
   ) {
+    final exact = _pickExact(level, point, size, yaw, pitch, zoom);
+    if (exact != null) return exact;
+    // Forgiving tap: probe a small ring around the finger, nearest ring first.
+    for (final radius in const [7.0, 14.0, 22.0]) {
+      for (var i = 0; i < 8; i++) {
+        final angle = i * math.pi / 4;
+        final probe =
+            point + Offset(math.cos(angle) * radius, math.sin(angle) * radius);
+        final hit = _pickExact(level, probe, size, yaw, pitch, zoom);
+        if (hit != null) return hit;
+      }
+    }
+    return null;
+  }
+
+  static int? _pickExact(
+    WoolLevel level,
+    Offset point,
+    Size size,
+    double yaw,
+    double pitch,
+    double zoom,
+  ) {
     final w = size.width;
     final h = size.height;
     if (w == 0 || h == 0) return null;
