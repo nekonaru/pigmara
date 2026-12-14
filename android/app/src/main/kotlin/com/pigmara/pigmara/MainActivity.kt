@@ -47,6 +47,7 @@ class MainActivity : FlutterActivity() {
 
     private fun playSound(name: String) {
         val pool = soundPool ?: return
+        if (name !in ALLOWED_SOUNDS) return
         val existing = soundIds[name]
         if (existing != null) {
             if (existing != 0) pool.play(existing, 1f, 1f, 1, 0, 1f)
@@ -99,5 +100,9 @@ class MainActivity : FlutterActivity() {
         soundPool?.release()
         soundPool = null
         super.onDestroy()
+    }
+
+    private companion object {
+        val ALLOWED_SOUNDS = setOf("tap", "pop", "match", "win", "fail", "booster", "coin")
     }
 }
