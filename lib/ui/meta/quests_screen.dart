@@ -32,8 +32,10 @@ class QuestsScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -65,8 +67,11 @@ class QuestsScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.nights_stay_rounded,
-                            color: PigTheme.lilacDark, size: 22),
+                        const Icon(
+                          Icons.nights_stay_rounded,
+                          color: PigTheme.lilacDark,
+                          size: 22,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -133,14 +138,15 @@ class _QuestCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: progress / quest.target,
                     minHeight: 7,
-                    backgroundColor:
-                        PigTheme.cocoa.withValues(alpha: 0.08),
+                    backgroundColor: PigTheme.cocoa.withValues(alpha: 0.08),
                     valueColor: AlwaysStoppedAnimation(quest.color),
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text('$progress / ${quest.target}',
-                    style: bodyStyle(size: 10.5)),
+                Text(
+                  '$progress / ${quest.target}',
+                  style: bodyStyle(size: 10.5),
+                ),
               ],
             ),
           ),
@@ -148,17 +154,18 @@ class _QuestCard extends StatelessWidget {
           SizedBox(
             width: 86,
             child: ChunkyButton(
-              label: claimed
-                  ? 'DONE'
-                  : '+${quest.coins}',
+              label: claimed ? 'DONE' : '+${quest.coins}',
               color: complete ? PigTheme.mint : PigTheme.cocoaSoft,
               height: 38,
               fontSize: 13,
               enabled: complete && !claimed,
               icon: claimed
                   ? null
-                  : const Icon(Icons.monetization_on_rounded,
-                      color: Colors.white, size: 14),
+                  : const Icon(
+                      Icons.monetization_on_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    ),
               onTap: () => app.claimQuest(quest.id),
             ),
           ),

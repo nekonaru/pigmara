@@ -21,8 +21,9 @@ class ProfileDialog extends StatefulWidget {
 }
 
 class _ProfileDialogState extends State<ProfileDialog> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.app.save.playerName);
+  late final TextEditingController _name = TextEditingController(
+    text: widget.app.save.playerName,
+  );
   late int _avatar = widget.app.save.avatarIndex;
 
   @override
@@ -44,8 +45,10 @@ class _ProfileDialogState extends State<ProfileDialog> {
               children: [
                 Text('Your profile', style: titleStyle(size: 22)),
                 const SizedBox(height: 4),
-                Text('This name shows on leaderboards.',
-                    style: bodyStyle(size: 12)),
+                Text(
+                  'This name shows on leaderboards.',
+                  style: bodyStyle(size: 12),
+                ),
                 const SizedBox(height: 14),
                 PlayerAvatar(index: _avatar, size: 70),
                 const SizedBox(height: 14),

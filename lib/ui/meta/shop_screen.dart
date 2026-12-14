@@ -319,8 +319,11 @@ class _FeaturedDeal extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(Icons.card_giftcard_rounded,
-                color: Colors.white, size: 30),
+            child: const Icon(
+              Icons.card_giftcard_rounded,
+              color: Colors.white,
+              size: 30,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -329,27 +332,34 @@ class _FeaturedDeal extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(deal.title,
-                        style: titleStyle(size: 16, color: Colors.white)),
+                    Text(
+                      deal.title,
+                      style: titleStyle(size: 16, color: Colors.white),
+                    ),
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 1),
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(7),
                       ),
-                      child: Text(badge,
-                          style: bodyStyle(
-                              size: 8.5, color: Colors.white)),
+                      child: Text(
+                        badge,
+                        style: bodyStyle(size: 8.5, color: Colors.white),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(deal.blurb,
-                    style: bodyStyle(size: 10.5, color: Colors.white),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  deal.blurb,
+                  style: bodyStyle(size: 10.5, color: Colors.white),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 if (countdown != null) ...[
                   const SizedBox(height: 3),
                   CountdownText(

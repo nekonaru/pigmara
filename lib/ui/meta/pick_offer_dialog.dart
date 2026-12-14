@@ -7,10 +7,7 @@ import '../theme.dart';
 import '../widgets/chunky_button.dart';
 
 Future<void> showPickOffer(BuildContext context, AppState app) {
-  return showGameDialog<void>(
-    context,
-    PickOfferDialog(app: app),
-  );
+  return showGameDialog<void>(context, PickOfferDialog(app: app));
 }
 
 /// The three-choice reward offered every ten cleared levels.
@@ -30,8 +27,11 @@ class PickOfferDialog extends StatelessWidget {
             children: [
               Text('CHOOSE YOUR OFFER', style: titleStyle(size: 18)),
               const SizedBox(height: 4),
-              Text('Ten levels cleared. Pick one reward.',
-                  style: bodyStyle(size: 12), textAlign: TextAlign.center),
+              Text(
+                'Ten levels cleared. Pick one reward.',
+                style: bodyStyle(size: 12),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 12),
               for (var i = 0; i < pickOptions.length; i++) ...[
                 _PickRow(
@@ -77,8 +77,10 @@ class _PickRow extends StatelessWidget {
             Icon(option.icon, color: Colors.white, size: 26),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(option.title,
-                  style: titleStyle(size: 15, color: Colors.white)),
+              child: Text(
+                option.title,
+                style: titleStyle(size: 15, color: Colors.white),
+              ),
             ),
             const Icon(Icons.chevron_right_rounded, color: Colors.white),
           ],

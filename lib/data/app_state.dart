@@ -235,7 +235,10 @@ class AppState extends ChangeNotifier {
 
   void setProfile({String? name, int? avatar}) {
     if (name != null && name.trim().isNotEmpty) {
-      save.playerName = name.trim().substring(0, name.trim().length.clamp(0, 12));
+      save.playerName = name.trim().substring(
+        0,
+        name.trim().length.clamp(0, 12),
+      );
     }
     if (avatar != null) save.avatarIndex = avatar;
     _commit();
@@ -306,7 +309,8 @@ class AppState extends ChangeNotifier {
       save.racePoints = 0;
       return;
     }
-    if (save.raceStartAt != currentRaceStart && save.raceSettledAt >= save.raceStartAt) {
+    if (save.raceStartAt != currentRaceStart &&
+        save.raceSettledAt >= save.raceStartAt) {
       save.raceStartAt = currentRaceStart;
       save.racePoints = 0;
     }
@@ -326,13 +330,15 @@ class AppState extends ChangeNotifier {
     return list;
   }
 
-  int get raceRank =>
-      raceStandings.indexWhere((r) => r.isPlayer) + 1;
+  int get raceRank => raceStandings.indexWhere((r) => r.isPlayer) + 1;
 
   /// Rank and reward for the event that just ended.
   int get pendingRaceRank {
     if (!raceRewardPending) return 0;
-    final finals = raceRivalPoints(save.raceStartAt, save.raceStartAt + raceEventDurationMs);
+    final finals = raceRivalPoints(
+      save.raceStartAt,
+      save.raceStartAt + raceEventDurationMs,
+    );
     var rank = 1 + finals.where((p) => p > save.racePoints).length;
     return rank;
   }

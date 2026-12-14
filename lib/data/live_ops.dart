@@ -92,16 +92,8 @@ const List<PickOption> pickOptions = [
     icon: Icons.monetization_on_rounded,
     coins: 200,
   ),
-  PickOption(
-    title: '2 card tokens',
-    icon: Icons.style_rounded,
-    cardTokens: 2,
-  ),
-  PickOption(
-    title: '5 hearts',
-    icon: Icons.favorite_rounded,
-    hearts: 5,
-  ),
+  PickOption(title: '2 card tokens', icon: Icons.style_rounded, cardTokens: 2),
+  PickOption(title: '5 hearts', icon: Icons.favorite_rounded, hearts: 5),
 ];
 
 /// A rotating shop bundle.
@@ -180,7 +172,8 @@ const List<String> raceRivalNames = [
 ];
 
 /// Start of the current 3 day event slot.
-int raceEventStart(int now) => (now ~/ raceEventDurationMs) * raceEventDurationMs;
+int raceEventStart(int now) =>
+    (now ~/ raceEventDurationMs) * raceEventDurationMs;
 
 /// Rival scores at [now] for the event starting at [eventStart].
 List<int> raceRivalPoints(int eventStart, int now) {

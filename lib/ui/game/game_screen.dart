@@ -32,8 +32,10 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin {
   late final bool _superMode = widget.app.save.superCharges > 0;
-  late final GameController _controller =
-      GameController(widget.levelNumber, superMode: _superMode);
+  late final GameController _controller = GameController(
+    widget.levelNumber,
+    superMode: _superMode,
+  );
   final WoolSceneState _scene = WoolSceneState();
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
@@ -345,11 +347,14 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     switch (action) {
       case FailAction.retry:
-        if (!widget.app.spendHeart()) {
+        if (widget.app.save.hearts > 0) {
+          widget.app.spendHeart();
+          _restart();
+        } else {
           await _showNoHearts();
-          return;
+          if (!mounted) return;
+          if (widget.app.save.hearts > 0) _restart();
         }
-        _restart();
       case FailAction.revive:
         if (widget.app.save.removeAds) {
           _revived = true;
@@ -575,7 +580,9 @@ class _GameScreenState extends State<GameScreen>
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [PigTheme.mint, PigTheme.sky],
@@ -666,8 +673,8 @@ class _GameScreenState extends State<GameScreen>
                 top: _dragPos!.dy - 16,
                 child: IgnorePointer(
                   child: YarnBall(
-                    color: woolPalette[_dragColorId! % woolPalette.length]
-                        .color,
+                    color:
+                        woolPalette[_dragColorId! % woolPalette.length].color,
                     size: 32,
                   ),
                 ),

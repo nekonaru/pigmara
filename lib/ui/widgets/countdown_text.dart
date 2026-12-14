@@ -42,11 +42,13 @@ class _CountdownTextState extends State<CountdownText> {
     final text = left.isNegative
         ? 'now'
         : left.inDays >= 1
-            ? '${left.inDays}d ${left.inHours % 24}h'
-            : left.inHours >= 1
-                ? '${left.inHours}h ${left.inMinutes % 60}m'
-                : '${left.inMinutes}m ${left.inSeconds % 60}s';
-    return Text('${widget.prefix}$text',
-        style: widget.style ?? const TextStyle(fontSize: 12));
+        ? '${left.inDays}d ${left.inHours % 24}h'
+        : left.inHours >= 1
+        ? '${left.inHours}h ${left.inMinutes % 60}m'
+        : '${left.inMinutes}m ${left.inSeconds % 60}s';
+    return Text(
+      '${widget.prefix}$text',
+      style: widget.style ?? const TextStyle(fontSize: 12),
+    );
   }
 }

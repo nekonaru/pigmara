@@ -224,7 +224,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             colors: [PigTheme.mint, PigTheme.sky],
@@ -233,19 +235,55 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.bolt_rounded,
-                                color: Colors.white, size: 20),
+                            const Icon(
+                              Icons.bolt_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text('SUPER MODE READY',
-                                  style: titleStyle(
-                                      size: 12, color: Colors.white)),
-                            ),
-                            Text('x${save.superCharges}',
+                              child: Text(
+                                'SUPER MODE READY',
                                 style: titleStyle(
-                                    size: 13, color: Colors.white)),
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'x${save.superCharges}',
+                              style: titleStyle(size: 13, color: Colors.white),
+                            ),
                           ],
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (save.winningStreak >= 2) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PigTheme.honey.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.local_fire_department_rounded,
+                            color: PigTheme.honeyDark,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'WIN STREAK x${save.winningStreak}',
+                            style: titleStyle(size: 11.5),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 10),

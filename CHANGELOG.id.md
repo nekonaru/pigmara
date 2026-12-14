@@ -10,5 +10,11 @@ Pigmara resmi rilis: puzzle sortir benang 3D yang santai dengan 340 level.
 - **340 level.** Level Easy, Hard, dan Crazy menambah warna, potongan, kolom terkunci, dan lapisan wol dalam.
 - **Booster.** Add Column, Clear Column, Scissors, dan hint gratis.
 - **Progresi.** Hati, koin, hadiah harian, kartu koleksi, album perjalanan, battle pass, toko, dan celengan.
+- **Quest harian.** Tiga quest per hari untuk menyelesaikan level, mengumpulkan benang, dan meletuskan kolom.
+- **Ocean Race.** Balapan poin tiga hari melawan tujuh pelaut komputer dengan leaderboard langsung dan hadiah peringkat.
+- **Super Mode.** Lima kemenangan beruntun mengisi level bonus dengan kolom ekstra dan koin ganda.
+- **Penawaran bergilir.** Starter Pack sekali saja, penawaran terbatas tiap tiga hari, dan pilihan gratis tiap sepuluh level.
+- **Profil pemain.** Nama dan sepuluh avatar wol, tampil di leaderboard.
+- **Koleksi lebih dalam.** Bintang kartu dari duplikat, pak premium, dan scene travel yang bisa dibangun.
 - **Tampilan orisinal.** Renderer 3D buatan sendiri, efek suara sintesis, musik, dan haptik.
 - **Save offline.** Progres tersimpan di file lokal tanpa akun dan tanpa pelacakan.

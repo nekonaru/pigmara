@@ -99,15 +99,15 @@ class StockroomCellView extends StatelessWidget {
         color: cell.locked
             ? PigTheme.cocoa.withValues(alpha: 0.12)
             : highlighted
-                ? PigTheme.honey.withValues(alpha: 0.25)
-                : Colors.white.withValues(alpha: 0.92),
+            ? PigTheme.honey.withValues(alpha: 0.25)
+            : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: cell.locked
               ? PigTheme.cocoa.withValues(alpha: 0.15)
               : highlighted
-                  ? PigTheme.honey
-                  : PigTheme.cocoa.withValues(alpha: 0.10),
+              ? PigTheme.honey
+              : PigTheme.cocoa.withValues(alpha: 0.10),
           width: 2,
         ),
         boxShadow: cell.locked

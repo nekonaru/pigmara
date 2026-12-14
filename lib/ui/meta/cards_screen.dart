@@ -23,8 +23,9 @@ class CardsScreen extends StatelessWidget {
         .where((e) => (beforeStars[e.key] ?? 0) < e.value)
         .toList();
     final starCard = starred.isEmpty ? null : cardById(starred.first.key);
-    final starCount =
-        starred.isEmpty ? 0 : app.save.cardStars[starred.first.key] ?? 0;
+    final starCount = starred.isEmpty
+        ? 0
+        : app.save.cardStars[starred.first.key] ?? 0;
     await showGameDialog<void>(
       context,
       Center(
@@ -38,13 +39,14 @@ class CardsScreen extends StatelessWidget {
                   card != null
                       ? (premium ? 'Premium card!' : 'New card!')
                       : starred.isNotEmpty
-                          ? 'Card star!'
-                          : 'Duplicate card',
+                      ? 'Card star!'
+                      : 'Duplicate card',
                   style: titleStyle(size: 20),
                 ),
                 const SizedBox(height: 12),
                 CardTile(
-                  card: card ??
+                  card:
+                      card ??
                       starCard ??
                       const GameCard(
                         id: 'dup',
@@ -60,8 +62,8 @@ class CardsScreen extends StatelessWidget {
                 Text(
                   card == null
                       ? (starred.isNotEmpty
-                          ? 'Star $starCount/3, +20 coins'
-                          : 'You already own every card. +60 coins.')
+                            ? 'Star $starCount/3, +20 coins'
+                            : 'You already own every card. +60 coins.')
                       : card.name,
                   style: bodyStyle(),
                 ),

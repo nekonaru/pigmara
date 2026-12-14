@@ -52,11 +52,14 @@
 |-------|-----------|
 | **Patung wol 3D** | Dua belas keluarga patung (kue, kucing, hati, bintang, jamur, donat, awan, bunga, es krim, kelinci, beruang, bebek) yang dibuat sebagai bentuk rajutan lembut |
 | **Kolom stockroom** | Setiap helai yang dikumpulkan masuk ke kolom sesuai warnanya, tiga yang sama akan meletus |
+| **Ketuk atau seret** | Ketuk potongan untuk mengarahkan benang otomatis, atau seret ke kolom tertentu |
 | **Geser untuk memutar** | Seret di mana saja pada patung untuk memutarnya dan menjangkau sisi yang tersembunyi |
 | **Tahan untuk mengintip** | Tekan dan tahan potongan untuk melihat menembusnya dan membaca warna di baliknya |
+| **Pinch dan zoom** | Cubit patung atau pakai slider di samping pada level yang padat |
 | **Wol berlapis** | Sebagian potongan menyembunyikan warna kedua yang baru terbuka setelah lapisan luar hilang |
 | **340 level** | Kurva kesulitan panjang dengan lebih banyak warna, potongan, dan lapisan |
 | **Level Easy, Hard, dan Crazy** | Setiap level kelima dan kesepuluh menaikkan tekanan dan mengunci kolom stockroom |
+| **Tutorial bertahap** | Mengajarkan ketuk, mencocokkan, memutar, dan booster di tiga level pertama |
 
 ### Booster dan keadilan
 
@@ -76,8 +79,14 @@
 | **Hati** | Lima nyawa, satu pulih setiap 20 menit |
 | **Koin** | Didapat dari kemenangan, dipakai untuk booster dan pak kartu |
 | **Hadiah harian** | Siklus tujuh hari berisi koin, booster, dan token kartu |
-| **Kartu** | Empat set kartu wol koleksi yang dibuka dari pak kartu |
-| **Album perjalanan** | Kartu pos untuk delapan kota, didapat dari menyelesaikan level |
+| **Quest harian** | Tiga quest per hari: selesaikan level, kumpulkan benang, dan letuskan kolom, masing-masing berhadiah koin |
+| **Ocean Race** | Balapan poin tiga hari melawan tujuh pelaut komputer dengan leaderboard langsung dan hadiah peringkat |
+| **Super Mode** | Setiap lima kemenangan beruntun mengisi level bonus dengan kolom ekstra dan koin ganda |
+| **Penawaran bergilir** | Starter Pack sekali saja plus penawaran terbatas yang berganti setiap tiga hari |
+| **Pilih penawaranmu** | Setiap sepuluh level selesai kamu memilih satu dari tiga hadiah gratis |
+| **Profil pemain** | Nama dan salah satu dari sepuluh avatar wol, tampil di leaderboard |
+| **Kartu** | Empat set kartu wol koleksi, pak standar dan premium, kartu duplikat menjadi bintang |
+| **Album perjalanan** | Delapan halaman kota yang dibangun bagian demi bagian menjadi scene bergambar |
 | **Battle pass** | Jalur gratis dan premium dengan tier dari XP level |
 | **Toko dan celengan** | Pak koin, hati, booster, dan koin yang tersimpan dari kemenangan |
 | **Winning streak** | Mencatat rangkaian kemenangan terbaikmu |
@@ -214,12 +223,12 @@ pigmara/
 │   ├── core/                     # matematika, primitif SDF, mesher surface nets
 │   ├── game/                     # model level, generator, bentuk, kontroler
 │   ├── render/                   # proyeksi 3D, painter, picking raycast
-│   ├── data/                     # save game, state aplikasi, kartu, jembatan native
+│   ├── data/                     # save game, state aplikasi, kartu, live ops, jembatan native
 │   └── ui/
 │       ├── home_screen.dart      # layar utama
 │       ├── game/                 # layar in-game, stockroom, animasi, popup
-│       ├── meta/                 # toko, kartu, travel, battle pass, pengaturan
-│       └── widgets/              # tombol chunky, pill, maskot
+│       ├── meta/                 # toko, kartu, travel, quest, ocean race, profil, pengaturan
+│       └── widgets/              # tombol chunky, pill, maskot, avatar
 ├── brand/                        # SVG logo, render ikon aplikasi
 ├── tool/                         # generator ikon, efek suara, musik
 ├── test/                         # unit test dan widget test

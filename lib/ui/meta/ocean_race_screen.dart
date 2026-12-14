@@ -48,8 +48,10 @@ class OceanRaceScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -77,24 +79,37 @@ class OceanRaceScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.sailing_rounded,
-                                color: Colors.white, size: 28),
+                            const Icon(
+                              Icons.sailing_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text('Sailing Race',
-                                  style: titleStyle(
-                                      size: 20, color: Colors.white)),
+                              child: Text(
+                                'Sailing Race',
+                                style: titleStyle(
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.25),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Text('Ends in ${_remaining()}',
-                                  style: bodyStyle(
-                                      size: 10.5, color: Colors.white)),
+                              child: Text(
+                                'Ends in ${_remaining()}',
+                                style: bodyStyle(
+                                  size: 10.5,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -104,13 +119,14 @@ class OceanRaceScreen extends StatelessWidget {
                             _StatChip(label: 'YOUR RANK', value: '#$rank'),
                             const SizedBox(width: 8),
                             _StatChip(
-                                label: 'POINTS',
-                                value: '${app.save.racePoints}'),
+                              label: 'POINTS',
+                              value: '${app.save.racePoints}',
+                            ),
                             const SizedBox(width: 8),
                             _StatChip(
-                                label: 'PRIZE',
-                                value:
-                                    '${raceRankCoins[(rank - 1).clamp(0, 7)]}'),
+                              label: 'PRIZE',
+                              value: '${raceRankCoins[(rank - 1).clamp(0, 7)]}',
+                            ),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -128,22 +144,28 @@ class OceanRaceScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: PigTheme.honey.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                            color: PigTheme.honey, width: 2),
+                        border: Border.all(color: PigTheme.honey, width: 2),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.emoji_events_rounded,
-                              color: PigTheme.honeyDark, size: 34),
+                          const Icon(
+                            Icons.emoji_events_rounded,
+                            color: PigTheme.honeyDark,
+                            size: 34,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Last race reward',
-                                    style: titleStyle(size: 14)),
-                                Text('Rank #$pendingRank  +$pendingCoins coins',
-                                    style: bodyStyle(size: 12)),
+                                Text(
+                                  'Last race reward',
+                                  style: titleStyle(size: 14),
+                                ),
+                                Text(
+                                  'Rank #$pendingRank  +$pendingCoins coins',
+                                  style: bodyStyle(size: 12),
+                                ),
                               ],
                             ),
                           ),
@@ -164,8 +186,10 @@ class OceanRaceScreen extends StatelessWidget {
                     children: [
                       Text('Leaderboard', style: titleStyle(size: 17)),
                       const Spacer(),
-                      Text('${raceRivalNames.length + 1} sailors',
-                          style: bodyStyle(size: 12)),
+                      Text(
+                        '${raceRivalNames.length + 1} sailors',
+                        style: bodyStyle(size: 12),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -211,8 +235,7 @@ class _StatChip extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(label,
-                style: bodyStyle(size: 8.5, color: Colors.white)),
+            Text(label, style: bodyStyle(size: 8.5, color: Colors.white)),
             Text(value, style: titleStyle(size: 15, color: Colors.white)),
           ],
         ),
@@ -262,10 +285,15 @@ class _RacerRow extends StatelessWidget {
           Container(
             width: 26,
             height: 26,
-            decoration: BoxDecoration(color: medalColor, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: medalColor,
+              shape: BoxShape.circle,
+            ),
             child: Center(
-              child: Text('$rank',
-                  style: titleStyle(size: 12, color: PigTheme.cocoa)),
+              child: Text(
+                '$rank',
+                style: titleStyle(size: 12, color: PigTheme.cocoa),
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -279,7 +307,10 @@ class _RacerRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text('$points pts', style: bodyStyle(size: 12, color: PigTheme.cocoa)),
+          Text(
+            '$points pts',
+            style: bodyStyle(size: 12, color: PigTheme.cocoa),
+          ),
         ],
       ),
     );

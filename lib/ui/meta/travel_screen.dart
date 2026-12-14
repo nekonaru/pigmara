@@ -27,17 +27,90 @@ class TravelCity {
   final Landmark landmark;
 }
 
-enum Landmark { tokyo, paris, london, newYork, shanghai, singapore, sydney, dubai }
+enum Landmark {
+  tokyo,
+  paris,
+  london,
+  newYork,
+  shanghai,
+  singapore,
+  sydney,
+  dubai,
+}
 
 const travelCities = [
-  TravelCity(id: 'tokyo', name: 'Tokyo', tagline: 'Lanterns, petals and paper cranes.', icon: Icons.temple_buddhist_rounded, colors: [Color(0xFFFF9EB5), Color(0xFFF26A8D)], postcardsNeeded: 1, landmark: Landmark.tokyo),
-  TravelCity(id: 'paris', name: 'Paris', tagline: 'Soft light over the river.', icon: Icons.account_balance_rounded, colors: [Color(0xFFB79CF7), Color(0xFF8E70D6)], postcardsNeeded: 2, landmark: Landmark.paris),
-  TravelCity(id: 'london', name: 'London', tagline: 'Rainy streets and warm tea.', icon: Icons.umbrella_rounded, colors: [Color(0xFF8FC5F7), Color(0xFF5FA8F5)], postcardsNeeded: 3, landmark: Landmark.london),
-  TravelCity(id: 'newyork', name: 'New York', tagline: 'Neon nights and yellow cabs.', icon: Icons.location_city_rounded, colors: [Color(0xFFFF8E8E), Color(0xFFFF6F7D)], postcardsNeeded: 4, landmark: Landmark.newYork),
-  TravelCity(id: 'shanghai', name: 'Shanghai', tagline: 'Riverside gardens at dusk.', icon: Icons.local_florist_rounded, colors: [Color(0xFFFFD08A), Color(0xFFFFB648)], postcardsNeeded: 5, landmark: Landmark.shanghai),
-  TravelCity(id: 'singapore', name: 'Singapore', tagline: 'Green towers by the bay.', icon: Icons.park_rounded, colors: [Color(0xFF8FE3C4), Color(0xFF57C99B)], postcardsNeeded: 6, landmark: Landmark.singapore),
-  TravelCity(id: 'sydney', name: 'Sydney', tagline: 'Waves under the harbour.', icon: Icons.waves_rounded, colors: [Color(0xFF7FE0E8), Color(0xFF38C4B8)], postcardsNeeded: 7, landmark: Landmark.sydney),
-  TravelCity(id: 'dubai', name: 'Dubai', tagline: 'Golden dunes and tall towers.', icon: Icons.aod_rounded, colors: [Color(0xFFF7C873), Color(0xFFD9A03F)], postcardsNeeded: 8, landmark: Landmark.dubai),
+  TravelCity(
+    id: 'tokyo',
+    name: 'Tokyo',
+    tagline: 'Lanterns, petals and paper cranes.',
+    icon: Icons.temple_buddhist_rounded,
+    colors: [Color(0xFFFF9EB5), Color(0xFFF26A8D)],
+    postcardsNeeded: 1,
+    landmark: Landmark.tokyo,
+  ),
+  TravelCity(
+    id: 'paris',
+    name: 'Paris',
+    tagline: 'Soft light over the river.',
+    icon: Icons.account_balance_rounded,
+    colors: [Color(0xFFB79CF7), Color(0xFF8E70D6)],
+    postcardsNeeded: 2,
+    landmark: Landmark.paris,
+  ),
+  TravelCity(
+    id: 'london',
+    name: 'London',
+    tagline: 'Rainy streets and warm tea.',
+    icon: Icons.umbrella_rounded,
+    colors: [Color(0xFF8FC5F7), Color(0xFF5FA8F5)],
+    postcardsNeeded: 3,
+    landmark: Landmark.london,
+  ),
+  TravelCity(
+    id: 'newyork',
+    name: 'New York',
+    tagline: 'Neon nights and yellow cabs.',
+    icon: Icons.location_city_rounded,
+    colors: [Color(0xFFFF8E8E), Color(0xFFFF6F7D)],
+    postcardsNeeded: 4,
+    landmark: Landmark.newYork,
+  ),
+  TravelCity(
+    id: 'shanghai',
+    name: 'Shanghai',
+    tagline: 'Riverside gardens at dusk.',
+    icon: Icons.local_florist_rounded,
+    colors: [Color(0xFFFFD08A), Color(0xFFFFB648)],
+    postcardsNeeded: 5,
+    landmark: Landmark.shanghai,
+  ),
+  TravelCity(
+    id: 'singapore',
+    name: 'Singapore',
+    tagline: 'Green towers by the bay.',
+    icon: Icons.park_rounded,
+    colors: [Color(0xFF8FE3C4), Color(0xFF57C99B)],
+    postcardsNeeded: 6,
+    landmark: Landmark.singapore,
+  ),
+  TravelCity(
+    id: 'sydney',
+    name: 'Sydney',
+    tagline: 'Waves under the harbour.',
+    icon: Icons.waves_rounded,
+    colors: [Color(0xFF7FE0E8), Color(0xFF38C4B8)],
+    postcardsNeeded: 7,
+    landmark: Landmark.sydney,
+  ),
+  TravelCity(
+    id: 'dubai',
+    name: 'Dubai',
+    tagline: 'Golden dunes and tall towers.',
+    icon: Icons.aod_rounded,
+    colors: [Color(0xFFF7C873), Color(0xFFD9A03F)],
+    postcardsNeeded: 8,
+    landmark: Landmark.dubai,
+  ),
 ];
 
 const int travelPartCost = 150;
@@ -67,8 +140,10 @@ class TravelScreen extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: PigTheme.cocoa),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: PigTheme.cocoa,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -84,14 +159,21 @@ class TravelScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.photo_library_rounded,
-                          color: PigTheme.mint, size: 20),
+                      const Icon(
+                        Icons.photo_library_rounded,
+                        color: PigTheme.mint,
+                        size: 20,
+                      ),
                       const SizedBox(width: 6),
-                      Text('$postcards postcards collected',
-                          style: bodyStyle(size: 12.5)),
+                      Text(
+                        '$postcards postcards collected',
+                        style: bodyStyle(size: 12.5),
+                      ),
                       const Spacer(),
-                      Text('Win levels to earn more',
-                          style: bodyStyle(size: 11)),
+                      Text(
+                        'Win levels to earn more',
+                        style: bodyStyle(size: 11),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -100,7 +182,8 @@ class TravelScreen extends StatelessWidget {
                       city: city,
                       unlocked: postcards >= city.postcardsNeeded,
                       parts: app.travelPartOf(city.id),
-                      onBuild: () => app.buildTravelPart(city.id, travelPartCost),
+                      onBuild: () =>
+                          app.buildTravelPart(city.id, travelPartCost),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -161,8 +244,10 @@ class _CityCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(unlocked ? city.name : 'Locked page',
-                        style: titleStyle(size: 17)),
+                    Text(
+                      unlocked ? city.name : 'Locked page',
+                      style: titleStyle(size: 17),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       unlocked
@@ -187,8 +272,7 @@ class _CityCard extends StatelessWidget {
                                   : PigTheme.cocoa.withValues(alpha: 0.2),
                             ),
                           ),
-                        Text('$parts/3 built',
-                            style: bodyStyle(size: 10.5)),
+                        Text('$parts/3 built', style: bodyStyle(size: 10.5)),
                       ],
                     ),
                   ],
@@ -205,8 +289,11 @@ class _CityCard extends StatelessWidget {
                     height: 42,
                     fontSize: 13,
                     width: double.infinity,
-                    icon: const Icon(Icons.construction_rounded,
-                        color: Colors.white, size: 16),
+                    icon: const Icon(
+                      Icons.construction_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                     onTap: onBuild,
                   )
                 : Container(
@@ -218,11 +305,13 @@ class _CityCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.verified_rounded,
-                            color: PigTheme.mint, size: 16),
+                        const Icon(
+                          Icons.verified_rounded,
+                          color: PigTheme.mint,
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
-                        Text('Page complete!',
-                            style: titleStyle(size: 12)),
+                        Text('Page complete!', style: titleStyle(size: 12)),
                       ],
                     ),
                   ),
@@ -308,8 +397,20 @@ class _CityScenePainter extends CustomPainter {
         ..color = PigTheme.cocoa.withValues(alpha: 0.4)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2;
-      canvas.drawArc(const Rect.fromLTWH(40, 14, 8, 6), math.pi, math.pi, false, bird);
-      canvas.drawArc(const Rect.fromLTWH(46, 14, 8, 6), math.pi, math.pi, false, bird);
+      canvas.drawArc(
+        const Rect.fromLTWH(40, 14, 8, 6),
+        math.pi,
+        math.pi,
+        false,
+        bird,
+      );
+      canvas.drawArc(
+        const Rect.fromLTWH(46, 14, 8, 6),
+        math.pi,
+        math.pi,
+        false,
+        bird,
+      );
     }
 
     canvas.restore();

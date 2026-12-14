@@ -52,11 +52,14 @@
 |---------|-------------|
 | **3D wool sculptures** | Twelve sculpture families (cake, kitty, heart, star, mushroom, donut, cloud, flower, ice cream, bunny, bear, duck) generated as soft knitted shapes |
 | **Stockroom columns** | Every collected strand drops into a matching column, three of a kind pop with a burst |
+| **Tap or drag** | Tap a patch to route the yarn automatically, or drag it into a specific column |
 | **Swipe to rotate** | Drag anywhere on the sculpture to spin it and reach the hidden side |
 | **Hold to peek** | Press and hold a patch to see through it and read the colors underneath |
+| **Pinch and zoom** | Pinch the sculpture or use the side slider on crowded levels |
 | **Layered wool** | Some patches hide a second color that is only revealed after the outer layer is gone |
 | **340 levels** | A long difficulty curve with more colors, more pieces and more layers |
 | **Easy, Hard and Crazy levels** | Every fifth and tenth level raises the pressure and locks stockroom columns |
+| **Step by step tutorial** | Teaches tapping, matching, rotating and boosters on the first three levels |
 
 ### Boosters and fairness
 
@@ -76,8 +79,14 @@
 | **Hearts** | Five lives, one regenerates every 20 minutes |
 | **Coins** | Earned by winning, spent on boosters and card packs |
 | **Daily reward** | Seven day cycle of coins, boosters and card tokens |
-| **Cards** | Four sets of collectible wool cards opened from card packs |
-| **Travel album** | Postcards for eight cities, earned by clearing levels |
+| **Daily quests** | Three quests per day: clear levels, collect yarn and pop columns, each paying coins |
+| **Ocean Race** | A three day points race against seven computer sailors with a live leaderboard and rank prizes |
+| **Super Mode** | Every five wins in a row charges a boosted level with an extra column and double coins |
+| **Rotating offers** | A one time Starter Pack plus a limited deal that rotates every three days |
+| **Choose your offer** | Every ten cleared levels you pick one of three free rewards |
+| **Player profile** | Your name and one of ten wool avatars, shown on the leaderboard |
+| **Cards** | Four sets of collectible wool cards, standard and premium packs, duplicate cards turn into stars |
+| **Travel album** | Eight city pages that you build part by part into illustrated scenes |
 | **Battle pass** | Free and premium tracks with tiers powered by level XP |
 | **Shop and piggy bank** | Coin packs, hearts, boosters and coins saved from wins |
 | **Winning streak** | Keeps track of your best run of wins |
@@ -214,12 +223,12 @@ pigmara/
 │   ├── core/                     # math, SDF primitives, surface nets mesher
 │   ├── game/                     # level model, generator, shapes, controller
 │   ├── render/                   # 3D projection, painter, raycast picking
-│   ├── data/                     # save game, app state, cards, native bridge
+│   ├── data/                     # save game, app state, cards, live ops, native bridge
 │   └── ui/
 │       ├── home_screen.dart      # home
 │       ├── game/                 # in-game screen, stockroom, flights, popups
-│       ├── meta/                 # shop, cards, travel, battle pass, settings
-│       └── widgets/              # chunky buttons, pills, mascot
+│       ├── meta/                 # shop, cards, travel, quests, ocean race, profile, settings
+│       └── widgets/              # chunky buttons, pills, mascot, avatars
 ├── brand/                        # logo SVG, app icon renders
 ├── tool/                         # icon, sound and music generators
 ├── test/                         # unit and widget tests

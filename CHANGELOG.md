@@ -10,5 +10,11 @@ Pigmara is out: a cozy 3D yarn sorting puzzle with 340 levels.
 - **340 levels.** Easy, Hard and Crazy levels add colors, pieces, locked columns and inner wool layers.
 - **Boosters.** Add Column, Clear Column, Scissors and a free hint.
 - **Progression.** Hearts, coins, daily rewards, collectible cards, a travel album, a battle pass, a shop and a piggy bank.
+- **Daily quests.** Three quests per day for clearing levels, collecting yarn and popping columns.
+- **Ocean Race.** A three day points race against seven computer sailors with a live leaderboard and rank prizes.
+- **Super Mode.** Five wins in a row charge a boosted level with an extra column and double coins.
+- **Rotating offers.** A one time Starter Pack, a limited deal every three days and a free pick every ten levels.
+- **Player profile.** A name and ten wool avatars, shown on the leaderboard.
+- **Deeper collection.** Card stars from duplicates, premium packs and buildable travel scenes.
 - **Original presentation.** A custom 3D renderer, synthesized sound effects, music and haptics.
 - **Offline saves.** Progress lives in a local file with no account and no tracking.

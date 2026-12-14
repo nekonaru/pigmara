@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -97,42 +98,86 @@ class WinPopup extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: SoftCard(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'LEVEL $level CLEARED',
-                style: titleStyle(size: 13, color: PigTheme.coral),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: _ConfettiPainter()),
               ),
-              const SizedBox(height: 6),
-              Text('Wool collected!', style: titleStyle(size: 26)),
-              const SizedBox(height: 10),
-              StarsRow(stars: stars),
-              const SizedBox(height: 14),
-              CoinRewardRow(coins: coins),
-              const SizedBox(height: 18),
-              ChunkyButton(
-                label: 'NEXT LEVEL',
-                color: PigTheme.mint,
-                width: 260,
-                onTap: onNext,
+            ),
+            SoftCard(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'LEVEL $level CLEARED',
+                    style: titleStyle(size: 13, color: PigTheme.coral),
+                  ),
+                  const SizedBox(height: 6),
+                  Text('Wool collected!', style: titleStyle(size: 26)),
+                  const SizedBox(height: 10),
+                  StarsRow(stars: stars),
+                  const SizedBox(height: 14),
+                  CoinRewardRow(coins: coins),
+                  const SizedBox(height: 18),
+                  ChunkyButton(
+                    label: 'NEXT LEVEL',
+                    color: PigTheme.mint,
+                    width: 260,
+                    onTap: onNext,
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: onHome,
+                    child: Text(
+                      'Back to home',
+                      style: bodyStyle(color: PigTheme.cocoaSoft),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              TextButton(
-                onPressed: onHome,
-                child: Text(
-                  'Back to home',
-                  style: bodyStyle(color: PigTheme.cocoaSoft),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _ConfettiPainter extends CustomPainter {
+  static const List<Color> _colors = [
+    PigTheme.coral,
+    PigTheme.honey,
+    PigTheme.mint,
+    PigTheme.sky,
+    PigTheme.lilac,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rng = math.Random(7);
+    final paint = Paint();
+    for (var i = 0; i < 46; i++) {
+      final x = rng.nextDouble() * size.width;
+      final y = rng.nextDouble() * size.height;
+      paint.color = _colors[i % _colors.length].withValues(alpha: 0.8);
+      if (i.isEven) {
+        canvas.drawCircle(Offset(x, y), 2.5 + rng.nextDouble() * 2.5, paint);
+      } else {
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(rng.nextDouble() * math.pi);
+        canvas.drawRect(const Rect.fromLTWH(-5, -2, 10, 4), paint);
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class FailPopup extends StatelessWidget {

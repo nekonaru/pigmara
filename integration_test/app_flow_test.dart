@@ -51,10 +51,62 @@ void main() {
           break;
         }
       }
-      await tester.dragFrom(rect.center, const Offset(-140, 0));
+      // Rotate the sculpture from an empty corner so the hidden side becomes
+      // reachable (dragging from a patch would grab yarn instead).
+      await tester.dragFrom(
+        Offset(rect.left + 24, rect.top + 20),
+        const Offset(-140, 0),
+      );
       await tester.pump(const Duration(milliseconds: 60));
     }
     expect(won, isTrue, reason: 'level 1 should be clearable');
     expect(find.byType(StockroomCellView), findsWidgets);
+  });
+
+  testWidgets('every meta screen opens and closes', (tester) async {
+    await tester.pumpWidget(const PigmaraApp());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    if (find.text('CLAIM').evaluate().isNotEmpty) {
+      await tester.ensureVisible(find.text('CLAIM'));
+      await tester.tap(find.text('CLAIM'));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> openQuickAction(String label, String expected) async {
+      final finder = find.text(label);
+      await tester.ensureVisible(finder);
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(finder);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(expected), findsWidgets, reason: label);
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    await openQuickAction('Quests', 'Quests');
+    await openQuickAction('Race', 'Ocean Race');
+    await openQuickAction('Travel', 'Travel Album');
+    await openQuickAction('Cards', 'Cards');
+    await openQuickAction('Shop', 'Shop');
+
+    // Settings from the top bar.
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Settings'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+    await tester.pump(const Duration(seconds: 1));
+
+    // Level browser.
+    await tester.tap(find.text('LEVELS'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Levels'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+    await tester.pump(const Duration(seconds: 1));
   });
 }

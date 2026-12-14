@@ -60,45 +60,45 @@ class SaveGame {
   SaveGame copy() => SaveGame.fromJson(toJson());
 
   Map<String, dynamic> toJson() => {
-        'coins': coins,
-        'hearts': hearts,
-        'nextHeartAt': nextHeartAt,
-        'currentLevel': currentLevel,
-        'stars': starsByLevel.map((k, v) => MapEntry(k.toString(), v)),
-        'boosters': boosters,
-        'dailyDayIndex': dailyDayIndex,
-        'dailyClaimedAt': dailyClaimedAt,
-        'soundOn': soundOn,
-        'musicOn': musicOn,
-        'vibrateOn': vibrateOn,
-        'battlePassXp': battlePassXp,
-        'battlePassPremium': battlePassPremium,
-        'battlePassClaimed': battlePassClaimed,
-        'cardToken': cardToken,
-        'ownedCards': ownedCards,
-        'cardStars': cardStars,
-        'postcards': postcards,
-        'travelParts': travelParts,
-        'piggyBankCoins': piggyBankCoins,
-        'winningStreak': winningStreak,
-        'maxWinningStreak': maxWinningStreak,
-        'superCharges': superCharges,
-        'removeAds': removeAds,
-        'levelsWon': levelsWon,
-        'totalStars': totalStars,
-        'playerName': playerName,
-        'avatarIndex': avatarIndex,
-        'questDay': questDay,
-        'questProgress': questProgress,
-        'questClaimed': questClaimed,
-        'raceStartAt': raceStartAt,
-        'racePoints': racePoints,
-        'raceSettledAt': raceSettledAt,
-        'starterPackBought': starterPackBought,
-        'specialDealAt': specialDealAt,
-        'lastChooseAtLevel': lastChooseAtLevel,
-        'tutorialDone': tutorialDone,
-      };
+    'coins': coins,
+    'hearts': hearts,
+    'nextHeartAt': nextHeartAt,
+    'currentLevel': currentLevel,
+    'stars': starsByLevel.map((k, v) => MapEntry(k.toString(), v)),
+    'boosters': boosters,
+    'dailyDayIndex': dailyDayIndex,
+    'dailyClaimedAt': dailyClaimedAt,
+    'soundOn': soundOn,
+    'musicOn': musicOn,
+    'vibrateOn': vibrateOn,
+    'battlePassXp': battlePassXp,
+    'battlePassPremium': battlePassPremium,
+    'battlePassClaimed': battlePassClaimed,
+    'cardToken': cardToken,
+    'ownedCards': ownedCards,
+    'cardStars': cardStars,
+    'postcards': postcards,
+    'travelParts': travelParts,
+    'piggyBankCoins': piggyBankCoins,
+    'winningStreak': winningStreak,
+    'maxWinningStreak': maxWinningStreak,
+    'superCharges': superCharges,
+    'removeAds': removeAds,
+    'levelsWon': levelsWon,
+    'totalStars': totalStars,
+    'playerName': playerName,
+    'avatarIndex': avatarIndex,
+    'questDay': questDay,
+    'questProgress': questProgress,
+    'questClaimed': questClaimed,
+    'raceStartAt': raceStartAt,
+    'racePoints': racePoints,
+    'raceSettledAt': raceSettledAt,
+    'starterPackBought': starterPackBought,
+    'specialDealAt': specialDealAt,
+    'lastChooseAtLevel': lastChooseAtLevel,
+    'tutorialDone': tutorialDone,
+  };
 
   factory SaveGame.fromJson(Map<String, dynamic> json) {
     final g = SaveGame();
@@ -107,8 +107,9 @@ class SaveGame {
     g.nextHeartAt = (json['nextHeartAt'] as num?)?.toInt();
     g.currentLevel = (json['currentLevel'] as num?)?.toInt() ?? 1;
     final stars = json['stars'] as Map<String, dynamic>? ?? {};
-    g.starsByLevel =
-        stars.map((k, v) => MapEntry(int.parse(k), (v as num).toInt()));
+    g.starsByLevel = stars.map(
+      (k, v) => MapEntry(int.parse(k), (v as num).toInt()),
+    );
     final boost = json['boosters'] as Map<String, dynamic>? ?? {};
     for (final entry in boost.entries) {
       g.boosters[entry.key] = (entry.value as num).toInt();
@@ -120,7 +121,8 @@ class SaveGame {
     g.vibrateOn = json['vibrateOn'] as bool? ?? true;
     g.battlePassXp = (json['battlePassXp'] as num?)?.toInt() ?? 0;
     g.battlePassPremium = json['battlePassPremium'] as bool? ?? false;
-    g.battlePassClaimed = (json['battlePassClaimed'] as List?)?.cast<int>() ?? [];
+    g.battlePassClaimed =
+        (json['battlePassClaimed'] as List?)?.cast<int>() ?? [];
     g.cardToken = (json['cardToken'] as num?)?.toInt() ?? 1;
     g.ownedCards = (json['ownedCards'] as List?)?.cast<String>() ?? [];
     final starsMap = json['cardStars'] as Map<String, dynamic>? ?? {};
@@ -139,8 +141,7 @@ class SaveGame {
     g.avatarIndex = (json['avatarIndex'] as num?)?.toInt() ?? 0;
     g.questDay = (json['questDay'] as num?)?.toInt() ?? 0;
     final progress = json['questProgress'] as Map<String, dynamic>? ?? {};
-    g.questProgress =
-        progress.map((k, v) => MapEntry(k, (v as num).toInt()));
+    g.questProgress = progress.map((k, v) => MapEntry(k, (v as num).toInt()));
     g.questClaimed = (json['questClaimed'] as List?)?.cast<String>() ?? [];
     g.raceStartAt = (json['raceStartAt'] as num?)?.toInt() ?? 0;
     g.racePoints = (json['racePoints'] as num?)?.toInt() ?? 0;
