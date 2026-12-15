@@ -1,3 +1,13 @@
+## v1.8.0
+
+Panggung yang lebih berpijak dan layar kemenangan yang lebih meriah.
+
+## Peningkatan
+
+- **Patung berpijak.** Karpet lembut dan bayangan kontak yang lebih rapat berada di bawah setiap model.
+- **Vignette panggung.** Area bermain mendapat tepi gelap halus yang menjaga fokus pada wol.
+- **Perayaan.** Popup kemenangan kini menampilkan maskot bunglon dan bintang yang muncul memantul.
+
 ## v1.7.0
 
 Target tugas 2D dan retry yang benar-benar mulai dari awal.

@@ -1,3 +1,13 @@
+## v1.8.0
+
+A more grounded stage and a celebratory win screen.
+
+## Improvements
+
+- **Grounded sculptures.** A soft rug and a tighter contact shadow sit under every model.
+- **Stage vignette.** The play area gets a gentle darkened edge that keeps the eye on the wool.
+- **Celebration.** The win popup now shows the chameleon mascot and the stars bounce in.
+
 ## v1.7.0
 
 2D task targets and a retry that truly starts over.

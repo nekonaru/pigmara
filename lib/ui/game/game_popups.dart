@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../data/app_state.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/mascot.dart';
 
 Future<T?> showGameDialog<T>(BuildContext context, Widget child) {
   return showGeneralDialog<T>(
@@ -113,6 +114,8 @@ class WinPopup extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const ChameleonMascot(size: 96),
+                  const SizedBox(height: 4),
                   Text(
                     'LEVEL $level CLEARED',
                     style: titleStyle(size: 13, color: PigTheme.coral),
@@ -120,7 +123,14 @@ class WinPopup extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text('Wool collected!', style: titleStyle(size: 26)),
                   const SizedBox(height: 10),
-                  StarsRow(stars: stars),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.4, end: 1),
+                    duration: const Duration(milliseconds: 650),
+                    curve: Curves.elasticOut,
+                    builder: (context, value, child) =>
+                        Transform.scale(scale: value, child: child),
+                    child: StarsRow(stars: stars),
+                  ),
                   const SizedBox(height: 14),
                   CoinRewardRow(coins: coins),
                   const SizedBox(height: 18),

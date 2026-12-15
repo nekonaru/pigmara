@@ -733,6 +733,24 @@ class _GameScreenState extends State<GameScreen>
             ),
             Positioned.fill(
               child: IgnorePointer(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: RadialGradient(
+                      radius: 1.1,
+                      colors: [
+                        Colors.transparent,
+                        PigTheme.cocoa.withValues(alpha: 0.07),
+                      ],
+                      stops: const [0.65, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
                 child: Stack(
                   children: [
                     Center(

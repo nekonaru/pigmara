@@ -471,11 +471,27 @@ class WoolPainter extends CustomPainter {
       uvs[i * 6 + 5] = _uvs[t * 6 + 5];
     }
 
-    // Soft contact shadow under the sculpture.
+    // Soft rug plus contact shadow under the sculpture.
     if (maxX > minX && maxY > -1e9) {
       final span = maxX - minX;
+      final midX = (minX + maxX) / 2;
+      final rug = Rect.fromCenter(
+        center: Offset(midX, maxY + span * 0.03),
+        width: span * 1.35,
+        height: math.max(26.0, span * 0.38),
+      );
+      canvas.drawOval(
+        rug,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            rug.center,
+            rug.width / 2,
+            const [Color(0x1F43291F), Color(0x0043291F)],
+            const [0.45, 1.0],
+          ),
+      );
       final rect = Rect.fromCenter(
-        center: Offset((minX + maxX) / 2, maxY),
+        center: Offset(midX, maxY),
         width: span * 0.85,
         height: math.max(18.0, span * 0.12),
       );
