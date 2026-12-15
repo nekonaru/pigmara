@@ -1,3 +1,13 @@
+## v1.5.0
+
+Sculptures with a crisp outline and a calmer, more designed palette.
+
+## Improvements
+
+- **Soft outline.** Every sculpture is drawn with a warm dark rim that makes the shape read clearly against the background.
+- **No seams.** Neighboring wool triangles overlap by a fraction of a pixel, so hairline cracks between patches are gone.
+- **Harmonized colors.** Each level picks an analogous color family plus one contrasting accent, and small decorations always use the accent.
+
 ## v1.4.0
 
 A coin catching bonus round and trickier Crazy levels.

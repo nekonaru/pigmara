@@ -1,7 +1,7 @@
 name: pigmara
 description: "A 3D yarn sorting puzzle game for mobile."
 publish_to: 'none'
-version: 1.4.0+5
+version: 1.5.0+6
 
 environment:
   sdk: ^3.13.0

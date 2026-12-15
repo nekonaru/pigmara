@@ -92,6 +92,10 @@ class WoolPainter extends CustomPainter {
   Float64List _screen = Float64List(0);
   Int32List _colors = Int32List(0);
   Float32List _uvs = Float32List(0);
+  Float32List _outline = Float32List(0);
+
+  static const Color _outlineColor = Color(0xFF3B241B);
+  static const bool _drawOutline = true;
 
   static ui.Image? _stitchImage;
   static Paint? _stitchPaint;
@@ -166,8 +170,10 @@ class WoolPainter extends CustomPainter {
       _screen = Float64List(triCount * 6);
       _colors = Int32List(triCount * 3);
       _uvs = Float32List(triCount * 6);
+      _outline = Float32List(triCount * 6);
     }
     _visible.clear();
+    var outlineCount = 0;
     _ensureStitch();
 
     final clock = state.clock;
@@ -240,6 +246,22 @@ class WoolPainter extends CustomPainter {
 
       final area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
       if (area >= 0) continue;
+
+      // A slightly expanded copy forms the outline behind every fill. All
+      // outlines are drawn first, so fills cover the interior ones.
+      final midX = (x0 + x1 + x2) / 3;
+      final midY = (y0 + y1 + y2) / 3;
+      for (var k = 0; k < 3; k++) {
+        final px = k == 0 ? x0 : (k == 1 ? x1 : x2);
+        final py = k == 0 ? y0 : (k == 1 ? y1 : y2);
+        final dx = px - midX;
+        final dy = py - midY;
+        final dist = math.sqrt(dx * dx + dy * dy);
+        final grow = 1 + 1.6 / math.max(dist, 1.0);
+        _outline[outlineCount * 6 + k * 2] = midX + dx * grow;
+        _outline[outlineCount * 6 + k * 2 + 1] = midY + dy * grow;
+      }
+      outlineCount++;
 
       // Triplanar stitch coordinates from the local face normal.
       final lfx = (p1y - p0y) * (p2z - p0z) - (p1z - p0z) * (p2y - p0y);
@@ -381,17 +403,38 @@ class WoolPainter extends CustomPainter {
 
     _visible.sort((a, b) => _depth[b].compareTo(_depth[a]));
 
+    if (_drawOutline && outlineCount > 0) {
+      final outlineVertices = ui.Vertices.raw(
+        ui.VertexMode.triangles,
+        Float32List.sublistView(_outline, 0, outlineCount * 6),
+      );
+      canvas.drawVertices(
+        outlineVertices,
+        BlendMode.srcOver,
+        Paint()..color = _outlineColor,
+      );
+    }
+
     final positions = Float32List(visible * 6);
     final colors = Int32List(visible * 3);
     final uvs = Float32List(visible * 6);
     for (var i = 0; i < visible; i++) {
       final t = _visible[i];
-      positions[i * 6] = _screen[t * 6];
-      positions[i * 6 + 1] = _screen[t * 6 + 1];
-      positions[i * 6 + 2] = _screen[t * 6 + 2];
-      positions[i * 6 + 3] = _screen[t * 6 + 3];
-      positions[i * 6 + 4] = _screen[t * 6 + 4];
-      positions[i * 6 + 5] = _screen[t * 6 + 5];
+      // Tiny expansion hides rasterization cracks between neighbors.
+      final midX =
+          (_screen[t * 6] + _screen[t * 6 + 2] + _screen[t * 6 + 4]) / 3;
+      final midY =
+          (_screen[t * 6 + 1] + _screen[t * 6 + 3] + _screen[t * 6 + 5]) / 3;
+      for (var k = 0; k < 3; k++) {
+        final px = _screen[t * 6 + k * 2];
+        final py = _screen[t * 6 + k * 2 + 1];
+        final dx = px - midX;
+        final dy = py - midY;
+        final dist = math.sqrt(dx * dx + dy * dy);
+        final grow = 1 + 0.35 / math.max(dist, 1.0);
+        positions[i * 6 + k * 2] = midX + dx * grow;
+        positions[i * 6 + k * 2 + 1] = midY + dy * grow;
+      }
       colors[i * 3] = _colors[t * 3];
       colors[i * 3 + 1] = _colors[t * 3 + 1];
       colors[i * 3 + 2] = _colors[t * 3 + 2];

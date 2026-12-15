@@ -239,22 +239,24 @@ class LevelGenerator {
     }
     patches.sort((a, b) => b.triangles.length.compareTo(a.triangles.length));
 
-    // Palette selection: distinct colors spread over the palette.
+    // Palette selection: an analogous family plus one contrasting accent.
     final colorCount = math.max(spec.colorCount, family.regionCount);
-    final colors = <int>[];
-    final used = <int>{};
-    var pick = rng.nextInt(woolPalette.length);
-    while (colors.length < colorCount) {
-      while (used.contains(pick)) {
-        pick = (pick + 7) % woolPalette.length;
-      }
-      used.add(pick);
-      colors.add(pick);
-    }
+    final base = rng.nextInt(woolPalette.length);
+    final int accent =
+        (base + (colorCount > 9 ? colorCount + 1 : 10)) % woolPalette.length;
+    final colors = <int>[
+      for (var i = 0; i < colorCount - 1; i++) (base + i) % woolPalette.length,
+      accent,
+    ];
+    final totalTris = patches.fold<int>(
+      0,
+      (sum, p) => sum + p.triangles.length,
+    );
     for (var i = 0; i < patches.length; i++) {
-      // Mosaic coloring: cycle the level palette across patches, the way
-      // yarn sculptures mix many colors instead of one per body part.
-      patches[i].colorId = colors[i % colors.length];
+      final small = patches[i].triangles.length < totalTris * 0.05;
+      patches[i].colorId = small
+          ? accent
+          : colors[i % math.max(1, colors.length - 1)];
     }
 
     // Distribute the yarn piece budget across patches.

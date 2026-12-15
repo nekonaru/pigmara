@@ -97,7 +97,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Original 3D renderer** | Flat-shaded low poly wool with soft studio lighting, drawn with the Flutter canvas |
+| **Original 3D renderer** | Flat-shaded low poly wool with soft studio lighting, a warm outline and a harmonized palette, drawn with the Flutter canvas |
 | **Cozy sound** | Synthesized effects and a looping music box melody |
 | **Haptics** | Light feedback on picks, a stronger tap when a column pops |
 | **Adaptive icon** | Branded launcher icon and a cream launch screen |

@@ -97,7 +97,7 @@
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Renderer 3D orisinal** | Wol low poly dengan flat shading dan pencahayaan studio lembut, digambar lewat kanvas Flutter |
+| **Renderer 3D orisinal** | Wol low poly dengan flat shading dan pencahayaan studio lembut, outline hangat dan palet harmonis, digambar lewat kanvas Flutter |
 | **Suara yang hangat** | Efek suara sintesis dan melodi music box yang berulang |
 | **Haptik** | Getaran ringan saat memilih, lebih kuat saat kolom meletus |
 | **Ikon adaptif** | Ikon peluncur bermerek dan layar pembuka warna krem |

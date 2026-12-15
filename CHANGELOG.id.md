@@ -1,3 +1,13 @@
+## v1.5.0
+
+Patung dengan outline tegas dan palet yang lebih tenang dan tertata.
+
+## Peningkatan
+
+- **Outline lembut.** Setiap patung digambar dengan pinggiran gelap hangat yang membuat bentuknya jelas terbaca di atas latar.
+- **Tanpa sambungan.** Segitiga wol yang bersebelahan saling menutup sepersekian piksel, jadi celah rambut antar potongan hilang.
+- **Warna harmonis.** Setiap level memilih keluarga warna analog plus satu aksen kontras, dan dekorasi kecil selalu memakai aksen.
+
 ## v1.4.0
 
 Babak bonus menangkap koin dan level Crazy yang lebih menantang.
