@@ -1,3 +1,16 @@
+## v1.6.0
+
+Teks dialog lebih bersih dan wol yang terlihat menyerap warna dari bawah.
+
+## Fitur baru
+
+- **Fokus warna.** Baris chip benang 2D menampilkan semua warna yang tersisa; ketuk satu untuk menyorot potongannya di patung.
+
+## Peningkatan
+
+- **Serapan dari bawah.** Saat benang ditarik, warna yang tersisa terkuras potongan demi potongan dari bawah, dengan tepi yang menyala.
+- **Teks dialog bersih.** Dialog kini berada di dalam Material transparan, jadi tidak ada garis bawah nyasar di bawah teksnya.
+
 ## v1.5.0
 
 Patung dengan outline tegas dan palet yang lebih tenang dan tertata.

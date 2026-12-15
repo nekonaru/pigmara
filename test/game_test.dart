@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pigmara/data/app_state.dart';
 import 'package:pigmara/game/game_controller.dart';
 import 'package:pigmara/ui/game/bonus_level_screen.dart';
+import 'package:pigmara/ui/game/game_popups.dart';
 import 'package:pigmara/ui/game/game_screen.dart';
 import 'package:pigmara/ui/game/stockroom.dart';
 import 'package:pigmara/ui/theme.dart';
@@ -76,5 +77,28 @@ void main() {
     await tester.tapAt(arena.center);
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dialog text has no error underline', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PigTheme.theme(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showGameDialog<void>(
+              context,
+              const Center(child: Text('dialog hello')),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('dialog hello'), findsOneWidget);
+    final style = DefaultTextStyle.of(tester.element(find.text('dialog hello')))
+        .style;
+    expect(style.decoration, isNot(TextDecoration.underline));
   });
 }

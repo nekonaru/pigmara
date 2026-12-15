@@ -682,6 +682,26 @@ class _GameScreenState extends State<GameScreen>
           ),
           const SizedBox(height: 10),
           _ProgressBar(progress: _controller.progress),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 34,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final entry
+                    in (_controller.remainingByColor.entries.toList()
+                      ..sort((a, b) => b.value.compareTo(a.value))))
+                  _ColorChip(
+                    colorId: entry.key,
+                    count: entry.value,
+                    selected: _scene.focusColorId == entry.key,
+                    onTap: () => _scene.setFocusColor(
+                      _scene.focusColorId == entry.key ? null : entry.key,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -950,6 +970,60 @@ class _GameScreenState extends State<GameScreen>
 }
 
 enum Haptic { selection, medium, heavy }
+
+/// A 2D yarn color chip. Tapping it focuses that color on the sculpture.
+class _ColorChip extends StatelessWidget {
+  const _ColorChip({
+    required this.colorId,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int colorId;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = woolPalette[colorId % woolPalette.length].color;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        margin: const EdgeInsets.only(right: 8),
+        width: selected ? 52 : 44,
+        height: 32,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? PigTheme.cocoa : Colors.white,
+            width: selected ? 3 : 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.4),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Center(
+          child: Text(
+            '$count',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _RoundIconButton extends StatelessWidget {
   const _RoundIconButton({required this.icon, required this.onTap});

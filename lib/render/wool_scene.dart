@@ -18,6 +18,7 @@ class WoolSceneState extends ChangeNotifier {
   double zoom = 1;
   int? heldSurfaceId;
   int? hintSurfaceId;
+  int? focusColorId;
 
   /// Surface id to the clock time when it was fully collected.
   final Map<int, double> collectedAt = {};
@@ -68,6 +69,11 @@ class WoolSceneState extends ChangeNotifier {
 
   void setHint(int? surfaceId) {
     hintSurfaceId = surfaceId;
+    notifyListeners();
+  }
+
+  void setFocusColor(int? colorId) {
+    focusColorId = colorId;
     notifyListeners();
   }
 
@@ -307,9 +313,28 @@ class WoolPainter extends CustomPainter {
 
       var held = state.heldSurfaceId == sid;
       var hint = state.hintSurfaceId == sid;
-      final doneLighten = (!gone && surface.piecesTotal > 0)
-          ? (1 - surface.piecesLeft / surface.piecesTotal) * 0.25
+
+      // Bottom-up absorption: collected pieces drain the patch from the
+      // bottom, the remaining color stays at the top.
+      final progress = surface.piecesTotal > 0
+          ? 1 - surface.piecesLeft / surface.piecesTotal
           : 0.0;
+      final span = math.max(1e-4, surface.maxY - surface.minY);
+      final avgY = (p0y + p1y + p2y) / 3 + cyy;
+      final u = ((avgY - surface.minY) / span).clamp(0.0, 1.0);
+      var fillFactor = 1.0;
+      var edgeGlow = 0.0;
+      if (progress > 0 && progress < 1) {
+        if (u > progress) {
+          fillFactor = 0.45;
+        } else if ((u - progress).abs() < 0.07) {
+          edgeGlow = 0.35 * (1 - (u - progress).abs() / 0.07);
+        }
+      }
+      final focus = state.focusColorId;
+      if (focus != null && surface.colorId != focus) {
+        alpha = math.min(alpha, 110);
+      }
 
       for (var k = 0; k < 3; k++) {
         final px = k == 0 ? r0x : (k == 1 ? r1x : r2x);
@@ -372,9 +397,9 @@ class WoolPainter extends CustomPainter {
           g += (255 - g) * 0.55 * pulse;
           b += (255 - b) * 0.55 * pulse;
         }
-        r += (255 - r) * doneLighten;
-        g += (255 - g) * doneLighten;
-        b += (255 - b) * doneLighten;
+        r = r * fillFactor + 255 * edgeGlow;
+        g = g * fillFactor + 255 * edgeGlow;
+        b = b * fillFactor + 255 * edgeGlow;
 
         final ri = r.clamp(0, 255).toInt();
         final gi = g.clamp(0, 255).toInt();

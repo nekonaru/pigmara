@@ -1,3 +1,16 @@
+## v1.6.0
+
+Cleaner dialog text and wool that visibly absorbs color from the bottom up.
+
+## New features
+
+- **Color focus.** A 2D row of yarn chips shows every color left; tap one to spotlight its patches on the sculpture.
+
+## Improvements
+
+- **Bottom-up absorption.** As you pull yarn, the remaining color drains patch by patch from the bottom, with a glowing edge.
+- **Clean dialog text.** Dialogs now sit inside a transparent Material, so no stray underline appears under their text.
+
 ## v1.5.0
 
 Sculptures with a crisp outline and a calmer, more designed palette.

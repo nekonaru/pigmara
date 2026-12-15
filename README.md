@@ -55,6 +55,7 @@
 | **Tap or drag** | Tap a patch to route the yarn automatically, or drag it into a specific column |
 | **Swipe to rotate** | Drag anywhere on the sculpture to spin it and reach the hidden side |
 | **Hold to peek** | Press and hold a patch to see through it and read the colors underneath |
+| **Color focus** | Tap a yarn chip to spotlight one color on the sculpture |
 | **Pinch and zoom** | Pinch the sculpture or use the side slider on crowded levels |
 | **Layered wool** | Some patches hide a second color that is only revealed after the outer layer is gone |
 | **340 levels** | A long difficulty curve with more colors, more pieces and more layers |

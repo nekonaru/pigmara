@@ -11,6 +11,8 @@ class WoolSurface {
     required this.piecesTotal,
     required this.center,
     required this.radius,
+    required this.minY,
+    required this.maxY,
     this.layer = 0,
     this.blockerId = -1,
   }) : piecesLeft = piecesTotal;
@@ -22,6 +24,10 @@ class WoolSurface {
   int piecesLeft;
   final Vec3 center;
   final double radius;
+
+  /// Vertical extent in sculpture space, used for the bottom-up fill look.
+  final double minY;
+  final double maxY;
   final int layer;
   final int blockerId;
 

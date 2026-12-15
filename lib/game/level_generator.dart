@@ -307,6 +307,15 @@ class LevelGenerator {
     final surfaces = <WoolSurface>[];
     for (var i = 0; i < patches.length; i++) {
       final patch = patches[i];
+      var minY = double.infinity;
+      var maxY = -double.infinity;
+      for (final t in patch.triangles) {
+        for (var v = 0; v < 3; v++) {
+          final y = pos[t * 9 + v * 3 + 1];
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
       final surface = WoolSurface(
         id: i,
         colorId: patch.colorId,
@@ -314,6 +323,8 @@ class LevelGenerator {
         piecesTotal: patch.pieces,
         center: patch.center,
         radius: patch.radius,
+        minY: minY,
+        maxY: maxY,
       );
       for (final t in patch.triangles) {
         triSurface[t] = i;
@@ -370,6 +381,8 @@ class LevelGenerator {
           piecesTotal: math.max(1, (outer.piecesTotal / 2).round()),
           center: outer.center,
           radius: outer.radius * 0.94,
+          minY: outer.minY,
+          maxY: outer.maxY,
           layer: 1,
           blockerId: outer.id,
         )..active = false;
