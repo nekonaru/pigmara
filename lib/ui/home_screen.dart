@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../data/app_state.dart';
 import '../game/level_generator.dart';
 import 'game/game_popups.dart';
 import 'game/level_loading_screen.dart';
@@ -59,6 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _play() async {
     final app = AppScope.of(context);
+    if (app.save.currentLevel > 340) {
+      await _showEndgame(app);
+      return;
+    }
     if (app.save.hearts <= 0) {
       await showGameDialog<void>(
         context,
@@ -71,6 +76,51 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(
         builder: (_) =>
             LevelLoadingScreen(app: app, levelNumber: app.save.currentLevel),
+      ),
+    );
+  }
+
+  Future<void> _showEndgame(AppState app) async {
+    await showGameDialog<void>(
+      context,
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: SoftCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  color: PigTheme.honey,
+                  size: 58,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'All 340 levels cleared!',
+                  style: titleStyle(size: 21),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'You finished the album. Replay any level to chase three stars.',
+                  style: bodyStyle(size: 13),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                ChunkyButton(
+                  label: 'BROWSE LEVELS',
+                  color: PigTheme.mint,
+                  width: 240,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _push(const LevelSelectScreen());
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

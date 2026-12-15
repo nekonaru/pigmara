@@ -1,3 +1,15 @@
+## v1.10.0
+
+Layar akhir dan penjaga keseimbangan otomatis.
+
+## Fitur baru
+
+- **Layar akhir.** Setelah level 340, tombol play merayakan perjalananmu dan mengarahkan ke daftar level untuk main ulang.
+
+## Peningkatan
+
+- **Simulasi keseimbangan.** Test autoplay kini memainkan sampel level di seluruh rentang untuk menangkap level yang mustahil.
+
 ## v1.9.0
 
 Intro level dan halaman statistik.

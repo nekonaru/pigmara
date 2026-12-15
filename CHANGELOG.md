@@ -1,3 +1,15 @@
+## v1.10.0
+
+An endgame screen and an automated balance guard.
+
+## New features
+
+- **Endgame screen.** After level 340 the play button celebrates your run and points to the level browser for replays.
+
+## Improvements
+
+- **Balance simulation.** An autoplay test now plays sampled levels across the whole range to catch impossible levels.
+
 ## v1.9.0
 
 A level intro and a stats page.
