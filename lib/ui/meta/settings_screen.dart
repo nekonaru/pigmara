@@ -164,7 +164,7 @@ class SettingsScreen extends StatelessWidget {
                   _InfoTile(
                     icon: Icons.info_rounded,
                     title: 'Version',
-                    trailing: '1.8.0',
+                    trailing: '1.9.0',
                   ),
                   _InfoTile(
                     icon: Icons.shield_rounded,
@@ -212,6 +212,34 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
+                  const SectionTitle(title: 'Stats'),
+                  const SizedBox(height: 10),
+                  _InfoTile(
+                    icon: Icons.flag_rounded,
+                    title: 'Levels won',
+                    trailing: '${save.levelsWon}',
+                  ),
+                  _InfoTile(
+                    icon: Icons.star_rounded,
+                    title: 'Stars',
+                    trailing: '${save.totalStars}',
+                  ),
+                  _InfoTile(
+                    icon: Icons.style_rounded,
+                    title: 'Cards',
+                    trailing: '${save.ownedCards.length}',
+                  ),
+                  _InfoTile(
+                    icon: Icons.photo_library_rounded,
+                    title: 'Postcards',
+                    trailing: '${save.postcards}',
+                  ),
+                  _InfoTile(
+                    icon: Icons.local_fire_department_rounded,
+                    title: 'Best win streak',
+                    trailing: '${save.maxWinningStreak}',
+                  ),
+                  const SizedBox(height: 18),
                   const SectionTitle(title: 'Danger zone'),
                   const SizedBox(height: 10),
                   _InfoTile(
@@ -222,7 +250,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Center(
-                    child: Text('Pigmara 1.8.0', style: bodyStyle(size: 12)),
+                    child: Text('Pigmara 1.9.0', style: bodyStyle(size: 12)),
                   ),
                   const SizedBox(height: 30),
                 ],

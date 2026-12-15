@@ -45,7 +45,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.textContaining('LEVEL 1'), findsOneWidget);
+    expect(find.textContaining('LEVEL 1'), findsWidgets);
     expect(find.byType(StockroomCellView), findsNWidgets(5));
     expect(find.textContaining('Tap a wool piece'), findsOneWidget);
   });

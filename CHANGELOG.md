@@ -1,3 +1,13 @@
+## v1.9.0
+
+A level intro and a stats page.
+
+## New features
+
+- **Level intro.** Every level opens with its number and sculpture name fading over the stage.
+- **Stats.** Settings shows levels won, stars, cards, postcards and your best win streak.
+- **Content guard.** A new test samples levels across the whole 340 level range to catch broken sculpture data.
+
 ## v1.8.0
 
 A more grounded stage and a celebratory win screen.

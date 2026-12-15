@@ -1,3 +1,13 @@
+## v1.9.0
+
+Intro level dan halaman statistik.
+
+## Fitur baru
+
+- **Intro level.** Setiap level dibuka dengan nomor dan nama patungnya yang muncul lalu memudar di atas panggung.
+- **Statistik.** Pengaturan menampilkan level menang, bintang, kartu, kartu pos, dan rekor win streak.
+- **Penjaga konten.** Test baru mengambil sampel level di seluruh rentang 340 untuk menangkap data patung yang rusak.
+
 ## v1.8.0
 
 Panggung yang lebih berpijak dan layar kemenangan yang lebih meriah.

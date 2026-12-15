@@ -608,6 +608,59 @@ class _GameScreenState extends State<GameScreen>
                 ),
               ),
               if (_showTutorial) _buildTutorial(),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _scene,
+                    builder: (context, _) {
+                      final t = _scene.clock;
+                      if (t > 1.6) return const SizedBox.shrink();
+                      final opacity = t < 1.0 ? 1.0 : (1.6 - t) / 0.6;
+                      return Center(
+                        child: Opacity(
+                          opacity: opacity.clamp(0.0, 1.0),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 26,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: PigTheme.cocoa.withValues(alpha: 0.88),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: PigTheme.shadow,
+                                  blurRadius: 12,
+                                  offset: Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'LEVEL ${widget.levelNumber}',
+                                  style: titleStyle(
+                                    size: 26,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Text(
+                                  _controller.level.shapeName,
+                                  style: bodyStyle(
+                                    size: 13,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
             ],
           ),
         ),
