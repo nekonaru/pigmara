@@ -219,8 +219,10 @@ class LevelGenerator {
       used.add(pick);
       colors.add(pick);
     }
-    for (final patch in patches) {
-      patch.colorId = colors[patch.region % colors.length];
+    for (var i = 0; i < patches.length; i++) {
+      // Mosaic coloring: cycle the level palette across patches, the way
+      // yarn sculptures mix many colors instead of one per body part.
+      patches[i].colorId = colors[i % colors.length];
     }
 
     // Distribute the yarn piece budget across patches.
@@ -251,6 +253,7 @@ class LevelGenerator {
 
     // Triangle positions, growable because inner twins append triangles.
     final pos = <double>[];
+    final nrm = <double>[];
     final triSurface = <int>[];
     for (var t = 0; t < triCount; t++) {
       for (var v = 0; v < 3; v++) {
@@ -259,6 +262,10 @@ class LevelGenerator {
           ..add(geometry.positions[vi * 3])
           ..add(geometry.positions[vi * 3 + 1])
           ..add(geometry.positions[vi * 3 + 2]);
+        nrm
+          ..add(geometry.normals[vi * 3])
+          ..add(geometry.normals[vi * 3 + 1])
+          ..add(geometry.normals[vi * 3 + 2]);
       }
       triSurface.add(-1);
     }
@@ -314,6 +321,10 @@ class LevelGenerator {
               ..add(q.x)
               ..add(q.y)
               ..add(q.z);
+            nrm
+              ..add(nrm[t * 9 + v * 3])
+              ..add(nrm[t * 9 + v * 3 + 1])
+              ..add(nrm[t * 9 + v * 3 + 2]);
           }
           twinTris.add(triSurface.length);
           triSurface.add(nextId);
@@ -347,6 +358,7 @@ class LevelGenerator {
       number: number,
       shapeName: spec.shapeName,
       positions: Float32List.fromList(pos),
+      normals: Float32List.fromList(nrm),
       surfaceOfTriangle: Int32List.fromList(triSurface),
       surfaces: surfaces,
       center: meshCenter,

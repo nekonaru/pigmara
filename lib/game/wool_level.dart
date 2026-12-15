@@ -39,6 +39,7 @@ class WoolLevel {
     required this.number,
     required this.shapeName,
     required this.positions,
+    required this.normals,
     required this.surfaceOfTriangle,
     required this.surfaces,
     required this.center,
@@ -52,6 +53,9 @@ class WoolLevel {
 
   /// 9 floats per triangle in local space.
   final Float32List positions;
+
+  /// 9 floats per triangle, one normal per vertex.
+  final Float32List normals;
 
   /// Surface id per triangle.
   final Int32List surfaceOfTriangle;

@@ -32,6 +32,7 @@ class WoolSceneState extends ChangeNotifier {
     idle = 0;
     zoom = 1;
     heldSurfaceId = null;
+    hintSurfaceId = null;
     collectedAt.clear();
     clock = 0;
     notifyListeners();
@@ -76,13 +77,14 @@ class WoolSceneState extends ChangeNotifier {
   }
 }
 
-/// Painter for the wool sculpture.
+/// Painter for the wool sculpture with smooth per vertex shading.
 class WoolPainter extends CustomPainter {
   WoolPainter(this.state) : super(repaint: state);
 
   final WoolSceneState state;
 
   static const double _fov = 42 * math.pi / 180;
+  static const double cameraFit = 1.06;
 
   // Scratch buffers reused across frames.
   final List<int> _visible = <int>[];
@@ -99,7 +101,7 @@ class WoolPainter extends CustomPainter {
     final h = size.height;
     final f = (h / 2) / math.tan(_fov / 2);
     final radius = math.max(level.radius, 0.2);
-    final camDist = radius / math.sin(_fov / 2) * 1.18 / state.zoom;
+    final camDist = radius / math.sin(_fov / 2) * cameraFit / state.zoom;
 
     final yaw = state.yaw + state.idle;
     final cy = math.cos(yaw);
@@ -111,20 +113,23 @@ class WoolPainter extends CustomPainter {
     final cz = level.center.z;
 
     final light = const Vec3(-0.35, 0.75, 0.55).normalized;
+    final fillLight = const Vec3(0.7, 0.1, 0.5).normalized;
 
     final pos = level.positions;
+    final nrm = level.normals;
     final triCount = level.surfaceOfTriangle.length;
     final surfaces = level.surfaces;
 
     if (_depth.length < triCount) {
       _depth = Float64List(triCount);
       _screen = Float64List(triCount * 6);
-      _colors = Int32List(triCount);
-      _visible.clear();
+      _colors = Int32List(triCount * 3);
     }
     _visible.clear();
 
     final clock = state.clock;
+    final halfW = w / 2;
+    final halfH = h / 2;
 
     for (var t = 0; t < triCount; t++) {
       final sid = level.surfaceOfTriangle[t];
@@ -142,6 +147,7 @@ class WoolPainter extends CustomPainter {
         alpha = ((1 - age / 0.35) * 255).clamp(0, 255).toInt();
       }
 
+      // Local positions relative to the sculpture center.
       var p0x = pos[t * 9] - cx,
           p0y = pos[t * 9 + 1] - cyy,
           p0z = pos[t * 9 + 2] - cz;
@@ -166,6 +172,7 @@ class WoolPainter extends CustomPainter {
         p2z = oz + (p2z - oz) * shrink;
       }
 
+      // Rotate positions: Y then X.
       final r0x = cy * p0x + sy * p0z, r0z = -sy * p0x + cy * p0z;
       final r1x = cy * p1x + sy * p1z, r1z = -sy * p1x + cy * p1z;
       final r2x = cy * p2x + sy * p2z, r2z = -sy * p2x + cy * p2z;
@@ -178,30 +185,17 @@ class WoolPainter extends CustomPainter {
       final d2 = camDist - v2z;
       if (d0 < 0.1 || d1 < 0.1 || d2 < 0.1) continue;
 
-      final x0 = w / 2 + r0x * f / d0, y0 = h / 2 - v0y * f / d0;
-      final x1 = w / 2 + r1x * f / d1, y1 = h / 2 - v1y * f / d1;
-      final x2 = w / 2 + r2x * f / d2, y2 = h / 2 - v2y * f / d2;
+      final x0 = halfW + r0x * f / d0, y0 = halfH - v0y * f / d0;
+      final x1 = halfW + r1x * f / d1, y1 = halfH - v1y * f / d1;
+      final x2 = halfW + r2x * f / d2, y2 = halfH - v2y * f / d2;
 
       final area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
       if (area >= 0) continue;
 
-      final ax = r1x - r0x, ay = v1y - v0y, az = v1z - v0z;
-      final bx = r2x - r0x, by = v2y - v0y, bz = v2z - v0z;
-      var nx = ay * bz - az * by;
-      var ny = az * bx - ax * bz;
-      var nz = ax * by - ay * bx;
-      final nl = math.sqrt(nx * nx + ny * ny + nz * nz);
-      if (nl < 1e-9) continue;
-      nx /= nl;
-      ny /= nl;
-      nz /= nl;
-
-      final ndl = math.max(0.0, nx * light.x + ny * light.y + nz * light.z);
-      final vdx = -r0x, vdy = -v0y, vdz = camDist - v0z;
-      final vl = math.sqrt(vdx * vdx + vdy * vdy + vdz * vdz);
-      final facing = ((nx * vdx + ny * vdy + nz * vdz) / math.max(vl, 1e-6))
-          .abs();
-      final rim = (1 - facing) * (1 - facing) * (1 - facing) * 0.22;
+      final baseColor = paletteArgb(surface.colorId);
+      final br = (baseColor >> 16) & 0xFF;
+      final bg = (baseColor >> 8) & 0xFF;
+      final bb = baseColor & 0xFF;
 
       final hsh =
           (((p0x * 9.7).floor() * 37 +
@@ -209,38 +203,90 @@ class WoolPainter extends CustomPainter {
                   (p0z * 13.1).floor() * 101) &
               15) /
           15;
-      final knit = 0.965 + hsh * 0.05;
+      final knit = 0.955 + hsh * 0.06;
 
-      final shade = (0.55 + 0.45 * ndl) * knit;
-      final baseColor = paletteArgb(surface.colorId);
-      var r = ((baseColor >> 16) & 0xFF) * shade + 255 * rim;
-      var g = ((baseColor >> 8) & 0xFF) * shade + 255 * rim;
-      var b = (baseColor & 0xFF) * shade + 255 * rim;
+      var held = state.heldSurfaceId == sid;
+      var hint = state.hintSurfaceId == sid;
+      final doneLighten = (!gone && surface.piecesTotal > 0)
+          ? (1 - surface.piecesLeft / surface.piecesTotal) * 0.25
+          : 0.0;
 
-      if (!surface.active) {
-        r *= 0.55;
-        g *= 0.55;
-        b *= 0.55;
-      }
-      if (state.heldSurfaceId == sid) {
-        alpha = math.min(alpha, 80);
-      }
-      if (state.hintSurfaceId == sid) {
-        final pulse = 0.5 + 0.5 * math.sin(clock * 7);
-        r += (255 - r) * 0.55 * pulse;
-        g += (255 - g) * 0.55 * pulse;
-        b += (255 - b) * 0.55 * pulse;
-      }
-      if (!gone && surface.piecesTotal > 0) {
-        final done = 1 - surface.piecesLeft / surface.piecesTotal;
-        r += (255 - r) * done * 0.25;
-        g += (255 - g) * done * 0.25;
-        b += (255 - b) * done * 0.25;
+      for (var k = 0; k < 3; k++) {
+        final px = k == 0 ? r0x : (k == 1 ? r1x : r2x);
+        final py = k == 0 ? v0y : (k == 1 ? v1y : v2y);
+        final pz = k == 0 ? v0z : (k == 1 ? v1z : v2z);
+
+        var nx = nrm[t * 9 + k * 3];
+        var ny = nrm[t * 9 + k * 3 + 1];
+        var nz = nrm[t * 9 + k * 3 + 2];
+        // Rotate the normal: Y then X.
+        final nxr = cy * nx + sy * nz;
+        final nzr = -sy * nx + cy * nz;
+        final nyr = ny;
+        final nxf = nxr;
+        final nyf = cp * nyr - sp * nzr;
+        final nzf = sp * nyr + cp * nzr;
+
+        final ndl = math.max(
+          0.0,
+          nxf * light.x + nyf * light.y + nzf * light.z,
+        );
+        final ndlFill = math.max(
+          0.0,
+          nxf * fillLight.x + nyf * fillLight.y + nzf * fillLight.z,
+        );
+        final vdx = -px, vdy = -py, vdz = camDist - pz;
+        final vl = math.sqrt(vdx * vdx + vdy * vdy + vdz * vdz);
+        final vx = vdx / math.max(vl, 1e-6);
+        final vy = vdy / math.max(vl, 1e-6);
+        final vz = vdz / math.max(vl, 1e-6);
+        final facing = (nxf * vx + nyf * vy + nzf * vz).abs();
+        final rim = (1 - facing) * (1 - facing) * (1 - facing) * 0.30;
+
+        final hx = light.x + vx;
+        final hy = light.y + vy;
+        final hz = light.z + vz;
+        final hl = math.sqrt(hx * hx + hy * hy + hz * hz);
+        final ndh = math.max(
+          0.0,
+          (nxf * hx + nyf * hy + nzf * hz) / math.max(hl, 1e-6),
+        );
+        final ndh2 = ndh * ndh;
+        final spec = ndh2 * ndh2 * ndh2 * ndh2 * 0.5;
+
+        final ao = 0.80 + 0.20 * (nyf * 0.5 + 0.5);
+        final shade = (0.40 + 0.55 * ndl + 0.22 * ndlFill) * knit * ao;
+
+        var r = br * shade + 255 * (spec + rim);
+        var g = bg * shade + 255 * (spec + rim);
+        var b = bb * shade + 255 * (spec + rim);
+
+        if (!surface.active) {
+          r *= 0.55;
+          g *= 0.55;
+          b *= 0.55;
+        }
+        if (hint) {
+          final pulse = 0.5 + 0.5 * math.sin(clock * 7);
+          r += (255 - r) * 0.55 * pulse;
+          g += (255 - g) * 0.55 * pulse;
+          b += (255 - b) * 0.55 * pulse;
+        }
+        r += (255 - r) * doneLighten;
+        g += (255 - g) * doneLighten;
+        b += (255 - b) * doneLighten;
+
+        final ri = r.clamp(0, 255).toInt();
+        final gi = g.clamp(0, 255).toInt();
+        final bi = b.clamp(0, 255).toInt();
+        _colors[t * 3 + k] = (alpha << 24) | (ri << 16) | (gi << 8) | bi;
       }
 
-      final ri = r.clamp(0, 255).toInt();
-      final gi = g.clamp(0, 255).toInt();
-      final bi = b.clamp(0, 255).toInt();
+      if (held) {
+        for (var k = 0; k < 3; k++) {
+          _colors[t * 3 + k] = (_colors[t * 3 + k] & 0x00FFFFFF) | (80 << 24);
+        }
+      }
 
       _depth[t] = (d0 + d1 + d2) / 3;
       _screen[t * 6] = x0;
@@ -249,7 +295,6 @@ class WoolPainter extends CustomPainter {
       _screen[t * 6 + 3] = y1;
       _screen[t * 6 + 4] = x2;
       _screen[t * 6 + 5] = y2;
-      _colors[t] = (alpha << 24) | (ri << 16) | (gi << 8) | bi;
       _visible.add(t);
     }
 
@@ -268,10 +313,9 @@ class WoolPainter extends CustomPainter {
       positions[i * 6 + 3] = _screen[t * 6 + 3];
       positions[i * 6 + 4] = _screen[t * 6 + 4];
       positions[i * 6 + 5] = _screen[t * 6 + 5];
-      final c = _colors[t];
-      colors[i * 3] = c;
-      colors[i * 3 + 1] = c;
-      colors[i * 3 + 2] = c;
+      colors[i * 3] = _colors[t * 3];
+      colors[i * 3 + 1] = _colors[t * 3 + 1];
+      colors[i * 3 + 2] = _colors[t * 3 + 2];
     }
 
     final vertices = ui.Vertices.raw(
@@ -325,7 +369,10 @@ class WoolPicker {
     const fov = WoolPainter._fov;
     final f = (h / 2) / math.tan(fov / 2);
     final camDist =
-        math.max(level.radius, 0.2) / math.sin(fov / 2) * 1.18 / zoom;
+        math.max(level.radius, 0.2) /
+        math.sin(fov / 2) *
+        WoolPainter.cameraFit /
+        zoom;
 
     final dx = (point.dx - w / 2) / f;
     final dy = -(point.dy - h / 2) / f;

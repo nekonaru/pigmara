@@ -12,7 +12,7 @@ const double _fov = 42 * math.pi / 180;
 /// The same projection the painter uses, written out independently.
 Offset _project(WoolLevel level, Vec3 p, Size size, double yaw, double pitch) {
   final f = (size.height / 2) / math.tan(_fov / 2);
-  final camDist = math.max(level.radius, 0.2) / math.sin(_fov / 2) * 1.18;
+  final camDist = math.max(level.radius, 0.2) / math.sin(_fov / 2) * 1.06;
   final q = (p - level.center).rotateY(yaw).rotateX(pitch);
   final depth = camDist - q.z;
   return Offset(
@@ -42,7 +42,7 @@ void main() {
               level.positions[t * 9 + v * 3 + 2],
             );
             final q = (p - level.center).rotateY(yaw).rotateX(pitch);
-            d += math.max(level.radius, 0.2) / math.sin(_fov / 2) * 1.18 - q.z;
+            d += math.max(level.radius, 0.2) / math.sin(_fov / 2) * 1.06 - q.z;
           }
           if (d < bestDepth) {
             bestDepth = d;

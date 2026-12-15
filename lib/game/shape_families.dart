@@ -21,7 +21,7 @@ class ShapeFamily {
     required this.extent,
     required this.regionCount,
     this.regionOverride,
-    this.resolution = 44,
+    this.resolution = 52,
   });
 
   final String id;
