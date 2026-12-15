@@ -37,6 +37,7 @@ class TapOutcome {
     this.cellCleared = false,
     this.surfaceGone = false,
     this.won = false,
+    this.targetCompleted = false,
   });
 
   final int surfaceId;
@@ -45,13 +46,25 @@ class TapOutcome {
   final bool cellCleared;
   final bool surfaceGone;
   final bool won;
+  final bool targetCompleted;
+}
+
+/// A 2D order card: fill three holes of its color for bonus coins.
+class TaskTarget {
+  TaskTarget(this.colorId);
+
+  int colorId;
+  int filled = 0;
+  static const int need = 3;
+
+  bool get done => filled >= need;
 }
 
 /// Runs one level: the stockroom, matching rules, boosters and win state.
 class GameController extends ChangeNotifier {
   GameController(this.levelNumber, {this.superMode = false}) {
     spec = specForLevel(levelNumber);
-    level = LevelGenerator.generate(levelNumber);
+    level = LevelGenerator.generate(levelNumber).clone();
     cells = <QueueCell>[
       for (var i = 0; i < 5; i++) QueueCell(id: i),
       for (var i = 0; i < spec.lockedColumns; i++)
@@ -74,6 +87,7 @@ class GameController extends ChangeNotifier {
         }
       }
     }
+    _initTargets();
   }
 
   final int levelNumber;
@@ -87,13 +101,54 @@ class GameController extends ChangeNotifier {
   int boostersUsed = 0;
   int reviveCount = 0;
   int? hintedSurfaceId;
+  final List<TaskTarget> targets = [];
+  int bonusCoins = 0;
+
+  void _initTargets() {
+    final counts = <int, int>{};
+    for (final s in level.surfaces) {
+      counts[s.colorId] = (counts[s.colorId] ?? 0) + s.piecesTotal;
+    }
+    final ranked = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    for (var i = 0; i < 3 && i < ranked.length; i++) {
+      targets.add(TaskTarget(ranked[i].key));
+    }
+  }
+
+  bool _advanceTargets(int colorId) {
+    var completed = false;
+    for (final target in targets) {
+      if (target.colorId != colorId || target.done) continue;
+      target.filled++;
+      if (target.done) {
+        bonusCoins += 5;
+        completed = true;
+        _replaceTarget(target);
+      }
+      break;
+    }
+    return completed;
+  }
+
+  void _replaceTarget(TaskTarget target) {
+    final remaining = remainingByColor;
+    if (remaining.isEmpty) return;
+    final busy = targets.where((t) => !t.done).map((t) => t.colorId).toSet();
+    final options =
+        remaining.entries.where((e) => !busy.contains(e.key)).toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+    if (options.isEmpty) return;
+    target.colorId = options.first.key;
+    target.filled = 0;
+  }
 
   int get stars => (3 - boostersUsed).clamp(1, 3);
 
   int get coinReward {
     const base = [30, 60, 90];
     final reward = base[spec.levelType] + stars * 10;
-    return superMode ? reward * 2 : reward;
+    return (superMode ? reward * 2 : reward) + bonusCoins;
   }
 
   List<int> get activeColors {
@@ -177,6 +232,7 @@ class GameController extends ChangeNotifier {
     final cell = cells[cellIndex];
     surface.piecesLeft--;
     cell.yarns.add(surface.colorId);
+    final targetDone = _advanceTargets(surface.colorId);
 
     var cleared = false;
     if (cell.yarns.length >= cell.capacity) {
@@ -206,6 +262,7 @@ class GameController extends ChangeNotifier {
       cellCleared: cleared,
       surfaceGone: gone,
       won: won,
+      targetCompleted: targetDone,
     );
   }
 

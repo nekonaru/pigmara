@@ -79,6 +79,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('completing a task target pays bonus coins', () {
+    final controller = GameController(1);
+    expect(controller.targets.length, 3);
+    final surface = controller.level.surfaces.firstWhere(
+      (s) => s.active && !s.isGone,
+    );
+    controller.targets.first
+      ..colorId = surface.colorId
+      ..filled = 2;
+    controller.tapSurface(surface.id);
+    expect(controller.bonusCoins, 5);
+  });
+
   testWidgets('dialog text has no error underline', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

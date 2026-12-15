@@ -1,3 +1,15 @@
+## v1.7.0
+
+Target tugas 2D dan retry yang benar-benar mulai dari awal.
+
+## Fitur baru
+
+- **Target tugas.** Tiga kartu order 2D berada di atas stockroom; masing-masing mengisi tiga lubang warnanya dan memberi koin bonus saat penuh.
+
+## Perbaikan bug
+
+- **Retry bersih.** Mengulang level kini selalu mulai dari wol yang utuh, bukan model yang sudah setengah selesai.
+
 ## v1.6.0
 
 Teks dialog lebih bersih dan wol yang terlihat menyerap warna dari bawah.

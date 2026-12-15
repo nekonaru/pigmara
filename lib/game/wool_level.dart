@@ -37,6 +37,20 @@ class WoolSurface {
   bool active = true;
 
   double get fractionLeft => piecesTotal == 0 ? 0 : piecesLeft / piecesTotal;
+
+  /// A fresh copy for a new play session.
+  WoolSurface clone() => WoolSurface(
+    id: id,
+    colorId: colorId,
+    triangles: triangles,
+    piecesTotal: piecesTotal,
+    center: center,
+    radius: radius,
+    minY: minY,
+    maxY: maxY,
+    layer: layer,
+    blockerId: blockerId,
+  )..active = blockerId < 0;
 }
 
 /// A complete wool sculpture with its surfaces and triangle level data.
@@ -73,4 +87,19 @@ class WoolLevel {
   final int colorCount;
 
   int get triangleCount => surfaceOfTriangle.length;
+
+  /// A fresh copy with untouched surfaces. Mesh buffers are shared because
+  /// they never change after generation.
+  WoolLevel clone() => WoolLevel(
+    number: number,
+    shapeName: shapeName,
+    positions: positions,
+    normals: normals,
+    surfaceOfTriangle: surfaceOfTriangle,
+    surfaces: [for (final s in surfaces) s.clone()],
+    center: center,
+    radius: radius,
+    totalPieces: totalPieces,
+    colorCount: colorCount,
+  );
 }

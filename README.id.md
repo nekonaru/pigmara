@@ -56,6 +56,7 @@
 | **Geser untuk memutar** | Seret di mana saja pada patung untuk memutarnya dan menjangkau sisi yang tersembunyi |
 | **Tahan untuk mengintip** | Tekan dan tahan potongan untuk melihat menembusnya dan membaca warna di baliknya |
 | **Fokus warna** | Ketuk chip benang untuk menyorot satu warna di patung |
+| **Target tugas** | Tiga kartu order 2D mengisi tiga lubang warnanya untuk koin bonus |
 | **Pinch dan zoom** | Cubit patung atau pakai slider di samping pada level yang padat |
 | **Wol berlapis** | Sebagian potongan menyembunyikan warna kedua yang baru terbuka setelah lapisan luar hilang |
 | **340 level** | Kurva kesulitan panjang dengan lebih banyak warna, potongan, dan lapisan |

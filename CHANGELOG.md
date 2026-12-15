@@ -1,3 +1,15 @@
+## v1.7.0
+
+2D task targets and a retry that truly starts over.
+
+## New features
+
+- **Task targets.** Three 2D order cards sit above the stockroom; each fills three holes of its color and pays bonus coins when complete.
+
+## Bug fixes
+
+- **Clean retries.** Replaying a level now always starts from untouched wool instead of reusing a partly solved model.
+
 ## v1.6.0
 
 Cleaner dialog text and wool that visibly absorbs color from the bottom up.

@@ -146,6 +146,7 @@ class _GameScreenState extends State<GameScreen>
       _buzz(Haptic.medium);
       _spawnBurst(outcome.cellIndex, outcome.colorId);
     }
+    if (outcome.targetCompleted) _playSound('coin');
     _afterCollect(outcome);
     if (outcome.won) _onWon();
     setState(() {});
@@ -896,6 +897,17 @@ class _GameScreenState extends State<GameScreen>
             ],
           ),
           const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final target in _controller.targets)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: _TargetCard(target: target),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
           SizedBox(
             height: 82,
             child: SingleChildScrollView(
@@ -970,6 +982,55 @@ class _GameScreenState extends State<GameScreen>
 }
 
 enum Haptic { selection, medium, heavy }
+
+/// A 2D order card with three holes that fill as its color is collected.
+class _TargetCard extends StatelessWidget {
+  const _TargetCard({required this.target});
+
+  final TaskTarget target;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = woolPalette[target.colorId % woolPalette.length].color;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: 66,
+      height: 46,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 2),
+      ),
+      child: Row(
+        children: [
+          YarnBall(color: color, size: 20),
+          const SizedBox(width: 5),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < TaskTarget.need; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 12,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i < target.filled
+                          ? color
+                          : color.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// A 2D yarn color chip. Tapping it focuses that color on the sculpture.
 class _ColorChip extends StatelessWidget {
