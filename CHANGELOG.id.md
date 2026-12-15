@@ -1,3 +1,14 @@
+## v1.13.0
+
+Detail kecil yang setia ke game aslinya.
+
+## Fitur baru
+
+- **Koin gratis harian.** Toko memberi 100 koin sekali sehari.
+- **Prompt rating.** Setelah beberapa kemenangan Pigmara meminta penilaian, dan empat bintang ke atas memberi 100 koin.
+- **Pengaturan auto rotate.** Kamu bisa menghentikan putaran otomatis patung di Pengaturan.
+- **Konfirmasi keluar.** Keluar dari level sekarang ditanyakan dulu.
+
 ## v1.12.0
 
 Jaring pengaman lebih luas untuk aturan permainan.

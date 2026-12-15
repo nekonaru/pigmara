@@ -13,6 +13,7 @@ import 'meta/ocean_race_screen.dart';
 import 'meta/pick_offer_dialog.dart';
 import 'meta/profile_dialog.dart';
 import 'meta/quests_screen.dart';
+import 'meta/rate_dialog.dart';
 import 'meta/settings_screen.dart';
 import 'meta/shop_screen.dart';
 import 'meta/travel_screen.dart';
@@ -52,6 +53,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (!app.dailyAvailable) return;
     await showDailyReward(context, app);
+    if (!mounted) return;
+    if (app.ratePromptAvailable) {
+      await showRatePrompt(context, app);
+    }
   }
 
   void _push(Widget screen) {

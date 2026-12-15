@@ -19,6 +19,7 @@ class WoolSceneState extends ChangeNotifier {
   int? heldSurfaceId;
   int? hintSurfaceId;
   int? focusColorId;
+  bool autoRotate = true;
 
   /// Surface id to the clock time when it was fully collected.
   final Map<int, double> collectedAt = {};
@@ -40,7 +41,7 @@ class WoolSceneState extends ChangeNotifier {
   }
 
   void tick(double dt) {
-    if (heldSurfaceId == null) {
+    if (heldSurfaceId == null && autoRotate) {
       idle += dt * 0.12;
     }
     clock += dt;

@@ -58,6 +58,10 @@ class SaveGame {
   int tutorialDone = 0;
 
   bool hasOnboarded = false;
+  bool autoRotate = true;
+  int? shopFreeCoinAt;
+  int rateShownAtLevel = 0;
+  int? rateDismissedAt;
 
   static const int schemaVersion = 3;
 
@@ -104,6 +108,10 @@ class SaveGame {
     'lastChooseAtLevel': lastChooseAtLevel,
     'tutorialDone': tutorialDone,
     'hasOnboarded': hasOnboarded,
+    'autoRotate': autoRotate,
+    'shopFreeCoinAt': shopFreeCoinAt,
+    'rateShownAtLevel': rateShownAtLevel,
+    'rateDismissedAt': rateDismissedAt,
   };
 
   factory SaveGame.fromJson(Map<String, dynamic> json) {
@@ -157,6 +165,10 @@ class SaveGame {
     g.lastChooseAtLevel = (json['lastChooseAtLevel'] as num?)?.toInt() ?? 0;
     g.tutorialDone = (json['tutorialDone'] as num?)?.toInt() ?? 0;
     g.hasOnboarded = json['hasOnboarded'] as bool? ?? false;
+    g.autoRotate = json['autoRotate'] as bool? ?? true;
+    g.shopFreeCoinAt = (json['shopFreeCoinAt'] as num?)?.toInt();
+    g.rateShownAtLevel = (json['rateShownAtLevel'] as num?)?.toInt() ?? 0;
+    g.rateDismissedAt = (json['rateDismissedAt'] as num?)?.toInt();
     return g;
   }
 

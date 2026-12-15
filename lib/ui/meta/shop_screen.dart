@@ -72,6 +72,66 @@ class ShopScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  GestureDetector(
+                    onTap: app.claimShopFreeCoin,
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [PigTheme.mint, PigTheme.sky],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.monetization_on_rounded,
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Daily free coins',
+                                  style: titleStyle(
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Text(
+                                  app.shopFreeCoinAvailable
+                                      ? 'Tap to claim 100 coins'
+                                      : 'Already claimed, come back tomorrow',
+                                  style: bodyStyle(
+                                    size: 10.5,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              app.shopFreeCoinAvailable ? '+100' : 'DONE',
+                              style: titleStyle(size: 12, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   if (!save.starterPackBought) ...[
                     _FeaturedDeal(
                       deal: starterPack,

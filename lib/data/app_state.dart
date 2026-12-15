@@ -533,6 +533,42 @@ class AppState extends ChangeNotifier {
     _commit();
   }
 
+  void toggleAutoRotate() {
+    save.autoRotate = !save.autoRotate;
+    _commit();
+  }
+
+  bool get shopFreeCoinAvailable {
+    final at = save.shopFreeCoinAt;
+    if (at == null) return true;
+    return dayStamp(DateTime.fromMillisecondsSinceEpoch(at)) !=
+        dayStamp(DateTime.now());
+  }
+
+  void claimShopFreeCoin() {
+    if (!shopFreeCoinAvailable) return;
+    save.shopFreeCoinAt = DateTime.now().millisecondsSinceEpoch;
+    save.coins += 100;
+    _commit();
+  }
+
+  bool get ratePromptAvailable {
+    if (save.levelsWon < 8) return false;
+    if (save.levelsWon - save.rateShownAtLevel < 8) return false;
+    final dismissed = save.rateDismissedAt;
+    if (dismissed == null) return true;
+    return DateTime.now().millisecondsSinceEpoch - dismissed >
+        30 * 24 * 60 * 60 * 1000;
+  }
+
+  void markRateShown({bool dismissed = false}) {
+    save.rateShownAtLevel = save.levelsWon;
+    if (dismissed) {
+      save.rateDismissedAt = DateTime.now().millisecondsSinceEpoch;
+    }
+    _commit();
+  }
+
   void enableRemoveAds() {
     save.removeAds = true;
     _commit();

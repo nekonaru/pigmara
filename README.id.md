@@ -95,6 +95,7 @@
 | **Toko dan celengan** | Pak koin, hati, booster, dan koin yang tersimpan dari kemenangan |
 | **Winning streak** | Mencatat rangkaian kemenangan terbaikmu |
 | **Halaman statistik** | Level menang, bintang, kartu, kartu pos, dan rekor streak di Pengaturan |
+| **Koin gratis harian** | 100 koin gratis di toko setiap hari |
 
 ### Tampilan
 

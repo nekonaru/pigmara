@@ -70,6 +70,7 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     _scene.reset(_controller.level);
+    _scene.autoRotate = widget.app.save.autoRotate;
     _ensureCellKeys();
     _ticker = createTicker(_onTick)..start();
     if (_superMode) {
@@ -479,11 +480,49 @@ class _GameScreenState extends State<GameScreen>
       case PauseAction.restart:
         _restart();
       case PauseAction.quit:
-        Navigator.of(context).pop();
+        final confirmed = await _confirmQuit();
+        if (confirmed && mounted) Navigator.of(context).pop();
       case PauseAction.resume:
       case null:
         break;
     }
+  }
+
+  Future<bool> _confirmQuit() async {
+    final result = await showGameDialog<bool>(
+      context,
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: SoftCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Quit level?', style: titleStyle(size: 20)),
+                const SizedBox(height: 4),
+                Text(
+                  'Your progress in this level will be lost.',
+                  style: bodyStyle(size: 13),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                ChunkyButton(
+                  label: 'QUIT',
+                  color: PigTheme.coral,
+                  width: 210,
+                  onTap: () => Navigator.of(context).pop(true),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text('Keep playing', style: bodyStyle()),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return result == true;
   }
 
   Future<void> _useBooster(Booster booster) async {

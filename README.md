@@ -95,6 +95,7 @@
 | **Shop and piggy bank** | Coin packs, hearts, boosters and coins saved from wins |
 | **Winning streak** | Keeps track of your best run of wins |
 | **Stats page** | Levels won, stars, cards, postcards and best streak in Settings |
+| **Daily free coins** | 100 free coins in the shop every day |
 
 ### Presentation
 

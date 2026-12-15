@@ -1,3 +1,14 @@
+## v1.13.0
+
+Small courtesies from the original game.
+
+## New features
+
+- **Daily free coins.** The shop hands out 100 coins once a day.
+- **Rate prompt.** After a few wins Pigmara asks for a rating, and four stars or more pays 100 coins.
+- **Auto rotate setting.** You can stop the idle sculpture spin in Settings.
+- **Quit confirmation.** Leaving a level now asks first.
+
 ## v1.12.0
 
 A wider safety net for the game rules.
