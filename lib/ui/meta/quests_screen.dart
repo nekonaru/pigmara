@@ -54,7 +54,7 @@ class QuestsScreen extends StatelessWidget {
                     style: bodyStyle(size: 13),
                   ),
                   const SizedBox(height: 14),
-                  for (final quest in dailyQuestDefs) ...[
+                  for (final quest in app.todaysQuests) ...[
                     _QuestCard(app: app, quest: quest),
                     const SizedBox(height: 10),
                   ],

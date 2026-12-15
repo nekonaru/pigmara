@@ -42,15 +42,19 @@ void main() {
 
   test('quest progress and claiming', () {
     final app = AppState();
-    app.addQuestProgress('yarn', 40);
-    expect(app.questProgressOf('yarn'), 40);
-    expect(app.claimQuest('yarn'), isTrue);
-    expect(app.save.coins, 250 + 50);
-    expect(app.questClaimedOf('yarn'), isTrue);
+    final quests = app.todaysQuests;
+    final first = quests[0];
+    final second = quests[1];
+    app.addQuestProgress(first.id, first.target);
+    expect(app.questProgressOf(first.id), first.target);
+    expect(app.claimQuest(first.id), isTrue);
+    expect(app.save.coins, 250 + first.coins);
+    expect(app.questClaimedOf(first.id), isTrue);
     // A second claim does nothing.
-    expect(app.claimQuest('yarn'), isFalse);
+    expect(app.claimQuest(first.id), isFalse);
     // An unfinished quest cannot be claimed.
-    expect(app.claimQuest('pops'), isFalse);
+    expect(app.questProgressOf(second.id), 0);
+    expect(app.claimQuest(second.id), isFalse);
   });
 
   test('profile is trimmed and stored', () {

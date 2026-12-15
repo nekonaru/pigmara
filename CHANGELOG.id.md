@@ -1,3 +1,20 @@
+## v1.3.0
+
+Loading level lebih cepat, pembukaan pertama lebih hangat, dan save lebih aman.
+
+## Fitur baru
+
+- **Layar selamat datang.** Pembukaan pertama meminta nama dan salah satu dari sepuluh avatar wol.
+- **Lima belas keluarga patung.** Stroberi, katak, dan bulan bergabung.
+- **Quest bergilir.** Tiga quest harian diambil dari kumpulan lima.
+
+## Peningkatan
+
+- **Masuk level mulus.** Level dibuat di luar main thread di balik layar loading singkat, dan level berikutnya disiapkan saat kamu merayakan kemenangan.
+- **Save aman dari crash.** Penulisan bersifat atomik dan save sebelumnya disimpan sebagai cadangan.
+- **Kunci portrait.** Game tetap tegak di ponsel.
+- **Musik sopan.** Musik berhenti saat aplikasi ditinggalkan.
+
 ## v1.2.0
 
 Wol yang terlihat rajutan, dengan umpan balik lebih hidup.

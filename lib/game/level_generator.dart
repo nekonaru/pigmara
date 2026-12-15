@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -74,6 +75,12 @@ String _shapeDisplayName(String id) {
       return 'Bunny';
     case 'bear':
       return 'Bear';
+    case 'strawberry':
+      return 'Strawberry';
+    case 'frog':
+      return 'Frog';
+    case 'moon':
+      return 'Moon';
     default:
       return 'Duck';
   }
@@ -133,6 +140,31 @@ class LevelGenerator {
   }
 
   static void clearCache() => _cache.clear();
+
+  /// Puts an already generated level into the cache.
+  static void store(WoolLevel level) {
+    if (_cache.length >= _cacheLimit) {
+      _cache.remove(_cache.keys.first);
+    }
+    _cache[level.number] = level;
+  }
+
+  /// Builds a level off the UI isolate so the screen keeps animating.
+  static Future<WoolLevel> generateAsync(int number) async {
+    final cached = _cache[number];
+    if (cached != null) return cached;
+    final level = await Isolate.run(() => _build(number));
+    store(level);
+    return level;
+  }
+
+  /// Warms the cache for an upcoming level, best effort.
+  static void prefetch(int number) {
+    if (_cache.containsKey(number)) return;
+    Isolate.run(() => _build(number))
+        .then<void>((level) => store(level))
+        .catchError((Object _) {});
+  }
 
   static WoolLevel _build(int number) {
     final spec = specForLevel(number);

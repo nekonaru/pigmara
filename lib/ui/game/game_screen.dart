@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../data/app_state.dart';
 import '../../data/native_bridge.dart';
 import '../../game/game_controller.dart';
+import '../../game/level_generator.dart';
 import '../../game/palette.dart';
 import '../../render/wool_scene.dart';
 import '../theme.dart';
@@ -333,12 +334,14 @@ class _GameScreenState extends State<GameScreen>
     _buzz(Haptic.heavy);
     await Future<void>.delayed(const Duration(milliseconds: 750));
     if (!mounted) return;
+    widget.app.addQuestProgress('stars', _controller.stars);
     widget.app.completeLevel(
       widget.levelNumber,
       _controller.stars,
       _controller.coinReward,
     );
     setState(() {});
+    LevelGenerator.prefetch(widget.levelNumber + 1);
     _dialogOpen = true;
     final goNext = await showGameDialog<bool>(
       context,
@@ -487,6 +490,7 @@ class _GameScreenState extends State<GameScreen>
     }
     _playSound('booster');
     _buzz(Haptic.medium);
+    widget.app.addQuestProgress('boosters', 1);
     if (_showTutorial && widget.levelNumber > 1) _finishTutorial();
     if (_controller.status == GameStatus.won) _onWon();
     setState(() {});

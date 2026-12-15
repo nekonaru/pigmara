@@ -50,7 +50,7 @@
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Patung wol 3D** | Dua belas keluarga patung (kue, kucing, hati, bintang, jamur, donat, awan, bunga, es krim, kelinci, beruang, bebek) yang dibuat sebagai bentuk rajutan lembut |
+| **Patung wol 3D** | Lima belas keluarga patung (kue, kucing, hati, bintang, jamur, donat, awan, bunga, es krim, kelinci, beruang, bebek, stroberi, katak, bulan) yang dibuat sebagai bentuk rajutan lembut |
 | **Kolom stockroom** | Setiap helai yang dikumpulkan masuk ke kolom sesuai warnanya, tiga yang sama akan meletus |
 | **Ketuk atau seret** | Ketuk potongan untuk mengarahkan benang otomatis, atau seret ke kolom tertentu |
 | **Geser untuk memutar** | Seret di mana saja pada patung untuk memutarnya dan menjangkau sisi yang tersembunyi |
@@ -79,7 +79,7 @@
 | **Hati** | Lima nyawa, satu pulih setiap 20 menit |
 | **Koin** | Didapat dari kemenangan, dipakai untuk booster dan pak kartu |
 | **Hadiah harian** | Siklus tujuh hari berisi koin, booster, dan token kartu |
-| **Quest harian** | Tiga quest per hari: selesaikan level, kumpulkan benang, dan letuskan kolom, masing-masing berhadiah koin |
+| **Quest harian** | Tiga quest per hari dari kumpulan: selesaikan level, kumpulkan benang, letuskan kolom, pakai booster, dan dapatkan bintang |
 | **Ocean Race** | Balapan poin tiga hari melawan tujuh pelaut komputer dengan leaderboard langsung dan hadiah peringkat |
 | **Super Mode** | Setiap lima kemenangan beruntun mengisi level bonus dengan kolom ekstra dan koin ganda |
 | **Penawaran bergilir** | Starter Pack sekali saja plus penawaran terbatas yang berganti setiap tiga hari |

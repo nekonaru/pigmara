@@ -12,6 +12,7 @@ class MainActivity : FlutterActivity() {
     private var soundPool: SoundPool? = null
     private val soundIds = HashMap<String, Int>()
     private var musicPlayer: MediaPlayer? = null
+    private var musicWanted = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -68,6 +69,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun setMusic(on: Boolean) {
+        musicWanted = on
         if (on) {
             if (musicPlayer?.isPlaying == true) return
             if (musicPlayer == null) {
@@ -92,6 +94,16 @@ class MainActivity : FlutterActivity() {
         } else {
             musicPlayer?.pause()
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        musicPlayer?.pause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (musicWanted) musicPlayer?.start()
     }
 
     override fun onDestroy() {

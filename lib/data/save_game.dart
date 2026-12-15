@@ -57,9 +57,14 @@ class SaveGame {
   // Tutorial progress: 0 means show level 1 teaching.
   int tutorialDone = 0;
 
+  bool hasOnboarded = false;
+
+  static const int schemaVersion = 3;
+
   SaveGame copy() => SaveGame.fromJson(toJson());
 
   Map<String, dynamic> toJson() => {
+    'schema': schemaVersion,
     'coins': coins,
     'hearts': hearts,
     'nextHeartAt': nextHeartAt,
@@ -98,6 +103,7 @@ class SaveGame {
     'specialDealAt': specialDealAt,
     'lastChooseAtLevel': lastChooseAtLevel,
     'tutorialDone': tutorialDone,
+    'hasOnboarded': hasOnboarded,
   };
 
   factory SaveGame.fromJson(Map<String, dynamic> json) {
@@ -150,6 +156,7 @@ class SaveGame {
     g.specialDealAt = (json['specialDealAt'] as num?)?.toInt() ?? 0;
     g.lastChooseAtLevel = (json['lastChooseAtLevel'] as num?)?.toInt() ?? 0;
     g.tutorialDone = (json['tutorialDone'] as num?)?.toInt() ?? 0;
+    g.hasOnboarded = json['hasOnboarded'] as bool? ?? false;
     return g;
   }
 

@@ -1,3 +1,20 @@
+## v1.3.0
+
+Faster level loading, a warmer first launch and sturdier saves.
+
+## New features
+
+- **Welcome screen.** The first launch asks for a name and one of ten wool avatars.
+- **Fifteen sculpture families.** Strawberry, frog and moon joined the set.
+- **Rotating quests.** The three daily quests are drawn from a pool of five.
+
+## Improvements
+
+- **Smooth level entry.** Levels are generated off the main thread behind a short loading screen, and the next level is prepared while you celebrate.
+- **Crash safe saves.** Writes are atomic and the previous save is kept as a backup.
+- **Portrait lock.** The game stays upright on phones.
+- **Polite music.** Music pauses when the app leaves the foreground.
+
 ## v1.2.0
 
 Wool that looks knitted, with livelier feedback.

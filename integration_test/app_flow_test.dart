@@ -17,13 +17,18 @@ void main() {
     final dir = await NativeBridge.saveDirectory() ?? Directory.systemTemp.path;
     final file = File('$dir/pigmara_save.json');
     if (file.existsSync()) file.deleteSync();
+    final backup = File('$dir/pigmara_save.json.bak');
+    if (backup.existsSync()) backup.deleteSync();
   });
 
-  testWidgets('home, play level 1 and clear it', (tester) async {
-    await tester.pumpWidget(const PigmaraApp());
+  Future<void> closeStartDialogs(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-
+    if (find.text('START').evaluate().isNotEmpty) {
+      await tester.tap(find.text('START'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(seconds: 1));
+    }
     // Claim the daily reward if it opened on top of home.
     if (find.text('CLAIM').evaluate().isNotEmpty) {
       await tester.ensureVisible(find.text('CLAIM'));
@@ -31,17 +36,25 @@ void main() {
       await tester.tap(find.text('CLAIM'));
       await tester.pump(const Duration(milliseconds: 500));
     }
+  }
+
+  testWidgets('home, play level 1 and clear it', (tester) async {
+    await tester.pumpWidget(const PigmaraApp());
+    await closeStartDialogs(tester);
 
     expect(find.text('PLAY'), findsOneWidget);
     await tester.ensureVisible(find.text('PLAY'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('PLAY'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(seconds: 1));
+
+    // Wait for the level to be generated and the stage to appear.
+    final stage = find.byKey(const Key('wool-stage'));
+    for (var i = 0; i < 40 && stage.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
 
     expect(find.textContaining('LEVEL 1'), findsOneWidget);
-
-    final stage = find.byKey(const Key('wool-stage'));
     expect(stage, findsOneWidget);
     final rect = tester.getRect(stage);
 
@@ -75,14 +88,7 @@ void main() {
 
   testWidgets('every meta screen opens and closes', (tester) async {
     await tester.pumpWidget(const PigmaraApp());
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-
-    if (find.text('CLAIM').evaluate().isNotEmpty) {
-      await tester.ensureVisible(find.text('CLAIM'));
-      await tester.tap(find.text('CLAIM'));
-      await tester.pump(const Duration(milliseconds: 500));
-    }
+    await closeStartDialogs(tester);
 
     Future<void> openQuickAction(String label, String expected) async {
       final finder = find.text(label);

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../game/level_generator.dart';
 import 'game/game_popups.dart';
-import 'game/game_screen.dart';
+import 'game/level_loading_screen.dart';
 import 'meta/battle_pass_screen.dart';
 import 'meta/cards_screen.dart';
 import 'meta/daily_reward_dialog.dart';
@@ -40,13 +40,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _maybeShowDaily() async {
     if (!mounted || _dailyShown) return;
     final app = AppScope.of(context);
-    if (app.pickAvailable || app.dailyAvailable) {
-      _dailyShown = true;
+    _dailyShown = true;
+    if (!app.save.hasOnboarded) {
+      await showWelcome(context, app);
+      if (!mounted) return;
     }
     if (app.pickAvailable) {
       await showPickOffer(context, app);
+      if (!mounted) return;
     }
-    if (!mounted) return;
     if (!app.dailyAvailable) return;
     await showDailyReward(context, app);
   }
@@ -68,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) =>
-            GameScreen(app: app, levelNumber: app.save.currentLevel),
+            LevelLoadingScreen(app: app, levelNumber: app.save.currentLevel),
       ),
     );
   }

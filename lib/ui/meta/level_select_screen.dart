@@ -4,7 +4,7 @@ import '../../app.dart';
 import '../../data/app_state.dart';
 import '../../game/level_generator.dart';
 import '../game/game_popups.dart';
-import '../game/game_screen.dart';
+import '../game/level_loading_screen.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 
@@ -31,7 +31,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => GameScreen(app: app, levelNumber: level),
+        builder: (_) => LevelLoadingScreen(app: app, levelNumber: level),
       ),
     );
   }

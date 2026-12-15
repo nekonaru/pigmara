@@ -640,6 +640,169 @@ ShapeFamily duck(math.Random rng) {
   );
 }
 
+ShapeFamily strawberry(math.Random rng) {
+  final lean = _jitter(rng, 0.05);
+  final seedRng = math.Random(17);
+  final bodyCenter = _v(0, -0.12, 0);
+  final bodyRadii = _v(0.55, 0.62, 0.50);
+  final parts = <ShapePart>[
+    ShapePart(
+      sdf: (p) => sdEllipsoid(p, bodyCenter, bodyRadii),
+      region: 0,
+      blend: 0.12,
+    ),
+    ShapePart(
+      sdf: (p) => sdEllipsoid(p, _v(0, 0.44, 0), _v(0.42, 0.13, 0.40)),
+      region: 1,
+      blend: 0.08,
+    ),
+    ShapePart(
+      sdf: (p) =>
+          sdCapsule(p, _v(0, 0.48, 0), _v(0.02 + lean, 0.64, 0.03), 0.055),
+      region: 2,
+    ),
+  ];
+  for (var i = 0; i < 5; i++) {
+    final a = i * 2 * math.pi / 5;
+    parts.add(
+      ShapePart(
+        sdf: (p) => sdEllipsoid(
+          p,
+          _v(math.cos(a) * 0.32, 0.47, math.sin(a) * 0.32),
+          _v(0.17, 0.06, 0.12),
+        ),
+        region: 1,
+        blend: 0.04,
+      ),
+    );
+  }
+  for (var i = 0; i < 10; i++) {
+    final a = seedRng.nextDouble() * math.pi * 2;
+    final v = (seedRng.nextDouble() - 0.5) * 1.4;
+    final y = -0.12 + v * bodyRadii.y;
+    final ring = math.sqrt(math.max(0.05, 1 - v * v));
+    final sx = math.cos(a) * bodyRadii.x * ring;
+    final sz = math.sin(a) * bodyRadii.z * ring;
+    parts.add(
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(sx, y, sz), 0.028),
+        region: 3,
+        blend: 0.01,
+      ),
+    );
+  }
+  return ShapeFamily(
+    id: 'strawberry',
+    name: 'Strawberry',
+    extent: _v(0.8, 0.9, 0.8),
+    regionCount: 4,
+    parts: parts,
+  );
+}
+
+ShapeFamily frog(math.Random rng) {
+  final eye = 0.30 + _jitter(rng, 0.03);
+  return ShapeFamily(
+    id: 'frog',
+    name: 'Frog',
+    extent: _v(0.95, 0.85, 0.9),
+    regionCount: 4,
+    parts: [
+      ShapePart(
+        sdf: (p) => sdEllipsoid(p, _v(0, -0.12, 0), _v(0.58, 0.42, 0.48)),
+        region: 0,
+        blend: 0.16,
+      ),
+      ShapePart(
+        sdf: (p) => sdEllipsoid(p, _v(0, -0.20, 0.30), _v(0.34, 0.24, 0.18)),
+        region: 1,
+        blend: 0.10,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(-eye, 0.30, 0.10), 0.17),
+        region: 2,
+        blend: 0.08,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(eye, 0.30, 0.10), 0.17),
+        region: 2,
+        blend: 0.08,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(-eye, 0.36, 0.22), 0.085),
+        region: 3,
+        blend: 0.02,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(eye, 0.36, 0.22), 0.085),
+        region: 3,
+        blend: 0.02,
+      ),
+      ShapePart(
+        sdf: (p) =>
+            sdCapsule(p, _v(-0.28, -0.02, 0.40), _v(0.28, -0.02, 0.40), 0.02),
+        region: 2,
+        blend: 0.01,
+      ),
+      ShapePart(
+        sdf: (p) =>
+            sdCapsule(p, _v(-0.40, -0.42, 0.10), _v(-0.58, -0.48, 0.22), 0.11),
+        region: 0,
+        blend: 0.06,
+      ),
+      ShapePart(
+        sdf: (p) =>
+            sdCapsule(p, _v(0.40, -0.42, 0.10), _v(0.58, -0.48, 0.22), 0.11),
+        region: 0,
+        blend: 0.06,
+      ),
+    ],
+  );
+}
+
+ShapeFamily moon(math.Random rng) {
+  final cut = 0.26 + _jitter(rng, 0.03);
+  final bodyCenter = _v(-0.14, 0.0, 0);
+  const bodyRadius = 0.64;
+  Vec3 onSurface(Vec3 dir) => bodyCenter + dir.normalized * bodyRadius;
+  return ShapeFamily(
+    id: 'moon',
+    name: 'Moon',
+    extent: _v(0.9, 0.95, 0.7),
+    regionCount: 3,
+    parts: [
+      ShapePart(
+        sdf: (p) => smax(
+          sdSphere(p, bodyCenter, bodyRadius),
+          -sdSphere(p, _v(cut, 0.18, 0.10), 0.56),
+          0.06,
+        ),
+        region: 0,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, onSurface(_v(-0.2, 0.4, 1)), 0.10),
+        region: 1,
+        blend: 0.01,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, onSurface(_v(-0.1, -0.5, 0.9)), 0.07),
+        region: 1,
+        blend: 0.01,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.5, 0.5, 0), 0.06),
+        region: 2,
+        blend: 0.01,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.66, 0.22, 0), 0.045),
+        region: 2,
+        blend: 0.01,
+      ),
+    ],
+  );
+}
+
 /// All families in a stable order. More families unlock more visual variety.
 final List<ShapeFamily Function(math.Random)> shapeFamilyBuilders = [
   cake,
@@ -654,6 +817,9 @@ final List<ShapeFamily Function(math.Random)> shapeFamilyBuilders = [
   bunny,
   bear,
   duck,
+  strawberry,
+  frog,
+  moon,
 ];
 
 final List<String> shapeFamilyIds = [
@@ -669,4 +835,7 @@ final List<String> shapeFamilyIds = [
   'bunny',
   'bear',
   'duck',
+  'strawberry',
+  'frog',
+  'moon',
 ];

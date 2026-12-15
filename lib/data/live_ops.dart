@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Daily quest definitions (the Flower Quest board of Pigmara).
@@ -19,7 +21,7 @@ class QuestDef {
   final Color color;
 }
 
-const List<QuestDef> dailyQuestDefs = [
+const List<QuestDef> questPool = [
   QuestDef(
     id: 'levels',
     title: 'Clear 3 levels',
@@ -44,7 +46,33 @@ const List<QuestDef> dailyQuestDefs = [
     icon: Icons.auto_awesome_rounded,
     color: Color(0xFFFFB648),
   ),
+  QuestDef(
+    id: 'boosters',
+    title: 'Use 2 boosters',
+    target: 2,
+    coins: 40,
+    icon: Icons.bolt_rounded,
+    color: Color(0xFFB79CF7),
+  ),
+  QuestDef(
+    id: 'stars',
+    title: 'Earn 6 stars',
+    target: 6,
+    coins: 60,
+    icon: Icons.star_rounded,
+    color: Color(0xFFF26A8D),
+  ),
 ];
+
+/// Three quests per day, stable for a given day stamp.
+List<QuestDef> questsForDay(int dayStamp) {
+  final rng = math.Random(dayStamp);
+  final pool = List<QuestDef>.of(questPool)..shuffle(rng);
+  return pool.take(3).toList();
+}
+
+/// Kept for older references.
+const List<QuestDef> dailyQuestDefs = questPool;
 
 /// Player avatar choices, one wool color plus one symbol.
 class AvatarStyle {

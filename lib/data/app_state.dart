@@ -27,9 +27,22 @@ class AppState extends ChangeNotifier {
     try {
       if (await _file!.exists()) {
         save = SaveGame.decode(await _file!.readAsString());
+      } else {
+        final backup = File('${_file!.path}.bak');
+        if (await backup.exists()) {
+          save = SaveGame.decode(await backup.readAsString());
+        }
       }
     } catch (_) {
-      save = SaveGame();
+      // A corrupt save falls back to the backup, then to a fresh game.
+      try {
+        final backup = File('${_file!.path}.bak');
+        save = await backup.exists()
+            ? SaveGame.decode(await backup.readAsString())
+            : SaveGame();
+      } catch (_) {
+        save = SaveGame();
+      }
     }
     _regenerateHearts();
     _heartTimer?.cancel();
@@ -42,8 +55,15 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _save() async {
+    final file = _file;
+    if (file == null) return;
     try {
-      await _file?.writeAsString(save.encode());
+      final tmp = File('${file.path}.tmp');
+      await tmp.writeAsString(save.encode(), flush: true);
+      if (await file.exists()) {
+        await file.copy('${file.path}.bak');
+      }
+      await tmp.rename(file.path);
     } catch (_) {
       // Losing a write must not crash the game.
     }
@@ -233,6 +253,11 @@ class AppState extends ChangeNotifier {
 
   // ---------------------------------------------------------------- profile
 
+  void completeOnboarding() {
+    save.hasOnboarded = true;
+    _commit();
+  }
+
   void setProfile({String? name, int? avatar}) {
     if (name != null && name.trim().isNotEmpty) {
       save.playerName = name.trim().substring(
@@ -262,6 +287,11 @@ class AppState extends ChangeNotifier {
     return save.questProgress[id] ?? 0;
   }
 
+  List<QuestDef> get todaysQuests {
+    _ensureQuestDay();
+    return questsForDay(save.questDay);
+  }
+
   bool questClaimedOf(String id) {
     _ensureQuestDay();
     return save.questClaimed.contains(id);
@@ -274,7 +304,7 @@ class AppState extends ChangeNotifier {
 
   bool claimQuest(String id) {
     _ensureQuestDay();
-    final def = dailyQuestDefs.firstWhere((q) => q.id == id);
+    final def = todaysQuests.firstWhere((q) => q.id == id);
     if (save.questClaimed.contains(id)) return false;
     if ((save.questProgress[id] ?? 0) < def.target) return false;
     save.questClaimed = [...save.questClaimed, id];

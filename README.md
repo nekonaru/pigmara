@@ -50,7 +50,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| **3D wool sculptures** | Twelve sculpture families (cake, kitty, heart, star, mushroom, donut, cloud, flower, ice cream, bunny, bear, duck) generated as soft knitted shapes |
+| **3D wool sculptures** | Fifteen sculpture families (cake, kitty, heart, star, mushroom, donut, cloud, flower, ice cream, bunny, bear, duck, strawberry, frog, moon) generated as soft knitted shapes |
 | **Stockroom columns** | Every collected strand drops into a matching column, three of a kind pop with a burst |
 | **Tap or drag** | Tap a patch to route the yarn automatically, or drag it into a specific column |
 | **Swipe to rotate** | Drag anywhere on the sculpture to spin it and reach the hidden side |
@@ -79,7 +79,7 @@
 | **Hearts** | Five lives, one regenerates every 20 minutes |
 | **Coins** | Earned by winning, spent on boosters and card packs |
 | **Daily reward** | Seven day cycle of coins, boosters and card tokens |
-| **Daily quests** | Three quests per day: clear levels, collect yarn and pop columns, each paying coins |
+| **Daily quests** | Three quests per day drawn from a pool: clear levels, collect yarn, pop columns, use boosters and earn stars |
 | **Ocean Race** | A three day points race against seven computer sailors with a live leaderboard and rank prizes |
 | **Super Mode** | Every five wins in a row charges a boosted level with an extra column and double coins |
 | **Rotating offers** | A one time Starter Pack plus a limited deal that rotates every three days |
