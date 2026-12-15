@@ -649,6 +649,44 @@ class _GameScreenState extends State<GameScreen>
               ),
             ),
             Positioned.fill(
+              child: IgnorePointer(
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 240,
+                        height: 240,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: PigTheme.blush.withValues(alpha: 0.45),
+                        ),
+                      ),
+                    ),
+                    for (final dot in const [
+                      (0.12, 0.18, 10.0, PigTheme.honey),
+                      (0.85, 0.12, 7.0, PigTheme.mint),
+                      (0.08, 0.72, 8.0, PigTheme.lilac),
+                      (0.9, 0.62, 11.0, PigTheme.sky),
+                      (0.22, 0.92, 6.0, PigTheme.coral),
+                      (0.72, 0.9, 9.0, PigTheme.honey),
+                    ])
+                      Positioned(
+                        left: constraints.maxWidth * dot.$1,
+                        top: constraints.maxHeight * dot.$2,
+                        child: Container(
+                          width: dot.$3,
+                          height: dot.$3,
+                          decoration: BoxDecoration(
+                            color: dot.$4.withValues(alpha: 0.35),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned.fill(
               child: GestureDetector(
                 key: const Key('wool-stage'),
                 behavior: HitTestBehavior.opaque,

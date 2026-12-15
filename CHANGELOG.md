@@ -1,3 +1,14 @@
+## v1.1.0
+
+Smoother wool sculptures and a friendlier touch.
+
+## Improvements
+
+- **Smooth wool shading.** Lighting is now computed per vertex with a key light, a fill light, a soft rim and a highlight.
+- **Denser sculptures.** Meshes are generated at a higher resolution, so silhouettes read rounder.
+- **Mosaic colors.** Patches cycle through the level palette like real mixed yarn.
+- **Forgiving taps.** A near miss around a small patch now still picks it.
+
 ## v1.0.0
 
 Pigmara is out: a cozy 3D yarn sorting puzzle with 340 levels.

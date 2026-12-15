@@ -1,3 +1,14 @@
+## v1.1.0
+
+Patung wol yang lebih halus dan sentuhan yang lebih ramah.
+
+## Peningkatan
+
+- **Shading wol halus.** Pencahayaan kini dihitung per vertex dengan key light, fill light, rim lembut, dan highlight.
+- **Patung lebih padat.** Mesh dibuat pada resolusi lebih tinggi, sehingga siluetnya lebih bulat.
+- **Warna mosaik.** Potongan bergilir memakai palet level seperti benang campuran sungguhan.
+- **Tap lebih pemaaf.** Meleset sedikit di sekitar potongan kecil tetap terpilih.
+
 ## v1.0.0
 
 Pigmara resmi rilis: puzzle sortir benang 3D yang santai dengan 340 level.

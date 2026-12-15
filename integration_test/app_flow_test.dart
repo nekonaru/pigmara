@@ -1,13 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:pigmara/app.dart';
+import 'package:pigmara/data/native_bridge.dart';
 import 'package:pigmara/ui/game/stockroom.dart';
 
 /// End to end check that runs the real app on a device:
 /// `flutter test integration_test -d <device>`
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    // Start every run from a fresh save so the test is deterministic.
+    final dir = await NativeBridge.saveDirectory() ?? Directory.systemTemp.path;
+    final file = File('$dir/pigmara_save.json');
+    if (file.existsSync()) file.deleteSync();
+  });
 
   testWidgets('home, play level 1 and clear it', (tester) async {
     await tester.pumpWidget(const PigmaraApp());
