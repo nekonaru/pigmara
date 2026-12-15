@@ -21,22 +21,35 @@ class YarnFlight {
   double get age => startedAt;
 }
 
+/// A burst of sparks at a stockroom cell when a column pops.
+class PopBurst {
+  PopBurst({required this.at, required this.color, required this.startedAt});
+
+  final Offset at;
+  final Color color;
+  final double startedAt;
+
+  static const double duration = 0.45;
+}
+
 /// Draws in-flight yarn strands and the rope trail they leave behind.
 class YarnFlightLayer extends StatelessWidget {
   const YarnFlightLayer({
     super.key,
     required this.flights,
     required this.clock,
+    this.bursts = const [],
   });
 
   final List<YarnFlight> flights;
+  final List<PopBurst> bursts;
   final double clock;
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: CustomPaint(
-        painter: _FlightPainter(flights, clock),
+        painter: _FlightPainter(flights, bursts, clock),
         size: Size.infinite,
       ),
     );
@@ -44,13 +57,35 @@ class YarnFlightLayer extends StatelessWidget {
 }
 
 class _FlightPainter extends CustomPainter {
-  _FlightPainter(this.flights, this.clock);
+  _FlightPainter(this.flights, this.bursts, this.clock);
 
   final List<YarnFlight> flights;
+  final List<PopBurst> bursts;
   final double clock;
 
   @override
   void paint(Canvas canvas, Size size) {
+    for (final burst in bursts) {
+      final age = clock - burst.startedAt;
+      if (age < 0 || age > PopBurst.duration) continue;
+      final t = age / PopBurst.duration;
+      final eased = Curves.easeOut.transform(t);
+      final ring = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3 * (1 - t) + 0.5
+        ..color = burst.color.withValues(alpha: (1 - t) * 0.8);
+      canvas.drawCircle(burst.at, 10 + 34 * eased, ring);
+      for (var i = 0; i < 8; i++) {
+        final angle = i * math.pi / 4 + 0.3;
+        final dist = 8 + 30 * eased;
+        canvas.drawCircle(
+          burst.at + Offset(math.cos(angle), math.sin(angle)) * dist,
+          (1 - t) * 4,
+          Paint()..color = burst.color.withValues(alpha: 1 - t),
+        );
+      }
+    }
+
     for (final flight in flights) {
       final age = clock - flight.startedAt;
       if (age < 0 || age > YarnFlight.duration) continue;

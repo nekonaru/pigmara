@@ -45,6 +45,7 @@ class _GameScreenState extends State<GameScreen>
   final List<GlobalKey> _cellKeys = [];
 
   final List<YarnFlight> _flights = [];
+  final List<PopBurst> _bursts = [];
   Size _stageSize = Size.zero;
   bool _dialogOpen = false;
   bool _wonShown = false;
@@ -101,6 +102,13 @@ class _GameScreenState extends State<GameScreen>
         );
       });
     }
+    if (_bursts.isNotEmpty) {
+      setState(() {
+        _bursts.removeWhere(
+          (b) => _scene.clock - b.startedAt > PopBurst.duration,
+        );
+      });
+    }
   }
 
   // ------------------------------------------------------------- actions
@@ -134,6 +142,7 @@ class _GameScreenState extends State<GameScreen>
     if (outcome.cellCleared) {
       _playSound('match');
       _buzz(Haptic.medium);
+      _spawnBurst(outcome.cellIndex, outcome.colorId);
     }
     _afterCollect(outcome);
     if (outcome.won) _onWon();
@@ -177,25 +186,52 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _spawnFlight(Offset local, int cellIndex, int colorId) {
-    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
-    final stageBox = _stageKey.currentContext?.findRenderObject() as RenderBox?;
-    final cellBox =
-        _cellKeys[cellIndex].currentContext?.findRenderObject() as RenderBox?;
-    if (stackBox == null || stageBox == null || cellBox == null) return;
-    final startGlobal = stageBox.localToGlobal(local);
-    final endGlobal = cellBox.localToGlobal(
-      Offset(cellBox.size.width / 2, cellBox.size.height * 0.45),
-    );
+    final start = _stackPointFromStage(local);
+    final end = _cellCenterInStack(cellIndex);
+    if (start == null || end == null) return;
     setState(() {
       _flights.add(
         YarnFlight(
-          start: stackBox.globalToLocal(startGlobal),
-          end: stackBox.globalToLocal(endGlobal),
+          start: start,
+          end: end,
           color: woolPalette[colorId % woolPalette.length].color,
           startedAt: _scene.clock,
         ),
       );
     });
+  }
+
+  void _spawnBurst(int cellIndex, int colorId) {
+    final at = _cellCenterInStack(cellIndex);
+    if (at == null) return;
+    setState(() {
+      _bursts.add(
+        PopBurst(
+          at: at,
+          color: woolPalette[colorId % woolPalette.length].color,
+          startedAt: _scene.clock,
+        ),
+      );
+    });
+  }
+
+  Offset? _stackPointFromStage(Offset local) {
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final stageBox = _stageKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null || stageBox == null) return null;
+    return stackBox.globalToLocal(stageBox.localToGlobal(local));
+  }
+
+  Offset? _cellCenterInStack(int cellIndex) {
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final cellBox =
+        _cellKeys[cellIndex].currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null || cellBox == null) return null;
+    return stackBox.globalToLocal(
+      cellBox.localToGlobal(
+        Offset(cellBox.size.width / 2, cellBox.size.height * 0.45),
+      ),
+    );
   }
 
   void _handleHold(Offset local) {
@@ -542,7 +578,11 @@ class _GameScreenState extends State<GameScreen>
                 ],
               ),
               Positioned.fill(
-                child: YarnFlightLayer(flights: _flights, clock: _scene.clock),
+                child: YarnFlightLayer(
+                  flights: _flights,
+                  bursts: _bursts,
+                  clock: _scene.clock,
+                ),
               ),
               if (_showTutorial) _buildTutorial(),
             ],
@@ -899,23 +939,32 @@ class _RoundIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: PigTheme.coral,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: PigTheme.coralDark.withValues(alpha: 0.4),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+      child: Semantics(
+        button: true,
+        label: _labelFor(icon),
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: PigTheme.coral,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: PigTheme.coralDark.withValues(alpha: 0.4),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: Colors.white, size: 24),
         ),
-        child: Icon(icon, color: Colors.white, size: 24),
       ),
     );
+  }
+
+  static String _labelFor(IconData icon) {
+    if (icon == Icons.pause_rounded) return 'Pause';
+    return 'Button';
   }
 }
 

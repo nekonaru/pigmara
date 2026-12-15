@@ -182,15 +182,15 @@ class ShopScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _ShopTile(
-                          title: 'Infinite hearts',
-                          subtitle: '1 hour · demo',
+                          title: 'Heart pack',
+                          subtitle: r'$0.99 · demo',
                           icon: Icons.favorite_border_rounded,
                           color: PigTheme.coral,
                           onTap: () => _demoBuy(
                             context,
                             app,
-                            title: 'Infinite hearts (1h)',
-                            price: r'$1.99',
+                            title: 'Heart pack',
+                            price: r'$0.99',
                             grant: app.refillHearts,
                           ),
                         ),

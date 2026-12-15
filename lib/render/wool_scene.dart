@@ -91,6 +91,47 @@ class WoolPainter extends CustomPainter {
   Float64List _depth = Float64List(0);
   Float64List _screen = Float64List(0);
   Int32List _colors = Int32List(0);
+  Float32List _uvs = Float32List(0);
+
+  static ui.Image? _stitchImage;
+  static Paint? _stitchPaint;
+
+  /// A seamless tile of knitted V stitches, generated once.
+  static void _ensureStitch() {
+    if (_stitchImage != null) return;
+    const tile = 64;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 64, 64),
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
+    final stitch = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFE9E9E9);
+    const step = 16.0;
+    for (var y = -step; y < tile + step; y += step) {
+      for (var x = -step; x < tile + step; x += step) {
+        final offset = ((y / step).round()).isEven ? 0.0 : step / 2;
+        final path = Path()
+          ..moveTo(x + offset, y)
+          ..lineTo(x + offset + step / 2, y + step * 0.62)
+          ..lineTo(x + offset + step, y);
+        canvas.drawPath(path, stitch);
+      }
+    }
+    final picture = recorder.endRecording();
+    _stitchImage = picture.toImageSync(tile, tile);
+    _stitchPaint = Paint()
+      ..shader = ImageShader(
+        _stitchImage!,
+        TileMode.repeated,
+        TileMode.repeated,
+        Matrix4.identity().storage,
+      );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -124,12 +165,17 @@ class WoolPainter extends CustomPainter {
       _depth = Float64List(triCount);
       _screen = Float64List(triCount * 6);
       _colors = Int32List(triCount * 3);
+      _uvs = Float32List(triCount * 6);
     }
     _visible.clear();
+    _ensureStitch();
 
     final clock = state.clock;
     final halfW = w / 2;
     final halfH = h / 2;
+    var minX = double.infinity;
+    var maxX = -double.infinity;
+    var maxY = -double.infinity;
 
     for (var t = 0; t < triCount; t++) {
       final sid = level.surfaceOfTriangle[t];
@@ -188,9 +234,41 @@ class WoolPainter extends CustomPainter {
       final x0 = halfW + r0x * f / d0, y0 = halfH - v0y * f / d0;
       final x1 = halfW + r1x * f / d1, y1 = halfH - v1y * f / d1;
       final x2 = halfW + r2x * f / d2, y2 = halfH - v2y * f / d2;
+      minX = math.min(minX, math.min(x0, math.min(x1, x2)));
+      maxX = math.max(maxX, math.max(x0, math.max(x1, x2)));
+      maxY = math.max(maxY, math.max(y0, math.max(y1, y2)));
 
       final area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
       if (area >= 0) continue;
+
+      // Triplanar stitch coordinates from the local face normal.
+      final lfx = (p1y - p0y) * (p2z - p0z) - (p1z - p0z) * (p2y - p0y);
+      final lfy = (p1z - p0z) * (p2x - p0x) - (p1x - p0x) * (p2z - p0z);
+      final lfz = (p1x - p0x) * (p2y - p0y) - (p1y - p0y) * (p2x - p0x);
+      const uvScale = 9.0;
+      final ax = lfx.abs(), ay = lfy.abs(), az = lfz.abs();
+      if (ay >= ax && ay >= az) {
+        _uvs[t * 6] = p0x * uvScale;
+        _uvs[t * 6 + 1] = p0z * uvScale;
+        _uvs[t * 6 + 2] = p1x * uvScale;
+        _uvs[t * 6 + 3] = p1z * uvScale;
+        _uvs[t * 6 + 4] = p2x * uvScale;
+        _uvs[t * 6 + 5] = p2z * uvScale;
+      } else if (ax >= az) {
+        _uvs[t * 6] = p0z * uvScale;
+        _uvs[t * 6 + 1] = p0y * uvScale;
+        _uvs[t * 6 + 2] = p1z * uvScale;
+        _uvs[t * 6 + 3] = p1y * uvScale;
+        _uvs[t * 6 + 4] = p2z * uvScale;
+        _uvs[t * 6 + 5] = p2y * uvScale;
+      } else {
+        _uvs[t * 6] = p0x * uvScale;
+        _uvs[t * 6 + 1] = p0y * uvScale;
+        _uvs[t * 6 + 2] = p1x * uvScale;
+        _uvs[t * 6 + 3] = p1y * uvScale;
+        _uvs[t * 6 + 4] = p2x * uvScale;
+        _uvs[t * 6 + 5] = p2y * uvScale;
+      }
 
       final baseColor = paletteArgb(surface.colorId);
       final br = (baseColor >> 16) & 0xFF;
@@ -305,6 +383,7 @@ class WoolPainter extends CustomPainter {
 
     final positions = Float32List(visible * 6);
     final colors = Int32List(visible * 3);
+    final uvs = Float32List(visible * 6);
     for (var i = 0; i < visible; i++) {
       final t = _visible[i];
       positions[i * 6] = _screen[t * 6];
@@ -316,14 +395,39 @@ class WoolPainter extends CustomPainter {
       colors[i * 3] = _colors[t * 3];
       colors[i * 3 + 1] = _colors[t * 3 + 1];
       colors[i * 3 + 2] = _colors[t * 3 + 2];
+      uvs[i * 6] = _uvs[t * 6];
+      uvs[i * 6 + 1] = _uvs[t * 6 + 1];
+      uvs[i * 6 + 2] = _uvs[t * 6 + 2];
+      uvs[i * 6 + 3] = _uvs[t * 6 + 3];
+      uvs[i * 6 + 4] = _uvs[t * 6 + 4];
+      uvs[i * 6 + 5] = _uvs[t * 6 + 5];
+    }
+
+    // Soft contact shadow under the sculpture.
+    if (maxX > minX && maxY > -1e9) {
+      final span = maxX - minX;
+      final rect = Rect.fromCenter(
+        center: Offset((minX + maxX) / 2, maxY),
+        width: span * 0.85,
+        height: math.max(18.0, span * 0.12),
+      );
+      canvas.drawOval(
+        rect,
+        Paint()
+          ..shader = ui.Gradient.radial(rect.center, rect.width / 2, const [
+            Color(0x3043291F),
+            Color(0x0043291F),
+          ]),
+      );
     }
 
     final vertices = ui.Vertices.raw(
       ui.VertexMode.triangles,
       positions,
+      textureCoordinates: uvs,
       colors: colors,
     );
-    canvas.drawVertices(vertices, BlendMode.srcOver, Paint());
+    canvas.drawVertices(vertices, BlendMode.modulate, _stitchPaint!);
   }
 
   @override

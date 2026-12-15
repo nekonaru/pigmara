@@ -1,3 +1,17 @@
+## v1.2.0
+
+Wool that looks knitted, with livelier feedback.
+
+## New features
+
+- **Knitted texture.** Every sculpture now shows a seamless stitch pattern that follows its surface.
+- **Pop bursts.** Clearing a column throws a ring of sparks in the yarn color.
+
+## Improvements
+
+- **Grounded sculptures.** A soft contact shadow sits under every model.
+- **Clearer labels.** Travel build buttons show their price and shop packs say what they grant.
+
 ## v1.1.0
 
 Smoother wool sculptures and a friendlier touch.

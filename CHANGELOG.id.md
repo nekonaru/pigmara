@@ -1,3 +1,17 @@
+## v1.2.0
+
+Wol yang terlihat rajutan, dengan umpan balik lebih hidup.
+
+## Fitur baru
+
+- **Tekstur rajutan.** Setiap patung kini menampilkan pola jahitan mulus yang mengikuti permukaannya.
+- **Letusan kolom.** Kolom yang meletus memancarkan cincin percikan sesuai warna benangnya.
+
+## Peningkatan
+
+- **Patung berpijak.** Bayangan kontak lembut ada di bawah setiap model.
+- **Label lebih jelas.** Tombol build travel menampilkan harganya dan pak toko menjelaskan isinya.
+
 ## v1.1.0
 
 Patung wol yang lebih halus dan sentuhan yang lebih ramah.

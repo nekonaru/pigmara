@@ -284,13 +284,13 @@ class _CityCard extends StatelessWidget {
           if (unlocked)
             parts < 3
                 ? ChunkyButton(
-                    label: 'BUILD NEXT PART',
+                    label: 'BUILD · $travelPartCost',
                     color: PigTheme.honey,
                     height: 42,
                     fontSize: 13,
                     width: double.infinity,
                     icon: const Icon(
-                      Icons.construction_rounded,
+                      Icons.monetization_on_rounded,
                       color: Colors.white,
                       size: 16,
                     ),

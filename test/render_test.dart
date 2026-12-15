@@ -40,16 +40,28 @@ void main() {
 
     final data = bytes!;
     var painted = 0;
+    var sumR = 0;
+    var sumG = 0;
+    var sumB = 0;
     final colors = <int>{};
     for (var i = 0; i < data.lengthInBytes; i += 4) {
       final a = data.getUint8(i + 3);
       if (a < 10) continue;
       painted++;
-      final r = data.getUint8(i) >> 4;
-      final g = data.getUint8(i + 1) >> 4;
-      final b = data.getUint8(i + 2) >> 4;
-      colors.add((r << 8) | (g << 4) | b);
+      final pr = data.getUint8(i);
+      final pg = data.getUint8(i + 1);
+      final pb = data.getUint8(i + 2);
+      sumR += pr;
+      sumG += pg;
+      sumB += pb;
+      colors.add(((pr >> 4) << 8) | ((pg >> 4) << 4) | (pb >> 4));
     }
+    final meanBrightness = (sumR + sumG + sumB) / (3 * painted);
+    expect(
+      meanBrightness,
+      greaterThan(90),
+      reason: 'the sculpture should stay bright, got $meanBrightness',
+    );
     final ratio = painted / (400 * 400);
     expect(
       ratio,
