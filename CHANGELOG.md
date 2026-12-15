@@ -1,3 +1,12 @@
+## v1.12.0
+
+A wider safety net for the game rules.
+
+## Improvements
+
+- **More automated checks.** Hearts, daily rewards, cards, battle pass, boosters, deals and level revive now have their own tests.
+- **Reachable card stars.** Duplicate cards finally turn into stars once the collection is complete, and a premium pack falls back to any missing card when no rare one is left.
+
 ## v1.11.0
 
 Three new sculptures and a lighter render loop.

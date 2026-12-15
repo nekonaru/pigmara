@@ -1,3 +1,12 @@
+## v1.12.0
+
+Jaring pengaman lebih luas untuk aturan permainan.
+
+## Peningkatan
+
+- **Pemeriksaan otomatis lebih banyak.** Hati, hadiah harian, kartu, battle pass, booster, penawaran, dan revive level kini punya test sendiri.
+- **Bintang kartu bisa didapat.** Kartu duplikat akhirnya menjadi bintang setelah koleksi lengkap, dan pak premium beralih ke kartu yang belum dimiliki saat tidak ada kartu langka tersisa.
+
 ## v1.11.0
 
 Tiga patung baru dan render loop yang lebih ringan.

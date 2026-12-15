@@ -44,14 +44,21 @@ class AppState extends ChangeNotifier {
         save = SaveGame();
       }
     }
-    _regenerateHearts();
+    refreshTimeBasedState();
     _heartTimer?.cancel();
     _heartTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (_regenerateHearts()) notifyListeners();
+      refreshTimeBasedState();
     });
     loaded = true;
     notifyListeners();
     if (save.musicOn) unawaited(NativeBridge.setMusic(true));
+  }
+
+  /// Runs the time based updates (hearts, quest day). The timer calls it too.
+  void refreshTimeBasedState() {
+    final changed = _regenerateHearts();
+    _ensureQuestDay();
+    if (changed) notifyListeners();
   }
 
   Future<void> _save() async {
@@ -456,17 +463,18 @@ class AppState extends ChangeNotifier {
     final pool = premium
         ? missing.where((id) => _rarityOf(id) >= 2).toList()
         : missing;
-    if (missing.isEmpty) {
-      save.coins += 60;
-    } else if (pool.isNotEmpty) {
+    if (missing.isNotEmpty && pool.isNotEmpty) {
       pool.shuffle();
       save.ownedCards = [...save.ownedCards, pool.first];
+    } else if (missing.isNotEmpty) {
+      // Premium pack with no rare card left: take any missing card.
+      missing.shuffle();
+      save.ownedCards = [...save.ownedCards, missing.first];
     } else {
-      // Duplicate turns into a star.
+      // Everything owned: duplicates turn into stars.
       final owned = save.ownedCards.toList()..shuffle();
       final id = owned.first;
-      final stars = (save.cardStars[id] ?? 0) + 1;
-      save.cardStars[id] = stars.clamp(0, 3);
+      save.cardStars[id] = ((save.cardStars[id] ?? 0) + 1).clamp(0, 3);
       save.coins += 20;
     }
     _commit();

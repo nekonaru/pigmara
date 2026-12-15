@@ -1,0 +1,223 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pigmara/data/app_state.dart';
+import 'package:pigmara/data/cards.dart';
+import 'package:pigmara/data/live_ops.dart';
+import 'package:pigmara/game/game_controller.dart';
+
+void main() {
+  group('hearts', () {
+    test('one heart regenerates per interval', () {
+      final app = AppState();
+      app.save.hearts = 1;
+      app.save.nextHeartAt = DateTime.now().millisecondsSinceEpoch - 1000;
+      app.refreshTimeBasedState();
+      expect(app.save.hearts, 2);
+      expect(app.save.nextHeartAt, isNotNull);
+    });
+
+    test('hearts cap at five and stop the timer', () {
+      final app = AppState();
+      app.save.hearts = 2;
+      app.save.nextHeartAt =
+          DateTime.now().millisecondsSinceEpoch -
+          AppState.heartInterval.inMilliseconds * 5;
+      app.refreshTimeBasedState();
+      expect(app.save.hearts, AppState.maxHearts);
+      expect(app.save.nextHeartAt, isNull);
+    });
+
+    test('spending a heart starts the timer', () {
+      final app = AppState();
+      expect(app.spendHeart(), isTrue);
+      expect(app.save.hearts, AppState.maxHearts - 1);
+      expect(app.save.nextHeartAt, isNotNull);
+    });
+  });
+
+  group('daily reward', () {
+    test('can be claimed once per day', () {
+      final app = AppState();
+      final before = app.save.coins;
+      expect(app.dailyAvailable, isTrue);
+      app.claimDaily();
+      expect(app.save.coins, greaterThan(before));
+      expect(app.dailyAvailable, isFalse);
+      final coins = app.save.coins;
+      app.claimDaily();
+      expect(app.save.coins, coins);
+    });
+
+    test('returns the next day', () {
+      final app = AppState();
+      app.claimDaily();
+      app.save.dailyClaimedAt =
+          DateTime.now().millisecondsSinceEpoch - 25 * 60 * 60 * 1000;
+      expect(app.dailyAvailable, isTrue);
+    });
+  });
+
+  group('cards', () {
+    test('a standard pack spends a token and adds a card', () {
+      final app = AppState();
+      app.save.cardToken = 1;
+      expect(app.openCardPack(catalog: allCardIds), isTrue);
+      expect(app.save.cardToken, 0);
+      expect(app.save.ownedCards, hasLength(1));
+    });
+
+    test('a premium pack costs coins and adds a rare card', () {
+      final app = AppState()..save.coins = 1000;
+      expect(app.openCardPack(catalog: allCardIds, premium: true), isTrue);
+      expect(app.save.coins, 500);
+      final id = app.save.ownedCards.first;
+      expect(cardRarity(id), greaterThanOrEqualTo(2));
+    });
+
+    test('duplicates become stars', () {
+      final app = AppState();
+      app.save.ownedCards = List.of(allCardIds);
+      app.save.cardToken = 1;
+      final coins = app.save.coins;
+      expect(app.openCardPack(catalog: allCardIds), isTrue);
+      expect(app.save.cardStars.values.reduce((a, b) => a + b), 1);
+      expect(app.save.coins, coins + 20);
+    });
+  });
+
+  group('battle pass', () {
+    test('tiers unlock with xp and pay once', () {
+      final app = AppState();
+      app.save.battlePassXp = 60;
+      expect(app.battlePassTier, 2);
+      final coins = app.save.coins;
+      expect(
+        app.claimBattlePassReward(
+          1,
+          false,
+          coins: 50,
+          booster: null,
+          cardTokens: 0,
+        ),
+        isTrue,
+      );
+      expect(app.save.coins, coins + 50);
+      expect(
+        app.claimBattlePassReward(
+          1,
+          false,
+          coins: 50,
+          booster: null,
+          cardTokens: 0,
+        ),
+        isFalse,
+      );
+      // Premium track is gated.
+      expect(
+        app.claimBattlePassReward(
+          1,
+          true,
+          coins: 50,
+          booster: null,
+          cardTokens: 0,
+        ),
+        isFalse,
+      );
+      app.buyBattlePassPremium();
+      expect(
+        app.claimBattlePassReward(
+          1,
+          true,
+          coins: 50,
+          booster: null,
+          cardTokens: 0,
+        ),
+        isTrue,
+      );
+      // A future tier cannot be claimed.
+      expect(
+        app.claimBattlePassReward(
+          9,
+          false,
+          coins: 50,
+          booster: null,
+          cardTokens: 0,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('boosters', () {
+    test('buy and consume', () {
+      final app = AppState()..save.coins = 250;
+      expect(app.buyBooster('addColumn', 250), isTrue);
+      expect(app.save.coins, 0);
+      expect(app.boosterCount('addColumn'), 4);
+      expect(app.consumeBooster('addColumn'), isTrue);
+      expect(app.boosterCount('addColumn'), 3);
+    });
+  });
+
+  group('deals', () {
+    test('granting a deal adds everything', () {
+      final app = AppState()..save.hearts = 1;
+      final coins = app.save.coins;
+      final tokens = app.save.cardToken;
+      app.grantDeal(starterPack);
+      expect(app.save.coins, coins + starterPack.coins);
+      expect(app.save.hearts, lessThanOrEqualTo(AppState.maxHearts));
+      expect(app.save.cardToken, tokens + starterPack.cardTokens);
+      expect(
+        app.boosterCount('scissors'),
+        3 + starterPack.boosters['scissors']!,
+      );
+    });
+  });
+
+  group('level controller', () {
+    test('popping a column unlocks a locked column', () {
+      final controller = GameController(5);
+      expect(controller.cells.any((c) => c.locked), isTrue);
+      final surface = controller.level.surfaces.firstWhere(
+        (s) => s.active && !s.isGone,
+      );
+      final cell = controller.cells.firstWhere((c) => !c.locked);
+      cell.yarns.addAll([surface.colorId, surface.colorId]);
+      controller.tapSurface(surface.id);
+      expect(controller.cells.any((c) => c.locked), isFalse);
+      expect(controller.clearedGroups, 1);
+    });
+
+    test('scissors collects three strands', () {
+      final controller = GameController(1);
+      final before = controller.piecesLeft;
+      expect(controller.scissors(), isTrue);
+      expect(controller.piecesLeft, before - 3);
+    });
+
+    test('revive clears the stockroom and adds a column', () {
+      final controller = GameController(1);
+      final surface = controller.level.surfaces.firstWhere(
+        (s) => s.active && !s.isGone,
+      );
+      controller.tapSurface(surface.id);
+      final cells = controller.cells.length;
+      controller.status = GameStatus.lost;
+      controller.revive();
+      expect(controller.status, GameStatus.playing);
+      expect(controller.cells, hasLength(cells + 1));
+      expect(controller.cells.every((c) => c.yarns.isEmpty), isTrue);
+    });
+  });
+
+  test('reset progress restores the defaults', () {
+    final app = AppState()
+      ..save.coins = 9999
+      ..save.currentLevel = 40
+      ..save.playerName = 'Mara';
+    app.resetProgress();
+    expect(app.save.coins, 250);
+    expect(app.save.currentLevel, 1);
+    expect(app.save.playerName, 'Player');
+  });
+}

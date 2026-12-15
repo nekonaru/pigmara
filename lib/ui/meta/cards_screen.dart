@@ -63,7 +63,7 @@ class CardsScreen extends StatelessWidget {
                   card == null
                       ? (starred.isNotEmpty
                             ? 'Star $starCount/3, +20 coins'
-                            : 'You already own every card. +60 coins.')
+                            : 'You already own every card. Star + 20 coins.')
                       : card.name,
                   style: bodyStyle(),
                 ),
