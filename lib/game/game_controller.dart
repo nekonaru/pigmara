@@ -60,6 +60,20 @@ class GameController extends ChangeNotifier {
     if (superMode) {
       cells.add(QueueCell(id: cells.length));
     }
+    // Hazards: Crazy levels start with junk yarn in the stockroom.
+    if (spec.levelType == 2 && !superMode) {
+      final colorPool = level.surfaces.map((s) => s.colorId).toSet().toList()
+        ..sort();
+      final rng = math.Random(levelNumber * 31 + 7);
+      for (var i = 0; i < 2 && i < cells.length; i++) {
+        final cell = cells[i];
+        final color = colorPool[rng.nextInt(colorPool.length)];
+        final count = 1 + rng.nextInt(2);
+        for (var k = 0; k < count; k++) {
+          cell.yarns.add(color);
+        }
+      }
+    }
   }
 
   final int levelNumber;

@@ -1,3 +1,16 @@
+## v1.4.0
+
+A coin catching bonus round and trickier Crazy levels.
+
+## New features
+
+- **Coin Rush.** Every tenth level ends with a 15 second bonus round: catch coins, dodge bombs, keep what you catch.
+- **Junk yarn hazards.** Crazy levels start with yarn already clogging two columns.
+
+## Improvements
+
+- **Bonus coins.** Coins caught in Coin Rush are added to the level reward.
+
 ## v1.3.0
 
 Faster level loading, a warmer first launch and sturdier saves.

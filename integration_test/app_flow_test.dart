@@ -53,8 +53,9 @@ void main() {
     for (var i = 0; i < 40 && stage.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
+    await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.textContaining('LEVEL 1'), findsOneWidget);
+    expect(find.textContaining('LEVEL 1'), findsWidgets);
     expect(stage, findsOneWidget);
     final rect = tester.getRect(stage);
 

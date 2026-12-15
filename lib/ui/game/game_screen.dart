@@ -12,6 +12,7 @@ import '../../game/palette.dart';
 import '../../render/wool_scene.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import 'bonus_level_screen.dart';
 import 'game_popups.dart';
 import 'stockroom.dart';
 import 'yarn_flight.dart';
@@ -334,21 +335,38 @@ class _GameScreenState extends State<GameScreen>
     _buzz(Haptic.heavy);
     await Future<void>.delayed(const Duration(milliseconds: 750));
     if (!mounted) return;
+
+    var bonusCoins = 0;
+    if (widget.levelNumber % 10 == 0) {
+      bonusCoins =
+          await Navigator.of(context).push<int>(
+            MaterialPageRoute<int>(
+              builder: (_) => BonusLevelScreen(
+                app: widget.app,
+                levelNumber: widget.levelNumber,
+              ),
+            ),
+          ) ??
+          0;
+      if (!mounted) return;
+    }
+
     widget.app.addQuestProgress('stars', _controller.stars);
     widget.app.completeLevel(
       widget.levelNumber,
       _controller.stars,
-      _controller.coinReward,
+      _controller.coinReward + bonusCoins,
     );
     setState(() {});
     LevelGenerator.prefetch(widget.levelNumber + 1);
     _dialogOpen = true;
+    final totalCoins = _controller.coinReward + bonusCoins;
     final goNext = await showGameDialog<bool>(
       context,
       WinPopup(
         level: widget.levelNumber,
         stars: _controller.stars,
-        coins: _controller.coinReward,
+        coins: totalCoins,
         onNext: () => Navigator.of(context).pop(true),
         onHome: () => Navigator.of(context).pop(false),
       ),

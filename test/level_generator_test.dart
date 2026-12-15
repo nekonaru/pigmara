@@ -29,4 +29,11 @@ void main() {
       expect(level.surfaces.length, greaterThan(1), reason: 'level $n');
     }
   });
+
+  test('async generation matches the synchronous cache', () async {
+    final level = await LevelGenerator.generateAsync(3);
+    expect(level.number, 3);
+    expect(level.surfaces, isNotEmpty);
+    expect(identical(LevelGenerator.generate(3), level), isTrue);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigmara/data/app_state.dart';
 import 'package:pigmara/game/game_controller.dart';
+import 'package:pigmara/ui/game/bonus_level_screen.dart';
 import 'package:pigmara/ui/game/game_screen.dart';
 import 'package:pigmara/ui/game/stockroom.dart';
 import 'package:pigmara/ui/theme.dart';
@@ -46,5 +47,34 @@ void main() {
     expect(find.textContaining('LEVEL 1'), findsOneWidget);
     expect(find.byType(StockroomCellView), findsNWidgets(5));
     expect(find.textContaining('Tap a wool piece'), findsOneWidget);
+  });
+
+  test('crazy levels start with junk yarn in the stockroom', () {
+    final easy = GameController(1);
+    final crazy = GameController(10);
+    final easyJunk = easy.cells.fold<int>(0, (sum, c) => sum + c.yarns.length);
+    final crazyJunk = crazy.cells.fold<int>(
+      0,
+      (sum, c) => sum + c.yarns.length,
+    );
+    expect(easyJunk, 0);
+    expect(crazyJunk, greaterThan(0));
+  });
+
+  testWidgets('bonus coin rush renders and reacts to taps', (tester) async {
+    final app = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PigTheme.theme(),
+        home: BonusLevelScreen(app: app, levelNumber: 10),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining('Tap the coins'), findsOneWidget);
+    // Tapping the middle of the arena must not throw.
+    final arena = tester.getRect(find.byType(CustomPaint).first);
+    await tester.tapAt(arena.center);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
   });
 }

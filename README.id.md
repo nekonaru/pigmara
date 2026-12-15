@@ -59,6 +59,8 @@
 | **Wol berlapis** | Sebagian potongan menyembunyikan warna kedua yang baru terbuka setelah lapisan luar hilang |
 | **340 level** | Kurva kesulitan panjang dengan lebih banyak warna, potongan, dan lapisan |
 | **Level Easy, Hard, dan Crazy** | Setiap level kelima dan kesepuluh menaikkan tekanan dan mengunci kolom stockroom |
+| **Benang sumbatan** | Level Crazy dimulai dengan dua kolom yang sudah tersumbat |
+| **Coin Rush** | Setiap level kesepuluh ditutup babak bonus 15 detik menangkap koin |
 | **Tutorial bertahap** | Mengajarkan ketuk, mencocokkan, memutar, dan booster di tiga level pertama |
 
 ### Booster dan keadilan

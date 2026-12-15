@@ -1,3 +1,16 @@
+## v1.4.0
+
+Babak bonus menangkap koin dan level Crazy yang lebih menantang.
+
+## Fitur baru
+
+- **Coin Rush.** Setiap level kesepuluh ditutup babak bonus 15 detik: tangkap koin, hindari bom, dan bawa pulang hasilnya.
+- **Bahaya benang sumbatan.** Level Crazy dimulai dengan benang yang sudah menyumbat dua kolom.
+
+## Peningkatan
+
+- **Koin bonus.** Koin dari Coin Rush ditambahkan ke hadiah level.
+
 ## v1.3.0
 
 Loading level lebih cepat, pembukaan pertama lebih hangat, dan save lebih aman.

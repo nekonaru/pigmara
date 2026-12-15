@@ -59,6 +59,8 @@
 | **Layered wool** | Some patches hide a second color that is only revealed after the outer layer is gone |
 | **340 levels** | A long difficulty curve with more colors, more pieces and more layers |
 | **Easy, Hard and Crazy levels** | Every fifth and tenth level raises the pressure and locks stockroom columns |
+| **Junk yarn** | Crazy levels start with two columns already clogged |
+| **Coin Rush** | Every tenth level ends with a 15 second coin catching bonus round |
 | **Step by step tutorial** | Teaches tapping, matching, rotating and boosters on the first three levels |
 
 ### Boosters and fairness
