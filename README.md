@@ -50,7 +50,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| **3D wool sculptures** | Fifteen sculpture families (cake, kitty, heart, star, mushroom, donut, cloud, flower, ice cream, bunny, bear, duck, strawberry, frog, moon) generated as soft knitted shapes |
+| **3D wool sculptures** | Eighteen sculpture families (cake, kitty, heart, star, mushroom, donut, cloud, flower, ice cream, bunny, bear, duck, strawberry, frog, moon, planet, ghost, sun) generated as soft knitted shapes |
 | **Stockroom columns** | Every collected strand drops into a matching column, three of a kind pop with a burst |
 | **Tap or drag** | Tap a patch to route the yarn automatically, or drag it into a specific column |
 | **Swipe to rotate** | Drag anywhere on the sculpture to spin it and reach the hidden side |

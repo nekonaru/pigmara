@@ -1,3 +1,16 @@
+## v1.11.0
+
+Three new sculptures and a lighter render loop.
+
+## New features
+
+- **Planet, Ghost and Sun.** Three new sculpture families join the rotation.
+
+## Improvements
+
+- **Less garbage per frame.** The 3D renderer reuses its vertex buffers instead of allocating half a megabyte every frame.
+- **Full content check.** A test now generates all 340 levels to prove none of them is broken.
+
 ## v1.10.0
 
 An endgame screen and an automated balance guard.

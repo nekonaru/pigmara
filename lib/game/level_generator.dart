@@ -81,6 +81,12 @@ String _shapeDisplayName(String id) {
       return 'Frog';
     case 'moon':
       return 'Moon';
+    case 'planet':
+      return 'Planet';
+    case 'ghost':
+      return 'Ghost';
+    case 'sun':
+      return 'Sun';
     default:
       return 'Duck';
   }

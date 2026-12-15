@@ -100,6 +100,11 @@ class WoolPainter extends CustomPainter {
   Float32List _uvs = Float32List(0);
   Float32List _outline = Float32List(0);
 
+  // Output buffers reused every frame to avoid allocations.
+  Float32List _posOut = Float32List(0);
+  Int32List _colOut = Int32List(0);
+  Float32List _uvOut = Float32List(0);
+
   static const Color _outlineColor = Color(0xFF3B241B);
   static const bool _drawOutline = true;
 
@@ -177,6 +182,9 @@ class WoolPainter extends CustomPainter {
       _colors = Int32List(triCount * 3);
       _uvs = Float32List(triCount * 6);
       _outline = Float32List(triCount * 6);
+      _posOut = Float32List(triCount * 6);
+      _colOut = Int32List(triCount * 3);
+      _uvOut = Float32List(triCount * 6);
     }
     _visible.clear();
     var outlineCount = 0;
@@ -440,9 +448,9 @@ class WoolPainter extends CustomPainter {
       );
     }
 
-    final positions = Float32List(visible * 6);
-    final colors = Int32List(visible * 3);
-    final uvs = Float32List(visible * 6);
+    final positions = Float32List.sublistView(_posOut, 0, visible * 6);
+    final colors = Int32List.sublistView(_colOut, 0, visible * 3);
+    final uvs = Float32List.sublistView(_uvOut, 0, visible * 6);
     for (var i = 0; i < visible; i++) {
       final t = _visible[i];
       // Tiny expansion hides rasterization cracks between neighbors.

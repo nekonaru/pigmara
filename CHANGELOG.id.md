@@ -1,3 +1,16 @@
+## v1.11.0
+
+Tiga patung baru dan render loop yang lebih ringan.
+
+## Fitur baru
+
+- **Planet, Ghost, dan Sun.** Tiga keluarga patung baru masuk ke rotasi.
+
+## Peningkatan
+
+- **Sampah memori per frame berkurang.** Renderer 3D memakai ulang buffer vertex-nya, bukan mengalokasikan setengah megabita setiap frame.
+- **Pemeriksaan konten penuh.** Test kini membuat seluruh 340 level untuk membuktikan tidak ada yang rusak.
+
 ## v1.10.0
 
 Layar akhir dan penjaga keseimbangan otomatis.

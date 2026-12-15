@@ -50,7 +50,7 @@
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Patung wol 3D** | Lima belas keluarga patung (kue, kucing, hati, bintang, jamur, donat, awan, bunga, es krim, kelinci, beruang, bebek, stroberi, katak, bulan) yang dibuat sebagai bentuk rajutan lembut |
+| **Patung wol 3D** | Delapan belas keluarga patung (kue, kucing, hati, bintang, jamur, donat, awan, bunga, es krim, kelinci, beruang, bebek, stroberi, katak, bulan, planet, hantu, matahari) yang dibuat sebagai bentuk rajutan lembut |
 | **Kolom stockroom** | Setiap helai yang dikumpulkan masuk ke kolom sesuai warnanya, tiga yang sama akan meletus |
 | **Ketuk atau seret** | Ketuk potongan untuk mengarahkan benang otomatis, atau seret ke kolom tertentu |
 | **Geser untuk memutar** | Seret di mana saja pada patung untuk memutarnya dan menjangkau sisi yang tersembunyi |

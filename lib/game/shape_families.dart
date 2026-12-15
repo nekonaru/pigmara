@@ -803,6 +803,139 @@ ShapeFamily moon(math.Random rng) {
   );
 }
 
+ShapeFamily planet(math.Random rng) {
+  final tilt = 0.3 + _jitter(rng, 0.06);
+  return ShapeFamily(
+    id: 'planet',
+    name: 'Planet',
+    extent: _v(1.0, 0.8, 1.0),
+    regionCount: 3,
+    parts: [
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0, 0, 0), 0.45),
+        region: 0,
+        blend: 0.10,
+      ),
+      ShapePart(
+        sdf: (p) => sdTorus(p.rotateX(-tilt), Vec3.zero, 0.64, 0.085),
+        region: 1,
+        blend: 0.04,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.62, 0.42, 0.2), 0.10),
+        region: 2,
+        blend: 0.03,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(-0.2, 0.3, 0.35), 0.07),
+        region: 2,
+        blend: 0.02,
+      ),
+    ],
+  );
+}
+
+ShapeFamily ghost(math.Random rng) {
+  final lean = _jitter(rng, 0.05);
+  return ShapeFamily(
+    id: 'ghost',
+    name: 'Ghost',
+    extent: _v(0.75, 0.95, 0.75),
+    regionCount: 3,
+    parts: [
+      ShapePart(
+        sdf: (p) => sdEllipsoid(p, _v(lean, 0.10, 0), _v(0.40, 0.48, 0.34)),
+        region: 0,
+        blend: 0.12,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(-0.22, -0.42, 0), 0.17),
+        region: 0,
+        blend: 0.10,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.0, -0.46, 0), 0.17),
+        region: 0,
+        blend: 0.10,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.22, -0.42, 0), 0.17),
+        region: 0,
+        blend: 0.10,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(-0.14, 0.20, 0.26), 0.075),
+        region: 1,
+        blend: 0.02,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.14, 0.20, 0.26), 0.075),
+        region: 1,
+        blend: 0.02,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(-0.24, 0.04, 0.24), 0.05),
+        region: 2,
+        blend: 0.01,
+      ),
+      ShapePart(
+        sdf: (p) => sdSphere(p, _v(0.24, 0.04, 0.24), 0.05),
+        region: 2,
+        blend: 0.01,
+      ),
+      ShapePart(
+        sdf: (p) =>
+            sdCapsule(p, _v(-0.36, 0.02, 0), _v(-0.52, 0.06, 0.1), 0.07),
+        region: 0,
+        blend: 0.05,
+      ),
+      ShapePart(
+        sdf: (p) => sdCapsule(p, _v(0.36, 0.02, 0), _v(0.52, 0.06, 0.1), 0.07),
+        region: 0,
+        blend: 0.05,
+      ),
+    ],
+  );
+}
+
+ShapeFamily sun(math.Random rng) {
+  final parts = <ShapePart>[
+    ShapePart(sdf: (p) => sdSphere(p, Vec3.zero, 0.42), region: 0, blend: 0.08),
+  ];
+  for (var i = 0; i < 8; i++) {
+    final a = i * 2 * math.pi / 8;
+    final dir = _v(math.cos(a), math.sin(a), 0);
+    parts.add(
+      ShapePart(
+        sdf: (p) => sdRoundCone(p, dir * 0.46, dir * 0.76, 0.10, 0.03),
+        region: 1,
+        blend: 0.04,
+      ),
+    );
+  }
+  parts.add(
+    ShapePart(
+      sdf: (p) => sdSphere(p, _v(-0.16, -0.02, 0.34), 0.055),
+      region: 2,
+      blend: 0.01,
+    ),
+  );
+  parts.add(
+    ShapePart(
+      sdf: (p) => sdSphere(p, _v(0.16, -0.02, 0.34), 0.055),
+      region: 2,
+      blend: 0.01,
+    ),
+  );
+  return ShapeFamily(
+    id: 'sun',
+    name: 'Sun',
+    extent: _v(0.9, 0.9, 0.6),
+    regionCount: 3,
+    parts: parts,
+  );
+}
+
 /// All families in a stable order. More families unlock more visual variety.
 final List<ShapeFamily Function(math.Random)> shapeFamilyBuilders = [
   cake,
@@ -820,6 +953,9 @@ final List<ShapeFamily Function(math.Random)> shapeFamilyBuilders = [
   strawberry,
   frog,
   moon,
+  planet,
+  ghost,
+  sun,
 ];
 
 final List<String> shapeFamilyIds = [
@@ -838,4 +974,7 @@ final List<String> shapeFamilyIds = [
   'strawberry',
   'frog',
   'moon',
+  'planet',
+  'ghost',
+  'sun',
 ];
