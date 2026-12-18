@@ -1,3 +1,11 @@
+## v1.16.0
+
+Respecting the system motion setting.
+
+## Improvements
+
+- **Reduce motion.** When the system asks for reduced motion, the idle sculpture spin and the mascot color cycle stop.
+
 ## v1.15.0
 
 A motion and layout foundation.

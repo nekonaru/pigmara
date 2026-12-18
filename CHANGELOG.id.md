@@ -1,3 +1,11 @@
+## v1.16.0
+
+Menghormati pengaturan motion sistem.
+
+## Peningkatan
+
+- **Reduce motion.** Saat sistem meminta gerakan dikurangi, putaran patung dan siklus warna maskot berhenti.
+
 ## v1.15.0
 
 Fondasi motion dan tata letak.
