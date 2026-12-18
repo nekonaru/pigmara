@@ -637,6 +637,9 @@ class _GameScreenState extends State<GameScreen>
   @override
   Widget build(BuildContext context) {
     final level = _controller.level;
+    // Respect the system "reduce motion" setting.
+    _scene.autoRotate =
+        widget.app.save.autoRotate && !MediaQuery.disableAnimationsOf(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
