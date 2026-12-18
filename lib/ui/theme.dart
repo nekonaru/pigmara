@@ -1,5 +1,35 @@
 import 'package:flutter/material.dart';
 
+/// Spacing scale shared by every screen.
+class PigSpace {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+}
+
+/// Corner radii.
+class PigRadius {
+  static const double sm = 12;
+  static const double md = 16;
+  static const double lg = 20;
+  static const double xl = 28;
+}
+
+/// Motion tokens: one vocabulary for every animation in the app.
+class PigMotion {
+  static const Duration quick = Duration(milliseconds: 120);
+  static const Duration normal = Duration(milliseconds: 200);
+  static const Duration slow = Duration(milliseconds: 320);
+  static const Duration celebrate = Duration(milliseconds: 520);
+
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve pop = Curves.easeOutBack;
+  static const Curve exit = Curves.easeIn;
+}
+
 /// Cozy candy palette shared by every screen.
 class PigTheme {
   PigTheme._();

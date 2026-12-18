@@ -75,8 +75,10 @@ class _ChunkyButtonState extends State<ChunkyButton> {
               ),
             ],
           ),
-          child: Transform.translate(
-            offset: Offset(0, pressed ? 4 : 0),
+          child: AnimatedSlide(
+            offset: pressed ? const Offset(0, 0.07) : Offset.zero,
+            duration: PigMotion.quick,
+            curve: PigMotion.enter,
             child: Container(
               height: widget.height - 5,
               decoration: BoxDecoration(

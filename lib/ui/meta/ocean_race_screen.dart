@@ -55,8 +55,14 @@ class OceanRaceScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Ocean Race', style: titleStyle(size: 24)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Ocean Race',
+                      style: titleStyle(size: 24),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   CoinPill(coins: app.save.coins),
                 ],
               ),

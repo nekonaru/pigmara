@@ -39,8 +39,14 @@ class QuestsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Quests', style: titleStyle(size: 24)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Quests',
+                      style: titleStyle(size: 24),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   CoinPill(coins: app.save.coins),
                 ],
               ),

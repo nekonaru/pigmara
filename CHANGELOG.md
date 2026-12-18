@@ -1,3 +1,18 @@
+## v1.15.0
+
+A motion and layout foundation.
+
+## New features
+
+- **Animated counters.** Coin and heart numbers roll smoothly when they change.
+- **Turntable inertia.** Swiping the sculpture keeps it spinning and slowly settling.
+
+## Improvements
+
+- **Shared design tokens.** Spacing, radius, curves and durations now come from one place.
+- **Flexible headers.** Every screen title shrinks with an ellipsis instead of overflowing on small phones.
+- **Layout guard.** A new test renders every screen at three sizes with the real Roboto font and fails on any overflow.
+
 ## v1.14.0
 
 The Mini Pass event.

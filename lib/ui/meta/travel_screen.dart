@@ -147,8 +147,14 @@ class TravelScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Travel Album', style: titleStyle(size: 24)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Travel Album',
+                      style: titleStyle(size: 24),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   CoinPill(coins: app.save.coins),
                 ],
               ),

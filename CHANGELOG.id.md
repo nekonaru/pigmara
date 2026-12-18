@@ -1,3 +1,18 @@
+## v1.15.0
+
+Fondasi motion dan tata letak.
+
+## Fitur baru
+
+- **Angka beranimasi.** Angka koin dan hati bergulir halus saat berubah.
+- **Inersia putaran.** Menggeser patung membuatnya terus berputar lalu melambat pelan.
+
+## Peningkatan
+
+- **Token desain bersama.** Jarak, radius, kurva, dan durasi kini berasal dari satu tempat.
+- **Header fleksibel.** Judul setiap layar menyusut dengan elipsis, tidak overflow di ponsel kecil.
+- **Penjaga tata letak.** Test baru menampilkan setiap layar di tiga ukuran dengan font Roboto asli dan gagal jika ada overflow.
+
 ## v1.14.0
 
 Event Mini Pass.

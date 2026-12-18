@@ -112,8 +112,14 @@ class CardsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Cards', style: titleStyle(size: 24)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Cards',
+                      style: titleStyle(size: 24),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   Container(
                     height: 42,
                     padding: const EdgeInsets.symmetric(horizontal: 12),

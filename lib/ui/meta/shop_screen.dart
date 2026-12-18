@@ -62,8 +62,14 @@ class ShopScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Shop', style: titleStyle(size: 24)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Shop',
+                      style: titleStyle(size: 24),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   CoinPill(coins: save.coins),
                 ],
               ),
@@ -392,9 +398,13 @@ class _FeaturedDeal extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      deal.title,
-                      style: titleStyle(size: 16, color: Colors.white),
+                    Flexible(
+                      child: Text(
+                        deal.title,
+                        style: titleStyle(size: 16, color: Colors.white),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Container(

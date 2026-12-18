@@ -70,8 +70,14 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Levels', style: titleStyle(size: 24)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Levels',
+                      style: titleStyle(size: 24),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   Row(
                     children: [
                       const Icon(
@@ -174,26 +180,35 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Row(
                 children: [
-                  ChunkyButton(
-                    label: 'PREV',
-                    color: PigTheme.cocoaSoft,
-                    height: 46,
-                    fontSize: 14,
-                    width: 110,
-                    enabled: _page > 0,
-                    onTap: () => setState(() => _page--),
+                  Expanded(
+                    child: ChunkyButton(
+                      label: 'PREV',
+                      color: PigTheme.cocoaSoft,
+                      height: 46,
+                      fontSize: 14,
+                      enabled: _page > 0,
+                      onTap: () => setState(() => _page--),
+                    ),
                   ),
-                  const Spacer(),
-                  Text('$start - $end of $total', style: bodyStyle(size: 13)),
-                  const Spacer(),
-                  ChunkyButton(
-                    label: 'NEXT',
-                    color: PigTheme.sky,
-                    height: 46,
-                    fontSize: 14,
-                    width: 110,
-                    enabled: _page < pages - 1,
-                    onTap: () => setState(() => _page++),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      '$start - $end of $total',
+                      style: bodyStyle(size: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ChunkyButton(
+                      label: 'NEXT',
+                      color: PigTheme.sky,
+                      height: 46,
+                      fontSize: 14,
+                      enabled: _page < pages - 1,
+                      onTap: () => setState(() => _page++),
+                    ),
                   ),
                 ],
               ),

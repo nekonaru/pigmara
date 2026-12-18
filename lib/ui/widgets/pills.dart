@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'animated_count.dart';
 
 class CoinPill extends StatelessWidget {
   const CoinPill({super.key, required this.coins, this.onTap, this.width});
@@ -34,7 +35,7 @@ class CoinPill extends StatelessWidget {
               size: 22,
             ),
             const SizedBox(width: 5),
-            Text('$coins', style: titleStyle(size: 14)),
+            AnimatedCount(coins, style: titleStyle(size: 14)),
             if (onTap != null) ...[
               const SizedBox(width: 6),
               Container(
@@ -90,7 +91,7 @@ class HeartsPill extends StatelessWidget {
           children: [
             const Icon(Icons.favorite_rounded, color: PigTheme.coral, size: 21),
             const SizedBox(width: 5),
-            Text('$hearts', style: titleStyle(size: 14)),
+            AnimatedCount(hearts, style: titleStyle(size: 14)),
             if (timerLabel != null) ...[
               const SizedBox(width: 6),
               Text(

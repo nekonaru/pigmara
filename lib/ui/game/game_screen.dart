@@ -60,6 +60,9 @@ class _GameScreenState extends State<GameScreen>
   Offset? _dragPos;
   int? _hoverCell;
   double _pinchBaseZoom = 1;
+  double _yawVelocity = 0;
+  double _pitchVelocity = 0;
+  bool _pointerDown = false;
 
   bool get _showTutorial =>
       widget.levelNumber <= 3 &&
@@ -98,6 +101,15 @@ class _GameScreenState extends State<GameScreen>
     final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     _scene.tick(dt.clamp(0.0, 0.1));
+    // Turntable inertia after a swipe.
+    if (!_pointerDown &&
+        _dragSurfaceId == null &&
+        (_yawVelocity.abs() > 0.0006 || _pitchVelocity.abs() > 0.0006)) {
+      _scene.rotateBy(_yawVelocity, _pitchVelocity);
+      final decay = math.pow(0.02, dt).toDouble();
+      _yawVelocity *= decay;
+      _pitchVelocity *= decay;
+    }
     if (_flights.isNotEmpty) {
       setState(() {
         _flights.removeWhere(
@@ -267,6 +279,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _onScaleStart(ScaleStartDetails details) {
+    _pointerDown = true;
     _pinchBaseZoom = _scene.zoom;
     _dragSurfaceId = null;
     _dragColorId = null;
@@ -305,6 +318,8 @@ class _GameScreenState extends State<GameScreen>
       details.focalPointDelta.dx * 0.009,
       details.focalPointDelta.dy * 0.009,
     );
+    _yawVelocity = details.focalPointDelta.dx * 0.009;
+    _pitchVelocity = details.focalPointDelta.dy * 0.009;
     if (widget.levelNumber == 1 &&
         _tutorialStep == 2 &&
         details.focalPointDelta.distance > 4) {
@@ -313,6 +328,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _onScaleEnd(ScaleEndDetails details) {
+    _pointerDown = false;
     final sid = _dragSurfaceId;
     final cell = _hoverCell;
     final pos = _dragPos;
