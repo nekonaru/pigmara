@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../data/app_state.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import 'purchase_helper.dart';
@@ -161,6 +162,8 @@ class BattlePassScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  _MiniPass(app: app),
+                  const SizedBox(height: 14),
                   for (var i = 0; i < _freeRewards.length; i++) ...[
                     _TierRow(
                       tier: i + 1,
@@ -194,6 +197,120 @@ class BattlePassScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+const List<_BpReward> _miniRewards = [
+  _BpReward(label: '60 coins', coins: 60),
+  _BpReward(label: 'Scissors', booster: 'scissors'),
+  _BpReward(label: 'Card token', cardTokens: 1),
+  _BpReward(label: '150 coins', coins: 150),
+  _BpReward(label: '300 coins', coins: 300),
+];
+
+/// Short event track inside the battle pass screen.
+class _MiniPass extends StatelessWidget {
+  const _MiniPass({required this.app});
+
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final save = app.save;
+    final tier = app.miniBpTier;
+    final xpInTier = save.miniBpXp % 20;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: PigTheme.mint.withValues(alpha: 0.4),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.bolt_rounded, color: PigTheme.mint, size: 20),
+              const SizedBox(width: 4),
+              Text('Mini Pass', style: titleStyle(size: 15)),
+              const Spacer(),
+              Text('$tier / 5', style: bodyStyle(size: 12)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: LinearProgressIndicator(
+              value: xpInTier / 20,
+              minHeight: 8,
+              backgroundColor: PigTheme.cocoa.withValues(alpha: 0.08),
+              valueColor: const AlwaysStoppedAnimation(PigTheme.mint),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var i = 0; i < _miniRewards.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => app.claimMiniBpReward(
+                      i,
+                      coins: _miniRewards[i].coins,
+                      booster: _miniRewards[i].booster,
+                      cardTokens: _miniRewards[i].cardTokens,
+                    ),
+                    child: Container(
+                      margin: EdgeInsets.only(
+                        right: i == _miniRewards.length - 1 ? 0 : 5,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: save.miniBpClaimed.contains(i)
+                            ? PigTheme.mint.withValues(alpha: 0.3)
+                            : i < tier
+                            ? PigTheme.honey.withValues(alpha: 0.25)
+                            : PigTheme.cocoa.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            save.miniBpClaimed.contains(i)
+                                ? Icons.check_circle_rounded
+                                : i < tier
+                                ? Icons.card_giftcard_rounded
+                                : Icons.lock_rounded,
+                            size: 15,
+                            color: i < tier
+                                ? PigTheme.cocoa
+                                : PigTheme.cocoa.withValues(alpha: 0.3),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _miniRewards[i].label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: bodyStyle(
+                              size: 8,
+                              color: i < tier
+                                  ? PigTheme.cocoa
+                                  : PigTheme.cocoa.withValues(alpha: 0.35),
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

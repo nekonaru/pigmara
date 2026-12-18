@@ -166,6 +166,7 @@ class AppState extends ChangeNotifier {
     save.coins += coinReward;
     save.piggyBankCoins += (coinReward * 0.5).round();
     save.battlePassXp += 12;
+    save.miniBpXp += 6;
     save.levelsWon++;
     save.winningStreak++;
     if (save.winningStreak > save.maxWinningStreak) {
@@ -580,6 +581,27 @@ class AppState extends ChangeNotifier {
   }
 
   int get battlePassTier => 1 + save.battlePassXp ~/ 50;
+
+  /// Mini Pass: five tiers, 20 XP each, capped.
+  int get miniBpTier => (save.miniBpXp ~/ 20).clamp(0, 5);
+
+  bool claimMiniBpReward(
+    int tier, {
+    required int coins,
+    required String? booster,
+    required int cardTokens,
+  }) {
+    if (tier >= miniBpTier) return false;
+    if (save.miniBpClaimed.contains(tier)) return false;
+    save.miniBpClaimed = [...save.miniBpClaimed, tier];
+    save.coins += coins;
+    if (booster != null) {
+      save.boosters[booster] = boosterCount(booster) + 1;
+    }
+    save.cardToken += cardTokens;
+    _commit();
+    return true;
+  }
 
   bool claimBattlePassReward(
     int tier,

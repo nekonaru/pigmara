@@ -210,6 +210,28 @@ void main() {
     });
   });
 
+  test('mini pass rewards unlock with xp', () {
+    final app = AppState();
+    app.save.miniBpXp = 40;
+    expect(app.miniBpTier, 2);
+    final coins = app.save.coins;
+    expect(
+      app.claimMiniBpReward(0, coins: 60, booster: null, cardTokens: 0),
+      isTrue,
+    );
+    expect(app.save.coins, coins + 60);
+    // Claimed once only.
+    expect(
+      app.claimMiniBpReward(0, coins: 60, booster: null, cardTokens: 0),
+      isFalse,
+    );
+    // A tier that is not reached yet cannot be claimed.
+    expect(
+      app.claimMiniBpReward(2, coins: 60, booster: null, cardTokens: 0),
+      isFalse,
+    );
+  });
+
   test('reset progress restores the defaults', () {
     final app = AppState()
       ..save.coins = 9999

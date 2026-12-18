@@ -1,3 +1,11 @@
+## v1.14.0
+
+Event Mini Pass.
+
+## Fitur baru
+
+- **Mini Pass.** Jalur event lima tier di dalam battle pass, dengan hadiahnya sendiri dari level yang diselesaikan.
+
 ## v1.13.0
 
 Detail kecil yang setia ke game aslinya.

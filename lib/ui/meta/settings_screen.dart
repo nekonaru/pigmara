@@ -170,7 +170,7 @@ class SettingsScreen extends StatelessWidget {
                   _InfoTile(
                     icon: Icons.info_rounded,
                     title: 'Version',
-                    trailing: '1.13.0',
+                    trailing: '1.14.0',
                   ),
                   _InfoTile(
                     icon: Icons.shield_rounded,
@@ -256,7 +256,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Center(
-                    child: Text('Pigmara 1.13.0', style: bodyStyle(size: 12)),
+                    child: Text('Pigmara 1.14.0', style: bodyStyle(size: 12)),
                   ),
                   const SizedBox(height: 30),
                 ],

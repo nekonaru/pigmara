@@ -92,6 +92,7 @@
 | **Cards** | Four sets of collectible wool cards, standard and premium packs, duplicate cards turn into stars |
 | **Travel album** | Eight city pages that you build part by part into illustrated scenes |
 | **Battle pass** | Free and premium tracks with tiers powered by level XP |
+| **Mini Pass** | A five tier event track with its own rewards inside the battle pass |
 | **Shop and piggy bank** | Coin packs, hearts, boosters and coins saved from wins |
 | **Winning streak** | Keeps track of your best run of wins |
 | **Stats page** | Levels won, stars, cards, postcards and best streak in Settings |

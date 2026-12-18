@@ -22,6 +22,8 @@ class SaveGame {
   int battlePassXp = 0;
   bool battlePassPremium = false;
   List<int> battlePassClaimed = [];
+  int miniBpXp = 0;
+  List<int> miniBpClaimed = [];
   int cardToken = 1;
   List<String> ownedCards = [];
   Map<String, int> cardStars = {};
@@ -83,6 +85,8 @@ class SaveGame {
     'battlePassXp': battlePassXp,
     'battlePassPremium': battlePassPremium,
     'battlePassClaimed': battlePassClaimed,
+    'miniBpXp': miniBpXp,
+    'miniBpClaimed': miniBpClaimed,
     'cardToken': cardToken,
     'ownedCards': ownedCards,
     'cardStars': cardStars,
@@ -137,6 +141,8 @@ class SaveGame {
     g.battlePassPremium = json['battlePassPremium'] as bool? ?? false;
     g.battlePassClaimed =
         (json['battlePassClaimed'] as List?)?.cast<int>() ?? [];
+    g.miniBpXp = (json['miniBpXp'] as num?)?.toInt() ?? 0;
+    g.miniBpClaimed = (json['miniBpClaimed'] as List?)?.cast<int>() ?? [];
     g.cardToken = (json['cardToken'] as num?)?.toInt() ?? 1;
     g.ownedCards = (json['ownedCards'] as List?)?.cast<String>() ?? [];
     final starsMap = json['cardStars'] as Map<String, dynamic>? ?? {};

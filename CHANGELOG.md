@@ -1,3 +1,11 @@
+## v1.14.0
+
+The Mini Pass event.
+
+## New features
+
+- **Mini Pass.** A five tier event track inside the battle pass, with its own rewards earned from cleared levels.
+
 ## v1.13.0
 
 Small courtesies from the original game.

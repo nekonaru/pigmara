@@ -92,6 +92,7 @@
 | **Kartu** | Empat set kartu wol koleksi, pak standar dan premium, kartu duplikat menjadi bintang |
 | **Album perjalanan** | Delapan halaman kota yang dibangun bagian demi bagian menjadi scene bergambar |
 | **Battle pass** | Jalur gratis dan premium dengan tier dari XP level |
+| **Mini Pass** | Jalur event lima tier dengan hadiahnya sendiri di dalam battle pass |
 | **Toko dan celengan** | Pak koin, hati, booster, dan koin yang tersimpan dari kemenangan |
 | **Winning streak** | Mencatat rangkaian kemenangan terbaikmu |
 | **Halaman statistik** | Level menang, bintang, kartu, kartu pos, dan rekor streak di Pengaturan |
