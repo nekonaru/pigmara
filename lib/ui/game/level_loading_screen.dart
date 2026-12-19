@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/app_state.dart';
 import '../../game/level_generator.dart';
 import '../theme.dart';
+import '../widgets/chunky_button.dart';
 import '../widgets/mascot.dart';
 import 'game_screen.dart';
 
@@ -22,6 +23,8 @@ class LevelLoadingScreen extends StatefulWidget {
 }
 
 class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
+  bool _failed = false;
+
   @override
   void initState() {
     super.initState();
@@ -29,10 +32,16 @@ class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
   }
 
   Future<void> _load() async {
-    await Future.wait<void>([
-      LevelGenerator.generateAsync(widget.levelNumber),
-      Future<void>.delayed(const Duration(milliseconds: 450)),
-    ]);
+    try {
+      await Future.wait<void>([
+        LevelGenerator.generateAsync(widget.levelNumber),
+        Future<void>.delayed(const Duration(milliseconds: 450)),
+      ]);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _failed = true);
+      return;
+    }
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -57,14 +66,31 @@ class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
             const SizedBox(height: 2),
             Text(spec.shapeName, style: bodyStyle(size: 14)),
             const SizedBox(height: 18),
-            const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 3.5,
-                color: PigTheme.coral,
+            if (_failed) ...[
+              Text('The wool got tangled.', style: bodyStyle(size: 14)),
+              const SizedBox(height: 10),
+              ChunkyButton(
+                label: 'TRY AGAIN',
+                color: PigTheme.mint,
+                width: 200,
+                onTap: () {
+                  setState(() => _failed = false);
+                  _load();
+                },
               ),
-            ),
+              TextButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text('Back', style: bodyStyle()),
+              ),
+            ] else
+              const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3.5,
+                  color: PigTheme.coral,
+                ),
+              ),
           ],
         ),
       ),

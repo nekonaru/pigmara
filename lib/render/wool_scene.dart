@@ -521,6 +521,7 @@ class WoolPainter extends CustomPainter {
       colors: colors,
     );
     canvas.drawVertices(vertices, BlendMode.modulate, _stitchPaint!);
+    vertices.dispose();
   }
 
   @override

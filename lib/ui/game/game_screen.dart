@@ -76,11 +76,6 @@ class _GameScreenState extends State<GameScreen>
     _scene.autoRotate = widget.app.save.autoRotate;
     _ensureCellKeys();
     _ticker = createTicker(_onTick)..start();
-    if (_superMode) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => widget.app.consumeSuperCharge(),
-      );
-    }
   }
 
   @override
@@ -100,13 +95,14 @@ class _GameScreenState extends State<GameScreen>
   void _onTick(Duration elapsed) {
     final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
-    _scene.tick(dt.clamp(0.0, 0.1));
-    // Turntable inertia after a swipe.
+    final step = dt.clamp(0.0, 0.1);
+    _scene.tick(step);
+    // Turntable inertia after a swipe, in radians per second.
     if (!_pointerDown &&
         _dragSurfaceId == null &&
-        (_yawVelocity.abs() > 0.0006 || _pitchVelocity.abs() > 0.0006)) {
-      _scene.rotateBy(_yawVelocity, _pitchVelocity);
-      final decay = math.pow(0.02, dt).toDouble();
+        (_yawVelocity.abs() > 0.01 || _pitchVelocity.abs() > 0.01)) {
+      _scene.rotateBy(_yawVelocity * step, _pitchVelocity * step);
+      final decay = math.pow(0.02, step).toDouble();
       _yawVelocity *= decay;
       _pitchVelocity *= decay;
     }
@@ -318,8 +314,8 @@ class _GameScreenState extends State<GameScreen>
       details.focalPointDelta.dx * 0.009,
       details.focalPointDelta.dy * 0.009,
     );
-    _yawVelocity = details.focalPointDelta.dx * 0.009;
-    _pitchVelocity = details.focalPointDelta.dy * 0.009;
+    _yawVelocity = details.focalPointDelta.dx * 0.5;
+    _pitchVelocity = details.focalPointDelta.dy * 0.5;
     if (widget.levelNumber == 1 &&
         _tutorialStep == 2 &&
         details.focalPointDelta.distance > 4) {
@@ -349,6 +345,7 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onWon() async {
     if (_wonShown) return;
     _wonShown = true;
+    _dialogOpen = true;
     _playSound('win');
     _buzz(Haptic.heavy);
     await Future<void>.delayed(const Duration(milliseconds: 750));
@@ -375,6 +372,7 @@ class _GameScreenState extends State<GameScreen>
       _controller.stars,
       _controller.coinReward + bonusCoins,
     );
+    if (_superMode) widget.app.consumeSuperCharge();
     setState(() {});
     LevelGenerator.prefetch(widget.levelNumber + 1);
     _dialogOpen = true;
@@ -392,6 +390,10 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     _dialogOpen = false;
     if (goNext == true) {
+      if (widget.levelNumber >= 340) {
+        Navigator.of(context).pop();
+        return;
+      }
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) =>
@@ -406,6 +408,7 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onLost() async {
     if (_lostShown) return;
     _lostShown = true;
+    widget.app.loseLevel();
     _playSound('fail');
     _buzz(Haptic.heavy);
     _dialogOpen = true;
@@ -422,14 +425,11 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     switch (action) {
       case FailAction.retry:
-        if (widget.app.save.hearts > 0) {
-          widget.app.spendHeart();
-          _restart();
-        } else {
+        if (widget.app.save.hearts <= 0) {
           await _showNoHearts();
-          if (!mounted) return;
-          if (widget.app.save.hearts > 0) _restart();
+          if (!mounted || widget.app.save.hearts <= 0) return;
         }
+        _restart();
       case FailAction.revive:
         if (widget.app.save.removeAds) {
           _revived = true;
@@ -448,6 +448,8 @@ class _GameScreenState extends State<GameScreen>
           _revived = true;
           _lostShown = false;
           _controller.revive();
+          _controller.clearHint();
+          _scene.setHint(null);
           _ensureCellKeys();
           setState(() {});
         }
@@ -552,16 +554,14 @@ class _GameScreenState extends State<GameScreen>
       await _offerBoosterBuy(type);
       return;
     }
-    if (!widget.app.consumeBooster(type)) return;
-    switch (booster) {
-      case Booster.addColumn:
-        _controller.addColumn();
-        _ensureCellKeys();
-      case Booster.clearColumn:
-        _controller.clearColumn();
-      case Booster.scissors:
-        _controller.scissors();
-    }
+    final ok = switch (booster) {
+      Booster.addColumn => _controller.addColumn(),
+      Booster.clearColumn => _controller.clearColumn(),
+      Booster.scissors => _controller.scissors(),
+    };
+    if (!ok) return;
+    widget.app.consumeBooster(type);
+    if (booster == Booster.addColumn) _ensureCellKeys();
     _playSound('booster');
     _buzz(Haptic.medium);
     widget.app.addQuestProgress('boosters', 1);
@@ -796,7 +796,7 @@ class _GameScreenState extends State<GameScreen>
           _ProgressBar(progress: _controller.progress),
           const SizedBox(height: 8),
           SizedBox(
-            height: 34,
+            height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -1179,34 +1179,38 @@ class _ColorChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = woolPalette[colorId % woolPalette.length].color;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        margin: const EdgeInsets.only(right: 8),
-        width: selected ? 52 : 44,
-        height: 32,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? PigTheme.cocoa : Colors.white,
-            width: selected ? 3 : 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.4),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          margin: const EdgeInsets.only(right: 8),
+          width: selected ? 52 : 44,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? PigTheme.cocoa : Colors.white,
+              width: selected ? 3 : 2,
             ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            '$count',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 12,
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.4),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Text(
+              '$count',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 12,
+              ),
             ),
           ),
         ),

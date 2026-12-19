@@ -143,7 +143,7 @@ class GameController extends ChangeNotifier {
     target.filled = 0;
   }
 
-  int get stars => (3 - boostersUsed).clamp(1, 3);
+  int get stars => (3 - boostersUsed - reviveCount).clamp(1, 3);
 
   int get coinReward {
     const base = [30, 60, 90];
@@ -351,21 +351,23 @@ class GameController extends ChangeNotifier {
 
   bool scissors() {
     if (status != GameStatus.playing) return false;
-    // Pick the color with most remaining pieces and collect up to three.
+    // Pick the color with most remaining pieces and collect up to three
+    // through the normal placement path (active surfaces only).
     final remaining = remainingByColor;
     if (remaining.isEmpty) return false;
     final color = remaining.entries
         .reduce((a, b) => a.value >= b.value ? a : b)
         .key;
     var taken = 0;
-    for (final s in level.surfaces) {
-      if (s.isGone || s.colorId != color) continue;
-      while (s.piecesLeft > 0 && taken < 3) {
-        s.piecesLeft--;
-        taken++;
-      }
-      if (s.isGone) _revealChildren(s);
-      if (taken >= 3) break;
+    for (var guard = 0; guard < level.surfaces.length && taken < 3; guard++) {
+      final s = level.surfaces
+          .where((s) => s.active && !s.isGone && s.colorId == color)
+          .firstOrNull;
+      if (s == null) break;
+      final cellIndex = _cellFor(color);
+      if (cellIndex == null) break;
+      _collect(s, cellIndex);
+      taken++;
     }
     boostersUsed++;
     if (level.surfaces.every((s) => s.isGone)) status = GameStatus.won;
@@ -380,8 +382,15 @@ class GameController extends ChangeNotifier {
     for (final c in cells) {
       c.yarns.clear();
     }
-    cells.add(QueueCell(id: cells.length));
+    _addColumn();
     status = GameStatus.playing;
     notifyListeners();
+  }
+
+  /// Adds one column, respecting the maximum. Returns true when added.
+  bool _addColumn() {
+    if (cells.where((c) => !c.locked).length >= 8) return false;
+    cells.add(QueueCell(id: cells.length));
+    return true;
   }
 }

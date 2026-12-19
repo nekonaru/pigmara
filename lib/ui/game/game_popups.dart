@@ -15,8 +15,10 @@ Future<T?> showGameDialog<T>(BuildContext context, Widget child) {
     barrierLabel: 'dialog',
     barrierColor: PigTheme.cocoa.withValues(alpha: 0.55),
     transitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (context, animation, secondaryAnimation) =>
-        Material(type: MaterialType.transparency, child: child),
+    pageBuilder: (context, animation, secondaryAnimation) => PopScope(
+      canPop: false,
+      child: Material(type: MaterialType.transparency, child: child),
+    ),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,

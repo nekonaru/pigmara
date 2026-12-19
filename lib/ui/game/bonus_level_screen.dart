@@ -120,15 +120,16 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
     }
     if (best == null) return;
     best.dead = true;
+    final canVibrate = widget.app.save.vibrateOn;
     if (best.isBomb) {
       _bombs++;
       _coins = math.max(0, _coins - 3);
       _flash = 1;
-      HapticFeedback.heavyImpact();
+      if (canVibrate) HapticFeedback.heavyImpact();
       if (widget.app.save.soundOn) NativeBridge.playSound('fail');
     } else {
       _coins++;
-      HapticFeedback.selectionClick();
+      if (canVibrate) HapticFeedback.selectionClick();
       if (widget.app.save.soundOn) NativeBridge.playSound('coin');
     }
     setState(() {});

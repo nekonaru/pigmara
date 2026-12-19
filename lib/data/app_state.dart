@@ -16,6 +16,7 @@ class AppState extends ChangeNotifier {
   bool loaded = false;
   File? _file;
   Timer? _heartTimer;
+  Future<void> _writeQueue = Future<void>.value();
 
   static const int maxHearts = 5;
   static const Duration heartInterval = Duration(minutes: 20);
@@ -61,19 +62,23 @@ class AppState extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  Future<void> _save() async {
+  Future<void> _save() {
     final file = _file;
-    if (file == null) return;
-    try {
-      final tmp = File('${file.path}.tmp');
-      await tmp.writeAsString(save.encode(), flush: true);
-      if (await file.exists()) {
-        await file.copy('${file.path}.bak');
+    if (file == null) return Future<void>.value();
+    // Serialize writes so two saves never share the same temp file.
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        final tmp = File('${file.path}.tmp');
+        await tmp.writeAsString(save.encode(), flush: true);
+        if (await file.exists()) {
+          await file.copy('${file.path}.bak');
+        }
+        await tmp.rename(file.path);
+      } catch (_) {
+        // Losing a write must not crash the game.
       }
-      await tmp.rename(file.path);
-    } catch (_) {
-      // Losing a write must not crash the game.
-    }
+    });
+    return _writeQueue;
   }
 
   void _commit() {
@@ -268,10 +273,8 @@ class AppState extends ChangeNotifier {
 
   void setProfile({String? name, int? avatar}) {
     if (name != null && name.trim().isNotEmpty) {
-      save.playerName = name.trim().substring(
-        0,
-        name.trim().length.clamp(0, 12),
-      );
+      final runes = name.trim().runes.toList();
+      save.playerName = String.fromCharCodes(runes.take(12));
     }
     if (avatar != null) save.avatarIndex = avatar;
     _commit();
@@ -312,7 +315,8 @@ class AppState extends ChangeNotifier {
 
   bool claimQuest(String id) {
     _ensureQuestDay();
-    final def = todaysQuests.firstWhere((q) => q.id == id);
+    final def = todaysQuests.where((q) => q.id == id).firstOrNull;
+    if (def == null) return false;
     if (save.questClaimed.contains(id)) return false;
     if ((save.questProgress[id] ?? 0) < def.target) return false;
     save.questClaimed = [...save.questClaimed, id];
