@@ -1,3 +1,18 @@
+## v1.17.0
+
+Pass audit untuk hati, booster, input, dan stabilitas.
+
+## Peningkatan
+
+- **Hati yang jujur.** Level gagal kini menghabiskan satu hati dan mereset win streak, sekali saja, tidak ditagih lagi saat retry.
+- **Booster tidak terbuang.** Booster hanya dikonsumsi saat benar-benar berefek.
+- **Scissors mengikuti aturan.** Hanya memotong wol yang terlihat dan lewat jalur pengumpulan normal untuk target, stockroom, dan quest.
+- **Putaran tidak tergantung FPS.** Inersia diukur dalam radian per detik, jadi perangkat 60 dan 120 Hz terasa sama.
+- **Dialog menahan Back.** Tombol back Android tidak lagi meninggalkan papan mati di belakang popup menang.
+- **Super charge aman.** Restart level tidak lagi membuang bonus Super.
+- **State lebih aman.** Save berantre, pencarian quest tidak bisa melempar, nama dipotong per grafik karakter, dan ada tombol coba lagi bila level gagal dimuat.
+- **Haptik bonus.** Coin Rush menghormati setelan getaran.
+
 ## v1.16.0
 
 Menghormati pengaturan motion sistem.

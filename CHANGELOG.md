@@ -1,3 +1,18 @@
+## v1.17.0
+
+An audit pass over hearts, boosters, input and stability.
+
+## Improvements
+
+- **Hearts are honest.** A failed level now costs one heart and resets the win streak, once, instead of being charged again on retry.
+- **Boosters never waste.** A booster is only consumed when it actually does something.
+- **Scissors follow the rules.** They only cut visible wool and go through the normal collection path for targets, stockroom and quests.
+- **Frame rate independent spin.** Inertia is measured in radians per second, so 60 and 120 Hz devices feel the same.
+- **Dialogs block Back.** The Android back button can no longer leave a dead board behind a win popup.
+- **Super charge kept.** Restarting a level no longer throws the Super bonus away.
+- **Safer state.** Serialized saves, a quest lookup that cannot throw, emoji safe name trimming, and a retry button if level loading fails.
+- **Bonus haptics.** Coin Rush respects the vibration setting.
+
 ## v1.16.0
 
 Respecting the system motion setting.
