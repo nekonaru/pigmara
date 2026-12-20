@@ -1,3 +1,17 @@
+## v1.18.0
+
+Gelombang audit kedua: jaminan keseimbangan dan render loop yang lebih tenang.
+
+## Peningkatan
+
+- **Setiap warna kelipatan tiga.** Level hasil generate menambah potongan tiap warna sehingga kolomnya selalu bisa meletus.
+- **Cache level lebih sedikit.** Cache menyimpan enam level, bukan enam belas, menghemat memori di HP.
+- **Repaint saat diam berhenti.** Scene 3D hanya menggambar ulang saat ada yang bisa berubah, dan berhenti total saat dialog terbuka.
+- **Kemenangan disimpan lebih dulu.** Hadiah level tersimpan sebelum babak bonus Coin Rush.
+- **Rival segar.** Lawan Ocean Race tidak lagi mengulang kekuatan yang sama tiap lima event.
+- **Tanpa hadiah rating.** Prompt rating tidak lagi memberi koin, sesuai kebijakan toko.
+- **CI dipin.** Workflow memakai Flutter 3.47.0, bukan channel stable yang bergerak.
+
 ## v1.17.0
 
 Pass audit untuk hati, booster, input, dan stabilitas.

@@ -1,3 +1,17 @@
+## v1.18.0
+
+The second audit wave: balance guarantees and a calmer render loop.
+
+## Improvements
+
+- **Every color is a multiple of three.** Generated levels top up each color so its column can always clear.
+- **Fewer cached levels.** The cache holds six levels instead of sixteen, saving memory on phones.
+- **Idle repaints stop.** The 3D scene only repaints when something can actually change, and not at all while a dialog is open.
+- **Wins are saved first.** The level reward is stored before the Coin Rush bonus round.
+- **Fresh rivals.** Ocean Race opponents no longer repeat their strength every five events.
+- **No rating reward.** The rating prompt no longer pays coins, matching store policy.
+- **Pinned CI.** The workflow builds with Flutter 3.47.0 instead of a moving stable channel.
+
 ## v1.17.0
 
 An audit pass over hearts, boosters, input and stability.
