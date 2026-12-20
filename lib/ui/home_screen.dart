@@ -9,6 +9,7 @@ import 'meta/battle_pass_screen.dart';
 import 'meta/cards_screen.dart';
 import 'meta/daily_reward_dialog.dart';
 import 'meta/level_select_screen.dart';
+import 'navigation.dart';
 import 'meta/ocean_race_screen.dart';
 import 'meta/pick_offer_dialog.dart';
 import 'meta/profile_dialog.dart';
@@ -60,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _push(Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    Navigator.of(context).push(pigRoute(screen));
   }
 
   Future<void> _play() async {
@@ -78,9 +79,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (!mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            LevelLoadingScreen(app: app, levelNumber: app.save.currentLevel),
+      pigRoute(
+        LevelLoadingScreen(app: app, levelNumber: app.save.currentLevel),
       ),
     );
   }
