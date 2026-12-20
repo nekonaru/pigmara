@@ -1,3 +1,11 @@
+## v1.23.0
+
+Satu bahasa motion untuk seluruh aplikasi.
+
+## Peningkatan
+
+- **Navigasi fade-through.** Setiap layar yang dibuka kini memudar dan mengendap dengan token motion bersama, bukan slide bawaan.
+
 ## v1.22.0
 
 Popup kemenangan yang datang bertahap.

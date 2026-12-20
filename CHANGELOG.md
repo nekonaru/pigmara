@@ -1,3 +1,11 @@
+## v1.23.0
+
+One motion language across the app.
+
+## Improvements
+
+- **Fade through navigation.** Every pushed screen now fades and settles in with the shared motion tokens instead of a default slide.
+
 ## v1.22.0
 
 A celebratory popup that arrives in steps.
