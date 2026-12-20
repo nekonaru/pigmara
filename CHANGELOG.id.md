@@ -1,3 +1,11 @@
+## v1.22.0
+
+Popup kemenangan yang datang bertahap.
+
+## Peningkatan
+
+- **Popup menang bertahap.** Maskot, judul, bintang, koin, dan tombol muncul memudar dan bergeser satu per satu, bukan sekaligus.
+
 ## v1.21.0
 
 Tata letak yang tetap rapi saat teks diperbesar.

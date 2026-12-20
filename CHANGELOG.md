@@ -1,3 +1,11 @@
+## v1.22.0
+
+A celebratory popup that arrives in steps.
+
+## Improvements
+
+- **Staggered win popup.** The mascot, title, stars, coins and buttons fade and slide in one after another instead of all at once.
+
 ## v1.21.0
 
 Layouts that survive big text.

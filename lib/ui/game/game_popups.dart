@@ -7,6 +7,7 @@ import '../../data/app_state.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/mascot.dart';
+import '../widgets/staggered.dart';
 
 Future<T?> showGameDialog<T>(BuildContext context, Widget child) {
   return showGeneralDialog<T>(
@@ -113,8 +114,7 @@ class WinPopup extends StatelessWidget {
             ),
             SoftCard(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              child: StaggeredColumn(
                 children: [
                   const ChameleonMascot(size: 96),
                   const SizedBox(height: 4),
