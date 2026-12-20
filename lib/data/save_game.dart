@@ -61,6 +61,7 @@ class SaveGame {
 
   bool hasOnboarded = false;
   bool autoRotate = true;
+  bool colorblindMode = false;
   int? shopFreeCoinAt;
   int rateShownAtLevel = 0;
   int? rateDismissedAt;
@@ -113,6 +114,7 @@ class SaveGame {
     'tutorialDone': tutorialDone,
     'hasOnboarded': hasOnboarded,
     'autoRotate': autoRotate,
+    'colorblindMode': colorblindMode,
     'shopFreeCoinAt': shopFreeCoinAt,
     'rateShownAtLevel': rateShownAtLevel,
     'rateDismissedAt': rateDismissedAt,
@@ -218,6 +220,7 @@ class SaveGame {
     g.tutorialDone = asInt('tutorialDone', 0).clamp(0, 3);
     g.hasOnboarded = asBool('hasOnboarded', false);
     g.autoRotate = asBool('autoRotate', true);
+    g.colorblindMode = asBool('colorblindMode', false);
     g.shopFreeCoinAt = asNullableInt('shopFreeCoinAt');
     g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
     g.rateDismissedAt = asNullableInt('rateDismissedAt');

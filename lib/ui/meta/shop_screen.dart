@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../data/app_state.dart';
 import '../../data/live_ops.dart';
+import '../../game/balance_config.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/countdown_text.dart';
@@ -271,7 +272,7 @@ class ShopScreen extends StatelessWidget {
                     icon: Icons.view_column_rounded,
                     color: PigTheme.sky,
                     count: app.boosterCount('addColumn'),
-                    price: 250,
+                    price: Balance.boosterPrices['addColumn']!,
                     onBuy: () => app.buyBooster('addColumn', 250),
                   ),
                   _BoosterRow(
@@ -279,7 +280,7 @@ class ShopScreen extends StatelessWidget {
                     icon: Icons.cleaning_services_rounded,
                     color: PigTheme.lilac,
                     count: app.boosterCount('clearColumn'),
-                    price: 400,
+                    price: Balance.boosterPrices['clearColumn']!,
                     onBuy: () => app.buyBooster('clearColumn', 400),
                   ),
                   _BoosterRow(
@@ -287,7 +288,7 @@ class ShopScreen extends StatelessWidget {
                     icon: Icons.content_cut_rounded,
                     color: PigTheme.coral,
                     count: app.boosterCount('scissors'),
-                    price: 400,
+                    price: Balance.boosterPrices['scissors']!,
                     onBuy: () => app.buyBooster('scissors', 400),
                   ),
                   const SizedBox(height: 18),

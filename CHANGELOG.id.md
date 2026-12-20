@@ -1,3 +1,15 @@
+## v1.20.0
+
+Warna yang ramah buta warna dan satu sumber angka keseimbangan.
+
+## Fitur baru
+
+- **Huruf untuk buta warna.** Setelan opsional memberi setiap benang satu huruf unik, di stockroom dan chip warna, sehingga warna tidak hanya bergantung pada hue.
+
+## Peningkatan
+
+- **Satu file keseimbangan.** Jumlah kolom, hadiah, harga booster, dan nilai Coin Rush berada di `balance_config.dart`, tidak lagi diulang di banyak layar.
+
 ## v1.19.0
 
 Save lebih tahan banting dan picking lebih tajam.

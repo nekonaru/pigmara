@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../data/app_state.dart';
 import '../../data/native_bridge.dart';
+import '../../game/balance_config.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 
@@ -123,12 +124,12 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
     final canVibrate = widget.app.save.vibrateOn;
     if (best.isBomb) {
       _bombs++;
-      _coins = math.max(0, _coins - 3);
+      _coins = math.max(0, _coins - Balance.coinRushBombPenalty);
       _flash = 1;
       if (canVibrate) HapticFeedback.heavyImpact();
       if (widget.app.save.soundOn) NativeBridge.playSound('fail');
     } else {
-      _coins++;
+      _coins += Balance.coinRushCoin;
       if (canVibrate) HapticFeedback.selectionClick();
       if (widget.app.save.soundOn) NativeBridge.playSound('coin');
     }

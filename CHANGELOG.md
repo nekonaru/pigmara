@@ -1,3 +1,15 @@
+## v1.20.0
+
+Colorblind friendly colors and one source for balance numbers.
+
+## New features
+
+- **Colorblind letters.** An optional setting labels every yarn with a unique letter, in the stockroom and the color chips, so colors never rely on hue alone.
+
+## Improvements
+
+- **One balance file.** Column counts, rewards, booster prices and Coin Rush values live in `balance_config.dart` instead of being repeated across screens.
+
 ## v1.19.0
 
 Hardier saves and a sharper picker.

@@ -8,24 +8,26 @@ import '../theme.dart';
 
 /// A round ball of yarn drawn with a few curved strands.
 class YarnBall extends StatelessWidget {
-  const YarnBall({super.key, required this.color, this.size = 26});
+  const YarnBall({super.key, required this.color, this.size = 26, this.label});
 
   final Color color;
   final double size;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _YarnBallPainter(color),
+      painter: _YarnBallPainter(color, label),
     );
   }
 }
 
 class _YarnBallPainter extends CustomPainter {
-  _YarnBallPainter(this.color);
+  _YarnBallPainter(this.color, this.label);
 
   final Color color;
+  final String? label;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -64,11 +66,30 @@ class _YarnBallPainter extends CustomPainter {
       r * 0.18,
       Paint()..color = Colors.white.withValues(alpha: 0.5),
     );
+
+    final text = label;
+    if (text != null) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: size.width * 0.44,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      painter.paint(
+        canvas,
+        Offset(r - painter.width / 2, r - painter.height / 2),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant _YarnBallPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.color != color || oldDelegate.label != label;
 }
 
 /// One stockroom slot showing the yarn it holds.
@@ -80,6 +101,7 @@ class StockroomCellView extends StatelessWidget {
     this.width = 58,
     this.height = 74,
     this.highlighted = false,
+    this.colorblind = false,
   });
 
   final QueueCell cell;
@@ -87,6 +109,7 @@ class StockroomCellView extends StatelessWidget {
   final double width;
   final double height;
   final bool highlighted;
+  final bool colorblind;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +184,7 @@ class StockroomCellView extends StatelessWidget {
                           color:
                               woolPalette[yarns[i] % woolPalette.length].color,
                           size: width * 0.52,
+                          label: colorblind ? colorLetter(yarns[i]) : null,
                         ),
                       ),
                     if (yarns.length > 1)

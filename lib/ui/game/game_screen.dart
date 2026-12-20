@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../data/app_state.dart';
 import '../../data/native_bridge.dart';
+import '../../game/balance_config.dart';
 import '../../game/game_controller.dart';
 import '../../game/level_generator.dart';
 import '../../game/palette.dart';
@@ -576,13 +577,12 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Future<void> _offerBoosterBuy(String type) async {
-    const prices = {'addColumn': 250, 'clearColumn': 400, 'scissors': 400};
     const labels = {
       'addColumn': 'Add Column',
       'clearColumn': 'Clear Column',
       'scissors': 'Scissors',
     };
-    final price = prices[type]!;
+    final price = Balance.boosterPrices[type]!;
     final buy = await showGameDialog<bool>(
       context,
       Builder(
@@ -812,6 +812,7 @@ class _GameScreenState extends State<GameScreen>
                     colorId: entry.key,
                     count: entry.value,
                     selected: _scene.focusColorId == entry.key,
+                    colorblind: widget.app.save.colorblindMode,
                     onTap: () => _scene.setFocusColor(
                       _scene.focusColorId == entry.key ? null : entry.key,
                     ),
@@ -1056,6 +1057,7 @@ class _GameScreenState extends State<GameScreen>
                         cell: _controller.cells[i],
                         cellKey: _cellKeys[i],
                         highlighted: _hoverCell == i,
+                        colorblind: widget.app.save.colorblindMode,
                       ),
                     ),
                 ],
@@ -1173,11 +1175,13 @@ class _ColorChip extends StatelessWidget {
     required this.count,
     required this.selected,
     required this.onTap,
+    this.colorblind = false,
   });
 
   final int colorId;
   final int count;
   final bool selected;
+  final bool colorblind;
   final VoidCallback onTap;
 
   @override
@@ -1210,7 +1214,7 @@ class _ColorChip extends StatelessWidget {
           ),
           child: Center(
             child: Text(
-              '$count',
+              '${colorblind ? colorLetter(colorId) : ''}$count',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,

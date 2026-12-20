@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import 'balance_config.dart';
 import 'level_generator.dart';
 import 'wool_level.dart';
 
@@ -12,7 +13,7 @@ enum Booster { addColumn, clearColumn, scissors }
 /// One color slot in the stockroom. Holds yarn of a single color and pops
 /// when three strands of that color are together.
 class QueueCell {
-  QueueCell({required this.id, this.capacity = 3});
+  QueueCell({required this.id, this.capacity = Balance.cellCapacity});
 
   final int id;
   final int capacity;
@@ -66,7 +67,7 @@ class GameController extends ChangeNotifier {
     spec = specForLevel(levelNumber);
     level = LevelGenerator.generate(levelNumber).clone();
     cells = <QueueCell>[
-      for (var i = 0; i < 5; i++) QueueCell(id: i),
+      for (var i = 0; i < Balance.baseColumns; i++) QueueCell(id: i),
       for (var i = 0; i < spec.lockedColumns; i++)
         QueueCell(id: 5 + i)..locked = true,
     ];
@@ -122,7 +123,7 @@ class GameController extends ChangeNotifier {
       if (target.colorId != colorId || target.done) continue;
       target.filled++;
       if (target.done) {
-        bonusCoins += 5;
+        bonusCoins += Balance.targetCoins;
         completed = true;
         _replaceTarget(target);
       }
@@ -146,9 +147,9 @@ class GameController extends ChangeNotifier {
   int get stars => (3 - boostersUsed - reviveCount).clamp(1, 3);
 
   int get coinReward {
-    const base = [30, 60, 90];
-    final reward = base[spec.levelType] + stars * 10;
-    return (superMode ? reward * 2 : reward) + bonusCoins;
+    final reward =
+        Balance.levelTypeCoins[spec.levelType] + stars * Balance.starCoins;
+    return (superMode ? reward * Balance.superMultiplier : reward) + bonusCoins;
   }
 
   List<int> get activeColors {
@@ -329,7 +330,9 @@ class GameController extends ChangeNotifier {
         return true;
       }
     }
-    if (cells.where((c) => !c.locked).length >= 8) return false;
+    if (cells.where((c) => !c.locked).length >= Balance.maxColumns) {
+      return false;
+    }
     cells.add(QueueCell(id: cells.length));
     boostersUsed++;
     notifyListeners();
@@ -389,7 +392,9 @@ class GameController extends ChangeNotifier {
 
   /// Adds one column, respecting the maximum. Returns true when added.
   bool _addColumn() {
-    if (cells.where((c) => !c.locked).length >= 8) return false;
+    if (cells.where((c) => !c.locked).length >= Balance.maxColumns) {
+      return false;
+    }
     cells.add(QueueCell(id: cells.length));
     return true;
   }

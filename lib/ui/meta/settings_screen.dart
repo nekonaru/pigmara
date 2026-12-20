@@ -171,13 +171,19 @@ class SettingsScreen extends StatelessWidget {
                     value: save.autoRotate,
                     onTap: app.toggleAutoRotate,
                   ),
+                  _SettingTile(
+                    icon: Icons.visibility_rounded,
+                    title: 'Colorblind letters',
+                    value: save.colorblindMode,
+                    onTap: app.toggleColorblindMode,
+                  ),
                   const SizedBox(height: 18),
                   const SectionTitle(title: 'About'),
                   const SizedBox(height: 10),
                   _InfoTile(
                     icon: Icons.info_rounded,
                     title: 'Version',
-                    trailing: '1.19.0',
+                    trailing: '1.20.0',
                   ),
                   _InfoTile(
                     icon: Icons.shield_rounded,
@@ -263,7 +269,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Center(
-                    child: Text('Pigmara 1.19.0', style: bodyStyle(size: 12)),
+                    child: Text('Pigmara 1.20.0', style: bodyStyle(size: 12)),
                   ),
                   const SizedBox(height: 30),
                 ],

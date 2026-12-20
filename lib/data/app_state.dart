@@ -554,6 +554,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  void toggleColorblindMode() {
+    save.colorblindMode = !save.colorblindMode;
+    _commit();
+  }
+
   bool get shopFreeCoinAvailable {
     final at = save.shopFreeCoinAt;
     if (at == null) return true;

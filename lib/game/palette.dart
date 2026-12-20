@@ -35,3 +35,6 @@ const List<WoolColor> woolPalette = [
 ];
 
 int paletteArgb(int id) => woolPalette[id % woolPalette.length].argb;
+
+/// A unique letter per color, shown in colorblind mode.
+String colorLetter(int id) => String.fromCharCode(65 + id % 26);
