@@ -60,22 +60,45 @@ void main() {
     'tablet': const Size(800, 1280),
   };
 
+  final scales = <String, double>{
+    'normal text': 1.0,
+    'large text': 1.5,
+    'huge text': 2.0,
+  };
+
   for (final entry in screens.entries) {
     for (final sizeEntry in sizes.entries) {
-      testWidgets('${entry.key} fits ${sizeEntry.key}', (tester) async {
-        tester.view.physicalSize = sizeEntry.value;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final app = AppState();
-        await tester.pumpWidget(
-          AppScope(
-            app: app,
-            child: MaterialApp(theme: PigTheme.theme(), home: entry.value(app)),
-          ),
+      for (final scaleEntry in scales.entries) {
+        // Only sweep the text scales on the common phone size.
+        if (scaleEntry.value != 1.0 && sizeEntry.key != 'phone') continue;
+        testWidgets(
+          '${entry.key} fits ${sizeEntry.key} with ${scaleEntry.key}',
+          (tester) async {
+            tester.view.physicalSize = sizeEntry.value;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            final app = AppState();
+            await tester.pumpWidget(
+              AppScope(
+                app: app,
+                child: MaterialApp(
+                  theme: PigTheme.theme(),
+                  home: Builder(
+                    builder: (context) => MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        textScaler: TextScaler.linear(scaleEntry.value),
+                      ),
+                      child: entry.value(app),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(tester.takeException(), isNull);
+          },
         );
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(tester.takeException(), isNull);
-      });
+      }
     }
   }
 }

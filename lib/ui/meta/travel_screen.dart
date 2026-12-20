@@ -171,14 +171,23 @@ class TravelScreen extends StatelessWidget {
                         size: 20,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        '$postcards postcards collected',
-                        style: bodyStyle(size: 12.5),
+                      Flexible(
+                        child: Text(
+                          '$postcards postcards collected',
+                          style: bodyStyle(size: 12.5),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
-                      Text(
-                        'Win levels to earn more',
-                        style: bodyStyle(size: 11),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Win levels to earn more',
+                          style: bodyStyle(size: 11),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                        ),
                       ),
                     ],
                   ),

@@ -1,3 +1,11 @@
+## v1.21.0
+
+Tata letak yang tetap rapi saat teks diperbesar.
+
+## Peningkatan
+
+- **Dukungan text scale.** Setiap layar kini diuji pada ukuran teks 1,5x dan 2x, dan layar yang overflow (kartu home, header travel) sudah diperbaiki.
+
 ## v1.20.0
 
 Warna yang ramah buta warna dan satu sumber angka keseimbangan.

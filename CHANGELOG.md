@@ -1,3 +1,11 @@
+## v1.21.0
+
+Layouts that survive big text.
+
+## Improvements
+
+- **Text scale support.** Every screen is now checked at 1.5x and 2x text size, and the screens that overflowed (home cards, travel header) were fixed.
+
 ## v1.20.0
 
 Colorblind friendly colors and one source for balance numbers.

@@ -419,8 +419,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: GestureDetector(
                           onTap: () => _push(const LevelSelectScreen()),
                           child: Container(
-                            height: 52,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            constraints: const BoxConstraints(minHeight: 52),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(16),
