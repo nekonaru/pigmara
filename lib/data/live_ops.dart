@@ -209,7 +209,8 @@ List<int> raceRivalPoints(int eventStart, int now) {
   final fraction = elapsed / raceEventDurationMs;
   final points = <int>[];
   for (var i = 0; i < raceRivalNames.length; i++) {
-    final h = ((eventStart ~/ 1000) + i * 977) % 1000;
+    final eventIndex = eventStart ~/ raceEventDurationMs;
+    final h = ((eventStart ~/ 1000) + i * 977 + eventIndex * 131) % 1000;
     final max = 90 + h % 260;
     points.add((max * fraction).round());
   }

@@ -41,6 +41,7 @@ class WoolSceneState extends ChangeNotifier {
   }
 
   void tick(double dt) {
+    final before = idle;
     if (heldSurfaceId == null && autoRotate) {
       idle += dt * 0.12;
     }
@@ -48,7 +49,10 @@ class WoolSceneState extends ChangeNotifier {
     if (collectedAt.isNotEmpty) {
       collectedAt.removeWhere((id, at) => clock - at > 1.0);
     }
-    notifyListeners();
+    // Repaint only when something visible can change.
+    if (idle != before || collectedAt.isNotEmpty || hintSurfaceId != null) {
+      notifyListeners();
+    }
   }
 
   void rotateBy(double dx, double dy) {

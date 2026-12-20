@@ -132,7 +132,7 @@ class _Patch {
 /// Builds full 3D levels from their number. Deterministic and cached.
 class LevelGenerator {
   static final Map<int, WoolLevel> _cache = {};
-  static const int _cacheLimit = 16;
+  static const int _cacheLimit = 6;
 
   static WoolLevel generate(int number) {
     final cached = _cache[number];
@@ -395,6 +395,22 @@ class LevelGenerator {
         surfaces.add(twin);
         nextId++;
       }
+    }
+
+    // Every color must be a multiple of three so its column can always clear.
+    final byColor = <int, List<WoolSurface>>{};
+    for (final s in surfaces) {
+      byColor.putIfAbsent(s.colorId, () => []).add(s);
+    }
+    for (final group in byColor.values) {
+      final sum = group.fold<int>(0, (a, s) => a + s.piecesTotal);
+      final remainder = sum % 3;
+      if (remainder == 0) continue;
+      final biggest = group.reduce(
+        (a, b) => a.piecesTotal >= b.piecesTotal ? a : b,
+      );
+      biggest.piecesTotal += 3 - remainder;
+      biggest.piecesLeft += 3 - remainder;
     }
 
     var totalPieces = 0;

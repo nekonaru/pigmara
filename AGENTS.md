@@ -16,4 +16,5 @@ REPO: https://github.com/nekonaru/pigmara
 ```
 
 Assumptions: the app kind comes from the Android and iOS runner folders, and the
-pipeline is direct because the repository has no CI workflow yet.
+pipeline is direct, with `.github/workflows/build-apk.yml` analyzing, testing and
+building the APK on every push.

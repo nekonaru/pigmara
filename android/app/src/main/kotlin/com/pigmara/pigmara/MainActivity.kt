@@ -27,6 +27,17 @@ class MainActivity : FlutterActivity() {
             )
             .build()
 
+        // Warm the sound cache so the first tap is not silent.
+        Thread {
+            for (name in ALLOWED_SOUNDS) {
+                try {
+                    soundIds[name] = loadSound(name)
+                } catch (_: Exception) {
+                    soundIds[name] = 0
+                }
+            }
+        }.start()
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pigmara/native")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -46,6 +57,18 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    private fun loadSound(name: String): Int {
+        val pool = soundPool ?: return 0
+        // SoundPool needs a real file, assets may be compressed inside the apk.
+        val target = File(cacheDir, "sfx_$name.wav")
+        if (!target.exists()) {
+            assets.open("sfx/$name.wav").use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+        return pool.load(target.absolutePath, 1)
+    }
+
     private fun playSound(name: String) {
         val pool = soundPool ?: return
         if (name !in ALLOWED_SOUNDS) return
@@ -55,14 +78,7 @@ class MainActivity : FlutterActivity() {
             return
         }
         try {
-            // SoundPool needs a real file, assets may be compressed inside the apk.
-            val target = File(cacheDir, "sfx_$name.wav")
-            if (!target.exists()) {
-                assets.open("sfx/$name.wav").use { input ->
-                    target.outputStream().use { output -> input.copyTo(output) }
-                }
-            }
-            soundIds[name] = pool.load(target.absolutePath, 1)
+            soundIds[name] = loadSound(name)
         } catch (_: Exception) {
             soundIds[name] = 0
         }

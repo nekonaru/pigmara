@@ -24,9 +24,6 @@ class _RateDialogState extends State<RateDialog> {
 
   void _send() {
     widget.app.markRateShown(dismissed: _stars < 4);
-    if (_stars >= 4) {
-      widget.app.addCoins(100);
-    }
     Navigator.of(context).pop();
     if (_stars < 4) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -87,7 +84,7 @@ class _RateDialogState extends State<RateDialog> {
               if (_stars >= 4) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Glad you like it! Here are 100 coins.',
+                  'Glad you like it!',
                   style: bodyStyle(size: 12, color: PigTheme.mintDark),
                   textAlign: TextAlign.center,
                 ),

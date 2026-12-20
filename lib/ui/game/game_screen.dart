@@ -96,9 +96,12 @@ class _GameScreenState extends State<GameScreen>
     final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     final step = dt.clamp(0.0, 0.1);
-    _scene.tick(step);
+    if (!_dialogOpen) {
+      _scene.tick(step);
+    }
     // Turntable inertia after a swipe, in radians per second.
-    if (!_pointerDown &&
+    if (!_dialogOpen &&
+        !_pointerDown &&
         _dragSurfaceId == null &&
         (_yawVelocity.abs() > 0.01 || _pitchVelocity.abs() > 0.01)) {
       _scene.rotateBy(_yawVelocity * step, _pitchVelocity * step);
@@ -351,6 +354,17 @@ class _GameScreenState extends State<GameScreen>
     await Future<void>.delayed(const Duration(milliseconds: 750));
     if (!mounted) return;
 
+    widget.app.addQuestProgress('stars', _controller.stars);
+    widget.app.completeLevel(
+      widget.levelNumber,
+      _controller.stars,
+      _controller.coinReward,
+    );
+    if (_superMode) widget.app.consumeSuperCharge();
+    setState(() {});
+    LevelGenerator.prefetch(widget.levelNumber + 1);
+
+    // The win is already saved, so the bonus round cannot lose it.
     var bonusCoins = 0;
     if (widget.levelNumber % 10 == 0) {
       bonusCoins =
@@ -364,18 +378,9 @@ class _GameScreenState extends State<GameScreen>
           ) ??
           0;
       if (!mounted) return;
+      if (bonusCoins > 0) widget.app.addCoins(bonusCoins);
     }
 
-    widget.app.addQuestProgress('stars', _controller.stars);
-    widget.app.completeLevel(
-      widget.levelNumber,
-      _controller.stars,
-      _controller.coinReward + bonusCoins,
-    );
-    if (_superMode) widget.app.consumeSuperCharge();
-    setState(() {});
-    LevelGenerator.prefetch(widget.levelNumber + 1);
-    _dialogOpen = true;
     final totalCoins = _controller.coinReward + bonusCoins;
     final goNext = await showGameDialog<bool>(
       context,

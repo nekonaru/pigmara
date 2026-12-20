@@ -20,7 +20,7 @@ class WoolSurface {
   final int id;
   final int colorId;
   final List<int> triangles;
-  final int piecesTotal;
+  int piecesTotal;
   int piecesLeft;
   final Vec3 center;
   final double radius;
