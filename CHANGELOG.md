@@ -1,3 +1,14 @@
+## v1.19.0
+
+Hardier saves and a sharper picker.
+
+## Improvements
+
+- **Tolerant saves.** One damaged field falls back to its default instead of discarding the whole save, and values are range checked.
+- **Save on leave.** Progress is written when the app goes to the background and hearts refresh on return.
+- **Allocation free picking.** Wool picking no longer creates an object per triangle.
+- **iPad ready.** The iOS app declares full screen mode so portrait only is valid on iPad.
+
 ## v1.18.0
 
 The second audit wave: balance guarantees and a calmer render loop.

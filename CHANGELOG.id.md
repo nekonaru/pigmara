@@ -1,3 +1,14 @@
+## v1.19.0
+
+Save lebih tahan banting dan picking lebih tajam.
+
+## Peningkatan
+
+- **Save toleran.** Satu field rusak kembali ke default, bukan membuang seluruh save, dan nilainya dibatasi rentang wajar.
+- **Simpan saat pergi.** Progres ditulis saat app ke background dan hati disegarkan saat kembali.
+- **Picking tanpa alokasi.** Pemilihan wol tidak lagi membuat objek per segitiga.
+- **Siap iPad.** Aplikasi iOS menyatakan mode full screen sehingga portrait-only valid di iPad.
+
 ## v1.18.0
 
 Gelombang audit kedua: jaminan keseimbangan dan render loop yang lebih tenang.
