@@ -589,37 +589,40 @@ class WoolPicker {
     final surfaces = level.surfaces;
     var bestT = double.infinity;
     int? bestSurface;
+    final ox = origin.x, oy = origin.y, oz = origin.z;
+    final rdx = dir.x, rdy = dir.y, rdz = dir.z;
 
+    // Inlined Moller-Trumbore, no allocations per triangle.
     for (var t = 0; t < triCount; t++) {
       final surface = surfaces[level.surfaceOfTriangle[t]];
       if (!surface.active || surface.isGone) continue;
-      final a = Vec3(pos[t * 9], pos[t * 9 + 1], pos[t * 9 + 2]);
-      final b = Vec3(pos[t * 9 + 3], pos[t * 9 + 4], pos[t * 9 + 5]);
-      final c = Vec3(pos[t * 9 + 6], pos[t * 9 + 7], pos[t * 9 + 8]);
-      final hit = _intersect(origin, dir, a, b, c);
-      if (hit != null && hit < bestT) {
+      final ax = pos[t * 9], ay = pos[t * 9 + 1], az = pos[t * 9 + 2];
+      final e1x = pos[t * 9 + 3] - ax;
+      final e1y = pos[t * 9 + 4] - ay;
+      final e1z = pos[t * 9 + 5] - az;
+      final e2x = pos[t * 9 + 6] - ax;
+      final e2y = pos[t * 9 + 7] - ay;
+      final e2z = pos[t * 9 + 8] - az;
+      final px = rdy * e2z - rdz * e2y;
+      final py = rdz * e2x - rdx * e2z;
+      final pz = rdx * e2y - rdy * e2x;
+      final det = e1x * px + e1y * py + e1z * pz;
+      if (det.abs() < 1e-7) continue;
+      final inv = 1 / det;
+      final sx = ox - ax, sy = oy - ay, sz = oz - az;
+      final u = (sx * px + sy * py + sz * pz) * inv;
+      if (u < 0 || u > 1) continue;
+      final qx = sy * e1z - sz * e1y;
+      final qy = sz * e1x - sx * e1z;
+      final qz = sx * e1y - sy * e1x;
+      final v = (rdx * qx + rdy * qy + rdz * qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      final hit = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (hit > 0.01 && hit < bestT) {
         bestT = hit;
         bestSurface = surface.id;
       }
     }
     return bestSurface;
-  }
-
-  static double? _intersect(Vec3 o, Vec3 d, Vec3 a, Vec3 b, Vec3 c) {
-    const eps = 1e-7;
-    final e1 = b - a;
-    final e2 = c - a;
-    final p = d.cross(e2);
-    final det = e1.dot(p);
-    if (det.abs() < eps) return null;
-    final inv = 1 / det;
-    final s = o - a;
-    final u = s.dot(p) * inv;
-    if (u < 0 || u > 1) return null;
-    final q = s.cross(e1);
-    final v = d.dot(q) * inv;
-    if (v < 0 || u + v > 1) return null;
-    final t = e2.dot(q) * inv;
-    return t > 0.01 ? t : null;
   }
 }

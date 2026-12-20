@@ -40,6 +40,26 @@ void main() {
     expect(h.tutorialDone, 2);
   });
 
+  test('a damaged save keeps the healthy fields', () {
+    final save = SaveGame.fromJson({
+      'coins': 'not a number',
+      'hearts': 3.7,
+      'currentLevel': -5,
+      'stars': {'1': 2, 'bad': 1, '2': 'x'},
+      'ownedCards': ['cake', 3, 'frog'],
+      'playerName': 42,
+      'cardStars': {'cake': 'x', 'frog': 2},
+    });
+    expect(save.coins, 250);
+    expect(save.hearts, 3);
+    expect(save.currentLevel, 1);
+    expect(save.starsByLevel[1], 2);
+    expect(save.starsByLevel.containsKey(2), isFalse);
+    expect(save.ownedCards, ['cake', 'frog']);
+    expect(save.playerName, 'Player');
+    expect(save.cardStars['frog'], 2);
+  });
+
   test('quest progress and claiming', () {
     final app = AppState();
     final quests = app.todaysQuests;

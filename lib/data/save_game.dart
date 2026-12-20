@@ -118,63 +118,109 @@ class SaveGame {
     'rateDismissedAt': rateDismissedAt,
   };
 
+  /// Tolerant decoder: one damaged field falls back to its default instead of
+  /// discarding the whole save.
   factory SaveGame.fromJson(Map<String, dynamic> json) {
     final g = SaveGame();
-    g.coins = (json['coins'] as num?)?.toInt() ?? 250;
-    g.hearts = (json['hearts'] as num?)?.toInt() ?? 5;
-    g.nextHeartAt = (json['nextHeartAt'] as num?)?.toInt();
-    g.currentLevel = (json['currentLevel'] as num?)?.toInt() ?? 1;
-    final stars = json['stars'] as Map<String, dynamic>? ?? {};
-    g.starsByLevel = stars.map(
-      (k, v) => MapEntry(int.parse(k), (v as num).toInt()),
-    );
-    final boost = json['boosters'] as Map<String, dynamic>? ?? {};
-    for (final entry in boost.entries) {
-      g.boosters[entry.key] = (entry.value as num).toInt();
+
+    int asInt(String key, int fallback) {
+      final v = json[key];
+      if (v is num) return v.toInt();
+      if (v is String) return int.tryParse(v) ?? fallback;
+      return fallback;
     }
-    g.dailyDayIndex = (json['dailyDayIndex'] as num?)?.toInt() ?? 0;
-    g.dailyClaimedAt = (json['dailyClaimedAt'] as num?)?.toInt();
-    g.soundOn = json['soundOn'] as bool? ?? true;
-    g.musicOn = json['musicOn'] as bool? ?? true;
-    g.vibrateOn = json['vibrateOn'] as bool? ?? true;
-    g.battlePassXp = (json['battlePassXp'] as num?)?.toInt() ?? 0;
-    g.battlePassPremium = json['battlePassPremium'] as bool? ?? false;
-    g.battlePassClaimed =
-        (json['battlePassClaimed'] as List?)?.cast<int>() ?? [];
-    g.miniBpXp = (json['miniBpXp'] as num?)?.toInt() ?? 0;
-    g.miniBpClaimed = (json['miniBpClaimed'] as List?)?.cast<int>() ?? [];
-    g.cardToken = (json['cardToken'] as num?)?.toInt() ?? 1;
-    g.ownedCards = (json['ownedCards'] as List?)?.cast<String>() ?? [];
-    final starsMap = json['cardStars'] as Map<String, dynamic>? ?? {};
-    g.cardStars = starsMap.map((k, v) => MapEntry(k, (v as num).toInt()));
-    g.postcards = (json['postcards'] as num?)?.toInt() ?? 0;
-    final parts = json['travelParts'] as Map<String, dynamic>? ?? {};
-    g.travelParts = parts.map((k, v) => MapEntry(k, (v as num).toInt()));
-    g.piggyBankCoins = (json['piggyBankCoins'] as num?)?.toInt() ?? 0;
-    g.winningStreak = (json['winningStreak'] as num?)?.toInt() ?? 0;
-    g.maxWinningStreak = (json['maxWinningStreak'] as num?)?.toInt() ?? 0;
-    g.superCharges = (json['superCharges'] as num?)?.toInt() ?? 0;
-    g.removeAds = json['removeAds'] as bool? ?? false;
-    g.levelsWon = (json['levelsWon'] as num?)?.toInt() ?? 0;
-    g.totalStars = (json['totalStars'] as num?)?.toInt() ?? 0;
-    g.playerName = json['playerName'] as String? ?? 'Player';
-    g.avatarIndex = (json['avatarIndex'] as num?)?.toInt() ?? 0;
-    g.questDay = (json['questDay'] as num?)?.toInt() ?? 0;
-    final progress = json['questProgress'] as Map<String, dynamic>? ?? {};
-    g.questProgress = progress.map((k, v) => MapEntry(k, (v as num).toInt()));
-    g.questClaimed = (json['questClaimed'] as List?)?.cast<String>() ?? [];
-    g.raceStartAt = (json['raceStartAt'] as num?)?.toInt() ?? 0;
-    g.racePoints = (json['racePoints'] as num?)?.toInt() ?? 0;
-    g.raceSettledAt = (json['raceSettledAt'] as num?)?.toInt() ?? 0;
-    g.starterPackBought = json['starterPackBought'] as bool? ?? false;
-    g.specialDealAt = (json['specialDealAt'] as num?)?.toInt() ?? 0;
-    g.lastChooseAtLevel = (json['lastChooseAtLevel'] as num?)?.toInt() ?? 0;
-    g.tutorialDone = (json['tutorialDone'] as num?)?.toInt() ?? 0;
-    g.hasOnboarded = json['hasOnboarded'] as bool? ?? false;
-    g.autoRotate = json['autoRotate'] as bool? ?? true;
-    g.shopFreeCoinAt = (json['shopFreeCoinAt'] as num?)?.toInt();
-    g.rateShownAtLevel = (json['rateShownAtLevel'] as num?)?.toInt() ?? 0;
-    g.rateDismissedAt = (json['rateDismissedAt'] as num?)?.toInt();
+
+    int? asNullableInt(String key) {
+      final v = json[key];
+      if (v is num) return v.toInt();
+      if (v is String) return int.tryParse(v);
+      return null;
+    }
+
+    bool asBool(String key, bool fallback) {
+      final v = json[key];
+      return v is bool ? v : fallback;
+    }
+
+    String asString(String key, String fallback) {
+      final v = json[key];
+      return v is String && v.isNotEmpty ? v : fallback;
+    }
+
+    List<T> asList<T>(String key) {
+      final v = json[key];
+      if (v is List) return v.whereType<T>().toList();
+      return <T>[];
+    }
+
+    Map<String, int> asIntMap(String key) {
+      final v = json[key];
+      if (v is! Map) return {};
+      final out = <String, int>{};
+      v.forEach((k, value) {
+        if (value is num) out['$k'] = value.toInt();
+      });
+      return out;
+    }
+
+    g.coins = asInt('coins', 250).clamp(0, 999999999);
+    g.hearts = asInt('hearts', 5).clamp(0, 5);
+    g.nextHeartAt = asNullableInt('nextHeartAt');
+    g.currentLevel = asInt('currentLevel', 1).clamp(1, 341);
+    final stars = json['stars'];
+    if (stars is Map) {
+      stars.forEach((k, value) {
+        final level = int.tryParse('$k');
+        if (level != null && value is num) {
+          g.starsByLevel[level] = value.toInt().clamp(0, 3);
+        }
+      });
+    }
+    final boost = json['boosters'];
+    if (boost is Map) {
+      boost.forEach((k, value) {
+        if (value is num) g.boosters['$k'] = value.toInt().clamp(0, 999);
+      });
+    }
+    g.dailyDayIndex = asInt('dailyDayIndex', 0);
+    g.dailyClaimedAt = asNullableInt('dailyClaimedAt');
+    g.soundOn = asBool('soundOn', true);
+    g.musicOn = asBool('musicOn', true);
+    g.vibrateOn = asBool('vibrateOn', true);
+    g.battlePassXp = asInt('battlePassXp', 0).clamp(0, 999999);
+    g.battlePassPremium = asBool('battlePassPremium', false);
+    g.battlePassClaimed = asList<int>('battlePassClaimed');
+    g.miniBpXp = asInt('miniBpXp', 0).clamp(0, 999999);
+    g.miniBpClaimed = asList<int>('miniBpClaimed');
+    g.cardToken = asInt('cardToken', 1).clamp(0, 9999);
+    g.ownedCards = asList<String>('ownedCards');
+    g.cardStars = asIntMap('cardStars');
+    g.postcards = asInt('postcards', 0).clamp(0, 9999);
+    g.travelParts = asIntMap('travelParts');
+    g.piggyBankCoins = asInt('piggyBankCoins', 0).clamp(0, 999999999);
+    g.winningStreak = asInt('winningStreak', 0).clamp(0, 99999);
+    g.maxWinningStreak = asInt('maxWinningStreak', 0).clamp(0, 99999);
+    g.superCharges = asInt('superCharges', 0).clamp(0, 99);
+    g.removeAds = asBool('removeAds', false);
+    g.levelsWon = asInt('levelsWon', 0).clamp(0, 999999);
+    g.totalStars = asInt('totalStars', 0).clamp(0, 999999);
+    g.playerName = asString('playerName', 'Player');
+    g.avatarIndex = asInt('avatarIndex', 0).clamp(0, 9);
+    g.questDay = asInt('questDay', 0);
+    g.questProgress = asIntMap('questProgress');
+    g.questClaimed = asList<String>('questClaimed');
+    g.raceStartAt = asInt('raceStartAt', 0);
+    g.racePoints = asInt('racePoints', 0).clamp(0, 999999);
+    g.raceSettledAt = asInt('raceSettledAt', 0);
+    g.starterPackBought = asBool('starterPackBought', false);
+    g.specialDealAt = asInt('specialDealAt', 0);
+    g.lastChooseAtLevel = asInt('lastChooseAtLevel', 0).clamp(0, 999999);
+    g.tutorialDone = asInt('tutorialDone', 0).clamp(0, 3);
+    g.hasOnboarded = asBool('hasOnboarded', false);
+    g.autoRotate = asBool('autoRotate', true);
+    g.shopFreeCoinAt = asNullableInt('shopFreeCoinAt');
+    g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
+    g.rateDismissedAt = asNullableInt('rateDismissedAt');
     return g;
   }
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'cards.dart';
 import 'live_ops.dart';
@@ -9,7 +9,7 @@ import 'native_bridge.dart';
 import 'save_game.dart';
 
 /// Central game state: economy, progress, settings and persistence.
-class AppState extends ChangeNotifier {
+class AppState extends ChangeNotifier with WidgetsBindingObserver {
   AppState();
 
   SaveGame save = SaveGame();
@@ -50,6 +50,7 @@ class AppState extends ChangeNotifier {
     _heartTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       refreshTimeBasedState();
     });
+    WidgetsBinding.instance.addObserver(this);
     loaded = true;
     notifyListeners();
     if (save.musicOn) unawaited(NativeBridge.setMusic(true));
@@ -60,6 +61,16 @@ class AppState extends ChangeNotifier {
     final changed = _regenerateHearts();
     _ensureQuestDay();
     if (changed) notifyListeners();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      unawaited(_save());
+    } else if (state == AppLifecycleState.resumed) {
+      refreshTimeBasedState();
+    }
   }
 
   Future<void> _save() {
@@ -635,6 +646,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _heartTimer?.cancel();
     super.dispose();
   }
