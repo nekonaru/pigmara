@@ -1,3 +1,11 @@
+## v1.24.0
+
+Kolom stockroom yang mudah dibaca.
+
+## Peningkatan
+
+- **Titik kapasitas.** Setiap kolom menampilkan tiga titik sehingga kamu bisa melihat seberapa penuh kolomnya.
+
 ## v1.23.0
 
 Satu bahasa motion untuk seluruh aplikasi.

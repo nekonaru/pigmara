@@ -1,3 +1,11 @@
+## v1.24.0
+
+Readable stockroom columns.
+
+## Improvements
+
+- **Capacity dots.** Every column shows three dots so you can see how full it is at a glance.
+
 ## v1.23.0
 
 One motion language across the app.
