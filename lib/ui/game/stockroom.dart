@@ -167,6 +167,26 @@ class StockroomCellView extends StatelessWidget {
                   alignment: Alignment.bottomCenter,
                   children: [
                     Positioned(
+                      top: 5,
+                      left: 5,
+                      child: Row(
+                        children: [
+                          for (var k = 0; k < cell.capacity; k++)
+                            Container(
+                              width: 5,
+                              height: 5,
+                              margin: const EdgeInsets.only(right: 2),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: k < yarns.length
+                                    ? PigTheme.cocoa.withValues(alpha: 0.55)
+                                    : PigTheme.cocoa.withValues(alpha: 0.12),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
                       bottom: 8,
                       child: Container(
                         width: width * 0.62,
