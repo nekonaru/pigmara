@@ -3,6 +3,7 @@
         android:label="Pigmara"
         android:name="${applicationName}"
         android:usesCleartextTraffic="false"
+        android:allowBackup="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
