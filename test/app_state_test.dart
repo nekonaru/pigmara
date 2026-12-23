@@ -232,6 +232,18 @@ void main() {
     );
   });
 
+  test('replaying a cleared level earns no farming rewards', () {
+    final app = AppState();
+    app.completeLevel(1, 3, 40);
+    final coins = app.save.coins;
+    final won = app.save.levelsWon;
+    final streak = app.save.winningStreak;
+    app.completeLevel(1, 3, 40);
+    expect(app.save.coins, coins);
+    expect(app.save.levelsWon, won);
+    expect(app.save.winningStreak, streak);
+  });
+
   test('reset progress restores the defaults', () {
     final app = AppState()
       ..save.coins = 9999

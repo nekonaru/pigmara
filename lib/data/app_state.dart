@@ -171,10 +171,16 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool isLevelUnlocked(int level) => level <= save.currentLevel;
 
   void completeLevel(int level, int stars, int coinReward) {
+    final firstClear = level >= save.currentLevel;
     final previousStars = save.starsByLevel[level] ?? 0;
     if (stars > previousStars) {
       save.totalStars += stars - previousStars;
       save.starsByLevel[level] = stars;
+    }
+    if (!firstClear) {
+      // Replays only add the star difference, never farming rewards.
+      _commit();
+      return;
     }
     if (level >= save.currentLevel) {
       save.currentLevel = level + 1;

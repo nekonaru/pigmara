@@ -50,7 +50,10 @@ class WoolSceneState extends ChangeNotifier {
       collectedAt.removeWhere((id, at) => clock - at > 1.0);
     }
     // Repaint only when something visible can change.
-    if (idle != before || collectedAt.isNotEmpty || hintSurfaceId != null) {
+    if (idle != before ||
+        collectedAt.isNotEmpty ||
+        hintSurfaceId != null ||
+        clock < 1.7) {
       notifyListeners();
     }
   }
@@ -607,7 +610,8 @@ class WoolPicker {
       final py = rdz * e2x - rdx * e2z;
       final pz = rdx * e2y - rdy * e2x;
       final det = e1x * px + e1y * py + e1z * pz;
-      if (det.abs() < 1e-7) continue;
+      // Keep only front facing triangles, matching what the painter draws.
+      if (det < 1e-7) continue;
       final inv = 1 / det;
       final sx = ox - ax, sy = oy - ay, sz = oz - az;
       final u = (sx * px + sy * py + sz * pz) * inv;

@@ -242,6 +242,7 @@ class ShopScreen extends StatelessWidget {
                           icon: Icons.favorite_rounded,
                           color: PigTheme.coral,
                           onTap: () {
+                            if (app.heartsFull) return;
                             if (app.spendCoins(300)) app.refillHearts();
                           },
                         ),

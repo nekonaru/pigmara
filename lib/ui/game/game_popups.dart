@@ -521,6 +521,7 @@ class NoHeartsPopup extends StatelessWidget {
                 width: 250,
                 fontSize: 16,
                 onTap: () {
+                  if (app.heartsFull) return;
                   if (app.spendCoins(300)) {
                     app.refillHearts();
                     onClose();

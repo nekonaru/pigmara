@@ -491,11 +491,14 @@ class _GameScreenState extends State<GameScreen>
     _dialogOpen = true;
     final action = await showGameDialog<PauseAction>(
       context,
-      PausePopup(
-        app: widget.app,
-        onResume: () => Navigator.of(context).pop(PauseAction.resume),
-        onRestart: () => Navigator.of(context).pop(PauseAction.restart),
-        onQuit: () => Navigator.of(context).pop(PauseAction.quit),
+      ListenableBuilder(
+        listenable: widget.app,
+        builder: (context, _) => PausePopup(
+          app: widget.app,
+          onResume: () => Navigator.of(context).pop(PauseAction.resume),
+          onRestart: () => Navigator.of(context).pop(PauseAction.restart),
+          onQuit: () => Navigator.of(context).pop(PauseAction.quit),
+        ),
       ),
     );
     _dialogOpen = false;
