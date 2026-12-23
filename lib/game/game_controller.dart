@@ -371,6 +371,7 @@ class GameController extends ChangeNotifier {
       if (cellIndex == null) break;
       _collect(s, cellIndex);
       taken++;
+      if (status != GameStatus.playing) break;
     }
     boostersUsed++;
     if (level.surfaces.every((s) => s.isGone)) status = GameStatus.won;

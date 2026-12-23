@@ -39,7 +39,10 @@ void main() {
       app.save.hearts = 2;
       final at = DateTime.now().add(const Duration(minutes: 3));
       app.save.nextHeartAt = at.millisecondsSinceEpoch;
-      expect(app.nextHeartAt!.millisecondsSinceEpoch, at.millisecondsSinceEpoch);
+      expect(
+        app.nextHeartAt!.millisecondsSinceEpoch,
+        at.millisecondsSinceEpoch,
+      );
       expect(app.timeToNextHeart, isNotNull);
       expect(app.timeToNextHeart!.inSeconds, inInclusiveRange(170, 180));
     });
@@ -204,6 +207,13 @@ void main() {
       final before = controller.piecesLeft;
       expect(controller.scissors(), isTrue);
       expect(controller.piecesLeft, before - 3);
+    });
+
+    test('scissors does nothing after the level is over', () {
+      final controller = GameController(1)..status = GameStatus.lost;
+      final before = controller.piecesLeft;
+      expect(controller.scissors(), isFalse);
+      expect(controller.piecesLeft, before);
     });
 
     test('revive clears the stockroom and adds a column', () {

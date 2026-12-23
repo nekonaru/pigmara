@@ -579,7 +579,11 @@ class _GameScreenState extends State<GameScreen>
     _buzz(Haptic.medium);
     widget.app.addQuestProgress('boosters', 1);
     if (_showTutorial && widget.levelNumber > 1) _finishTutorial();
-    if (_controller.status == GameStatus.won) _onWon();
+    if (_controller.status == GameStatus.won) {
+      _onWon();
+    } else if (_controller.status == GameStatus.lost) {
+      _onLost();
+    }
     setState(() {});
   }
 
