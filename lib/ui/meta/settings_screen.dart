@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/app_info.dart';
+import '../../data/achievements.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
@@ -259,6 +260,18 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Best win streak',
                     trailing: '${save.maxWinningStreak}',
                   ),
+                  const SizedBox(height: 18),
+                  const SectionTitle(title: 'Achievements'),
+                  const SizedBox(height: 10),
+                  for (final achievement in achievements)
+                    _InfoTile(
+                      icon: Icons.emoji_events_rounded,
+                      title: achievement.title,
+                      trailing: achievement.isDone(save)
+                          ? 'Done'
+                          : '${achievement.progressOf(save)}/'
+                                '${achievement.target}',
+                    ),
                   const SizedBox(height: 18),
                   const SectionTitle(title: 'Danger zone'),
                   const SizedBox(height: 10),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigmara/data/app_state.dart';
+import 'package:pigmara/data/achievements.dart';
 import 'package:pigmara/data/cards.dart';
 import 'package:pigmara/data/live_ops.dart';
 import 'package:pigmara/data/save_game.dart';
@@ -358,6 +359,15 @@ void main() {
     expect(app.claimDailyPuzzle(), AppState.dailyPuzzleCoins);
     expect(app.claimDailyPuzzle(), 0);
     expect(app.dailyPuzzleAvailable, isFalse);
+  });
+
+  test('achievements track the save', () {
+    final save = SaveGame()..levelsWon = 10;
+    final ten = achievements.firstWhere((a) => a.id == 'ten-wins');
+    expect(ten.isDone(save), isTrue);
+    final hundred = achievements.firstWhere((a) => a.id == 'hundred-wins');
+    expect(hundred.progressOf(save), 10);
+    expect(hundred.isDone(save), isFalse);
   });
 
   test('an old save without lastSeenAt still decodes', () {
