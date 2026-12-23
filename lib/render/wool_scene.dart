@@ -21,6 +21,10 @@ class WoolSceneState extends ChangeNotifier {
   int? focusColorId;
   bool autoRotate = true;
 
+  /// Set while the host needs continuous frames (for example the tutorial
+  /// hint icon) even when nothing else moves.
+  bool needsFrames = false;
+
   /// Surface id to the clock time when it was fully collected.
   final Map<int, double> collectedAt = {};
 
@@ -53,6 +57,7 @@ class WoolSceneState extends ChangeNotifier {
     if (idle != before ||
         collectedAt.isNotEmpty ||
         hintSurfaceId != null ||
+        needsFrames ||
         clock < 1.7) {
       notifyListeners();
     }

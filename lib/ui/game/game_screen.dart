@@ -101,6 +101,7 @@ class _GameScreenState extends State<GameScreen>
     _lastTick = elapsed;
     final step = dt.clamp(0.0, 0.1);
     if (!_dialogOpen) {
+      _scene.needsFrames = _showTutorial;
       _scene.tick(step);
     }
     // Turntable inertia after a swipe, in radians per second.

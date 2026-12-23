@@ -7,6 +7,25 @@ import 'package:pigmara/game/level_generator.dart';
 import 'package:pigmara/render/wool_scene.dart';
 
 void main() {
+  test('tick keeps the intro and tutorial animating without auto rotate', () {
+    final scene = WoolSceneState()..autoRotate = false;
+    var notified = 0;
+    scene.addListener(() => notified++);
+
+    // The level intro banner fades using the clock, so the first frames
+    // must repaint even when the sculpture is not rotating.
+    scene.tick(0.1);
+    expect(notified, 1);
+
+    scene.tick(2.0);
+    expect(notified, 1, reason: 'nothing moves once the intro is over');
+
+    // The tutorial hint icon bobs with the clock.
+    scene.needsFrames = true;
+    scene.tick(0.016);
+    expect(notified, 2);
+  });
+
   testWidgets('wool painter draws a colorful, visible sculpture', (
     tester,
   ) async {
