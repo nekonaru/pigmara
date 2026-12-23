@@ -1,0 +1,6 @@
+# Copy to android/key.properties and fill in your own upload keystore.
+# Never commit the filled file or the keystore itself.
+storePassword=your-store-password
+keyPassword=your-key-password
+keyAlias=upload
+storeFile=../keystore/upload.jks
