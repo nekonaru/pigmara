@@ -111,6 +111,7 @@ class WoolPainter extends CustomPainter {
   // Scratch buffers reused across frames.
   final List<int> _visible = <int>[];
   final Set<int> _visibleSurfaces = <int>{};
+  Int32List _order = Int32List(0);
   Float64List _depth = Float64List(0);
   Float64List _screen = Float64List(0);
   Int32List _colors = Int32List(0);
@@ -458,7 +459,8 @@ class WoolPainter extends CustomPainter {
     final visible = _visible.length;
     if (visible < 2) return;
 
-    _visible.sort((a, b) => _depth[b].compareTo(_depth[a]));
+    if (_order.length < visible) _order = Int32List(visible);
+    sortTrianglesFarToNear(_visible, _depth, _order);
 
     if (_drawOutline && outlineCount > 0) {
       final outlineVertices = ui.Vertices.raw(
@@ -473,7 +475,7 @@ class WoolPainter extends CustomPainter {
     final colors = Int32List.sublistView(_colOut, 0, visible * 3);
     final uvs = Float32List.sublistView(_uvOut, 0, visible * 6);
     for (var i = 0; i < visible; i++) {
-      final t = _visible[i];
+      final t = _order[i];
       // Tiny expansion hides rasterization cracks between neighbors.
       final midX =
           (_screen[t * 6] + _screen[t * 6 + 2] + _screen[t * 6 + 4]) / 3;
@@ -574,6 +576,60 @@ class WoolPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant WoolPainter oldDelegate) => true;
+}
+
+/// Scratch for [sortTrianglesFarToNear], the painter runs on one thread.
+final Int32List _depthCounts = Int32List(_depthBuckets + 1);
+final Int32List _depthCursor = Int32List(_depthBuckets);
+const int _depthBuckets = 256;
+
+/// Orders triangle indices from the farthest to the nearest depth with a
+/// counting sort. Triangles inside one bucket keep no particular order.
+void sortTrianglesFarToNear(
+  List<int> visible,
+  Float64List depth,
+  Int32List out,
+) {
+  final count = visible.length;
+  if (count == 0) return;
+  if (count == 1) {
+    out[0] = visible[0];
+    return;
+  }
+  var minD = double.infinity;
+  var maxD = -double.infinity;
+  for (var i = 0; i < count; i++) {
+    final d = depth[visible[i]];
+    if (d < minD) minD = d;
+    if (d > maxD) maxD = d;
+  }
+  final span = maxD - minD;
+  final scale = span <= 0 ? 0.0 : _depthBuckets / span;
+  for (var i = 0; i <= _depthBuckets; i++) {
+    _depthCounts[i] = 0;
+  }
+  for (var i = 0; i < count; i++) {
+    final b = ((depth[visible[i]] - minD) * scale).floor().clamp(
+      0,
+      _depthBuckets - 1,
+    );
+    _depthCounts[b + 1]++;
+  }
+  for (var i = 0; i < _depthBuckets; i++) {
+    _depthCounts[i + 1] += _depthCounts[i];
+    _depthCursor[i] = _depthCounts[i];
+  }
+  for (var i = 0; i < count; i++) {
+    final t = visible[i];
+    final b = ((depth[t] - minD) * scale).floor().clamp(0, _depthBuckets - 1);
+    out[_depthCursor[b]++] = t;
+  }
+  // Bucket 0 holds the nearest triangles, so flip for back to front.
+  for (var i = 0; i < count ~/ 2; i++) {
+    final tmp = out[i];
+    out[i] = out[count - 1 - i];
+    out[count - 1 - i] = tmp;
+  }
 }
 
 /// Ray casting against the sculpture triangles.

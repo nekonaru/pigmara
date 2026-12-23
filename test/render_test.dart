@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -7,6 +9,23 @@ import 'package:pigmara/game/level_generator.dart';
 import 'package:pigmara/render/wool_scene.dart';
 
 void main() {
+  test('depth sort is a permutation ordered far to near', () {
+    final rng = math.Random(7);
+    const n = 500;
+    final visible = List<int>.generate(n, (i) => i);
+    final depth = Float64List.fromList([
+      for (var i = 0; i < n; i++) rng.nextDouble() * 10,
+    ]);
+    final out = Int32List(n);
+    sortTrianglesFarToNear(visible, depth, out);
+    expect(out.toSet(), visible.toSet());
+    final span = depth.reduce(math.max) - depth.reduce(math.min);
+    final bucket = span / 256 + 1e-9;
+    for (var i = 1; i < n; i++) {
+      expect(depth[out[i]], lessThanOrEqualTo(depth[out[i - 1]] + bucket));
+    }
+  });
+
   test('tick keeps the intro and tutorial animating without auto rotate', () {
     final scene = WoolSceneState()..autoRotate = false;
     var notified = 0;
