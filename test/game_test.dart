@@ -152,6 +152,18 @@ void main() {
     expect(yarns, greaterThan(0), reason: 'the saved stockroom came back');
   });
 
+  testWidgets('zen mode shows its badge', (tester) async {
+    final app = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PigTheme.theme(),
+        home: GameScreen(app: app, levelNumber: 1, zenMode: true),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('ZEN'), findsOneWidget);
+  });
+
   test('crazy levels start with junk yarn in the stockroom', () {
     final easy = GameController(1);
     final crazy = GameController(10);

@@ -24,10 +24,18 @@ enum PauseAction { resume, restart, quit }
 enum FailAction { retry, revive, quit }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.app, required this.levelNumber});
+  const GameScreen({
+    super.key,
+    required this.app,
+    required this.levelNumber,
+    this.zenMode = false,
+  });
 
   final AppState app;
   final int levelNumber;
+
+  /// Practice mode: no hearts and no rewards.
+  final bool zenMode;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -76,7 +84,7 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     final run = widget.app.save.runState;
-    if (run != null) _controller.restoreRun(run);
+    if (run != null && !widget.zenMode) _controller.restoreRun(run);
     _scene.reset(_controller.level);
     _scene.autoRotate = widget.app.save.autoRotate;
     _scene.colorblind = widget.app.save.colorblindMode;
@@ -174,6 +182,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _persistRun() {
+    if (widget.zenMode) return;
     widget.app.setRunState(_controller.snapshotRun());
   }
 
@@ -368,6 +377,62 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onWon() async {
     if (_wonShown) return;
     _wonShown = true;
+    if (widget.zenMode) {
+      _playSound('win');
+      _buzz(Haptic.heavy);
+      _dialogOpen = true;
+      final again = await showGameDialog<bool>(
+        context,
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: SoftCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.spa_rounded, color: PigTheme.mint, size: 46),
+                  const SizedBox(height: 8),
+                  Text('Zen cleared', style: titleStyle(size: 24)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'No hearts, no rewards, just the puzzle.',
+                    style: bodyStyle(size: 13),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 14),
+                  ChunkyButton(
+                    label: 'AGAIN',
+                    color: PigTheme.mint,
+                    width: 210,
+                    onTap: () => Navigator.of(context).pop(true),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text('Home', style: bodyStyle()),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      if (!mounted) return;
+      _dialogOpen = false;
+      if (again == true) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => GameScreen(
+              app: widget.app,
+              levelNumber: widget.levelNumber,
+              zenMode: true,
+            ),
+          ),
+        );
+      } else {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
     widget.app.setRunState(null);
     _dialogOpen = true;
     _playSound('win');
@@ -451,18 +516,18 @@ class _GameScreenState extends State<GameScreen>
       if (!mounted) return;
       switch (action) {
         case FailAction.retry:
-          widget.app.loseLevel();
-          if (widget.app.save.hearts <= 0) {
-            await _showNoHearts();
-            if (!mounted || widget.app.save.hearts <= 0) return;
+          if (!widget.zenMode) {
+            widget.app.loseLevel();
+            if (widget.app.save.hearts <= 0) {
+              await _showNoHearts();
+              if (!mounted || widget.app.save.hearts <= 0) return;
+            }
           }
           _restart();
           return;
         case FailAction.revive:
-          var claimed = false;
-          if (widget.app.save.removeAds) {
-            claimed = true;
-          } else {
+          var claimed = widget.zenMode || widget.app.save.removeAds;
+          if (!claimed) {
             claimed =
                 await showGameDialog<bool>(context, const DemoAdDialog()) ==
                 true;
@@ -480,8 +545,10 @@ class _GameScreenState extends State<GameScreen>
           return;
         case FailAction.quit:
         case null:
-          widget.app.loseLevel();
-          widget.app.setRunState(null);
+          if (!widget.zenMode) {
+            widget.app.loseLevel();
+            widget.app.setRunState(null);
+          }
           if (mounted) Navigator.of(context).pop();
           return;
       }
@@ -501,11 +568,14 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _restart() {
-    widget.app.setRunState(null);
+    if (!widget.zenMode) widget.app.setRunState(null);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) =>
-            GameScreen(app: widget.app, levelNumber: widget.levelNumber),
+        builder: (_) => GameScreen(
+          app: widget.app,
+          levelNumber: widget.levelNumber,
+          zenMode: widget.zenMode,
+        ),
       ),
     );
   }
@@ -529,7 +599,7 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     switch (action) {
       case PauseAction.restart:
-        if (_controller.hasMoves) {
+        if (!widget.zenMode && _controller.hasMoves) {
           final confirmed = await _confirmLeave(
             title: 'Restart level?',
             message: 'You will lose one heart and start this level over.',
@@ -548,8 +618,8 @@ class _GameScreenState extends State<GameScreen>
           action: 'QUIT',
         );
         if (confirmed && mounted) {
-          if (_controller.hasMoves) widget.app.loseLevel();
-          widget.app.setRunState(null);
+          if (!widget.zenMode && _controller.hasMoves) widget.app.loseLevel();
+          if (!widget.zenMode) widget.app.setRunState(null);
           Navigator.of(context).pop();
         }
       case PauseAction.resume:
@@ -848,6 +918,28 @@ class _GameScreenState extends State<GameScreen>
                           ),
                           child: const Text(
                             'SUPER x2',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (widget.zenMode) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: PigTheme.mint,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'ZEN',
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w900,

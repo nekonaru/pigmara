@@ -288,6 +288,19 @@ class _HomeScreenState extends State<HomeScreen> {
                           badge: app.raceRewardPending,
                           onTap: () => _push(const OceanRaceScreen()),
                         ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.spa_rounded,
+                          label: 'Zen',
+                          color: PigTheme.mint,
+                          onTap: () => _push(
+                            LevelLoadingScreen(
+                              app: app,
+                              levelNumber: save.currentLevel,
+                              zenMode: true,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

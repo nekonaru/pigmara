@@ -13,10 +13,12 @@ class LevelLoadingScreen extends StatefulWidget {
     super.key,
     required this.app,
     required this.levelNumber,
+    this.zenMode = false,
   });
 
   final AppState app;
   final int levelNumber;
+  final bool zenMode;
 
   @override
   State<LevelLoadingScreen> createState() => _LevelLoadingScreenState();
@@ -45,8 +47,11 @@ class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            GameScreen(app: widget.app, levelNumber: widget.levelNumber),
+        builder: (_) => GameScreen(
+          app: widget.app,
+          levelNumber: widget.levelNumber,
+          zenMode: widget.zenMode,
+        ),
       ),
     );
   }
