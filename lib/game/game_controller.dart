@@ -356,31 +356,36 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
-  bool scissors() {
-    if (status != GameStatus.playing) return false;
+  List<TapOutcome> scissors() {
+    final outcomes = <TapOutcome>[];
+    if (status != GameStatus.playing) return outcomes;
     // Pick the color with most remaining pieces and collect up to three
     // through the normal placement path (active surfaces only).
     final remaining = remainingByColor;
-    if (remaining.isEmpty) return false;
+    if (remaining.isEmpty) return outcomes;
     final color = remaining.entries
         .reduce((a, b) => a.value >= b.value ? a : b)
         .key;
-    var taken = 0;
-    for (var guard = 0; guard < level.surfaces.length && taken < 3; guard++) {
+    for (
+      var guard = 0;
+      guard < level.surfaces.length && outcomes.length < 3;
+      guard++
+    ) {
       final s = level.surfaces
           .where((s) => s.active && !s.isGone && s.colorId == color)
           .firstOrNull;
       if (s == null) break;
       final cellIndex = _cellFor(color);
       if (cellIndex == null) break;
-      _collect(s, cellIndex);
-      taken++;
+      final outcome = _collect(s, cellIndex);
+      if (outcome == null) break;
+      outcomes.add(outcome);
       if (status != GameStatus.playing) break;
     }
+    if (outcomes.isEmpty) return outcomes;
     boostersUsed++;
-    if (level.surfaces.every((s) => s.isGone)) status = GameStatus.won;
     notifyListeners();
-    return taken > 0;
+    return outcomes;
   }
 
   void revive() {

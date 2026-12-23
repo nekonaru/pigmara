@@ -590,24 +590,39 @@ class _GameScreenState extends State<GameScreen>
       await _offerBoosterBuy(type);
       return;
     }
+    if (booster == Booster.scissors) {
+      final outcomes = _controller.scissors();
+      if (outcomes.isEmpty) return;
+      _finishBooster(type);
+      final origin = Offset(_stageSize.width / 2, _stageSize.height / 2);
+      for (final outcome in outcomes) {
+        _applyOutcome(outcome, origin);
+      }
+      if (_controller.status == GameStatus.lost) _onLost();
+      return;
+    }
     final ok = switch (booster) {
       Booster.addColumn => _controller.addColumn(),
       Booster.clearColumn => _controller.clearColumn(),
-      Booster.scissors => _controller.scissors(),
+      Booster.scissors => false,
     };
     if (!ok) return;
-    widget.app.consumeBooster(type);
     if (booster == Booster.addColumn) _ensureCellKeys();
-    _playSound('booster');
-    _buzz(Haptic.medium);
-    widget.app.addQuestProgress('boosters', 1);
-    if (_showTutorial && widget.levelNumber > 1) _finishTutorial();
+    _finishBooster(type);
     if (_controller.status == GameStatus.won) {
       _onWon();
     } else if (_controller.status == GameStatus.lost) {
       _onLost();
     }
     setState(() {});
+  }
+
+  void _finishBooster(String type) {
+    widget.app.consumeBooster(type);
+    _playSound('booster');
+    _buzz(Haptic.medium);
+    widget.app.addQuestProgress('boosters', 1);
+    if (_showTutorial && widget.levelNumber > 1) _finishTutorial();
   }
 
   Future<void> _offerBoosterBuy(String type) async {

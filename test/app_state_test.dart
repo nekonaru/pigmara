@@ -213,17 +213,22 @@ void main() {
       expect(controller.clearedGroups, 1);
     });
 
-    test('scissors collects three strands', () {
+    test('scissors collects three strands and reports them', () {
       final controller = GameController(1);
       final before = controller.piecesLeft;
-      expect(controller.scissors(), isTrue);
+      final outcomes = controller.scissors();
+      expect(outcomes, hasLength(3));
       expect(controller.piecesLeft, before - 3);
+      expect(
+        outcomes.every((o) => o.colorId == outcomes.first.colorId),
+        isTrue,
+      );
     });
 
     test('scissors does nothing after the level is over', () {
       final controller = GameController(1)..status = GameStatus.lost;
       final before = controller.piecesLeft;
-      expect(controller.scissors(), isFalse);
+      expect(controller.scissors(), isEmpty);
       expect(controller.piecesLeft, before);
     });
 
