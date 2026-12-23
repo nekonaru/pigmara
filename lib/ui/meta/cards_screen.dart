@@ -205,6 +205,7 @@ class CardsScreen extends StatelessWidget {
                                 color: PigTheme.lilac,
                                 height: 46,
                                 fontSize: 12,
+                                enabled: owned.length < allCardIds.length,
                                 onTap: () => _openPack(context, premium: true),
                               ),
                             ),

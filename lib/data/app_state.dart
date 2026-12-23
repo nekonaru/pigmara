@@ -500,6 +500,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool openCardPack({List<String> catalog = const [], bool premium = false}) {
     if (catalog.isEmpty) return false;
     if (premium) {
+      // A full collection would only pay back a duplicate: refuse instead.
+      if (catalog.every(save.ownedCards.contains)) return false;
       if (!spendCoins(500)) return false;
     } else {
       if (save.cardToken <= 0) return false;

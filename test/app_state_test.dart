@@ -101,6 +101,14 @@ void main() {
       expect(app.save.cardStars.values.reduce((a, b) => a + b), 1);
       expect(app.save.coins, coins + 20);
     });
+
+    test('a premium pack is refused when the collection is complete', () {
+      final app = AppState()
+        ..save.coins = 1000
+        ..save.ownedCards = List.of(allCardIds);
+      expect(app.openCardPack(catalog: allCardIds, premium: true), isFalse);
+      expect(app.save.coins, 1000);
+    });
   });
 
   group('battle pass', () {
