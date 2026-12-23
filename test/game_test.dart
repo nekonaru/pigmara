@@ -50,6 +50,16 @@ void main() {
     expect(find.textContaining('Tap a wool piece'), findsOneWidget);
   });
 
+  test('a level counts moves once a piece is collected', () {
+    final controller = GameController(1);
+    expect(controller.hasMoves, isFalse);
+    final surface = controller.level.surfaces.firstWhere(
+      (s) => s.active && !s.isGone,
+    );
+    controller.tapSurface(surface.id);
+    expect(controller.hasMoves, isTrue);
+  });
+
   test('crazy levels start with junk yarn in the stockroom', () {
     final easy = GameController(1);
     final crazy = GameController(10);

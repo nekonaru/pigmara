@@ -510,17 +510,39 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     switch (action) {
       case PauseAction.restart:
+        if (_controller.hasMoves) {
+          final confirmed = await _confirmLeave(
+            title: 'Restart level?',
+            message: 'You will lose one heart and start this level over.',
+            action: 'RESTART',
+          );
+          if (!confirmed || !mounted) return;
+          widget.app.loseLevel();
+        }
         _restart();
       case PauseAction.quit:
-        final confirmed = await _confirmQuit();
-        if (confirmed && mounted) Navigator.of(context).pop();
+        final confirmed = await _confirmLeave(
+          title: 'Quit level?',
+          message: _controller.hasMoves
+              ? 'Your progress will be lost and you will lose one heart.'
+              : 'Your progress in this level will be lost.',
+          action: 'QUIT',
+        );
+        if (confirmed && mounted) {
+          if (_controller.hasMoves) widget.app.loseLevel();
+          Navigator.of(context).pop();
+        }
       case PauseAction.resume:
       case null:
         break;
     }
   }
 
-  Future<bool> _confirmQuit() async {
+  Future<bool> _confirmLeave({
+    required String title,
+    required String message,
+    required String action,
+  }) async {
     final result = await showGameDialog<bool>(
       context,
       Center(
@@ -530,16 +552,16 @@ class _GameScreenState extends State<GameScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Quit level?', style: titleStyle(size: 20)),
+                Text(title, style: titleStyle(size: 20)),
                 const SizedBox(height: 4),
                 Text(
-                  'Your progress in this level will be lost.',
+                  message,
                   style: bodyStyle(size: 13),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 14),
                 ChunkyButton(
-                  label: 'QUIT',
+                  label: action,
                   color: PigTheme.coral,
                   width: 210,
                   onTap: () => Navigator.of(context).pop(true),

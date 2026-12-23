@@ -180,6 +180,9 @@ class GameController extends ChangeNotifier {
 
   double get progress => 1 - piecesLeft / math.max(1, level.totalPieces);
 
+  /// True once the player has done something in this level.
+  bool get hasMoves => piecesLeft < level.totalPieces || boostersUsed > 0;
+
   int? _cellFor(int colorId) {
     // Prefer a cell already holding this color.
     for (var i = 0; i < cells.length; i++) {
