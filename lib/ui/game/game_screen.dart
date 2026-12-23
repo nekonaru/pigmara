@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -54,6 +55,7 @@ class _GameScreenState extends State<GameScreen>
   bool _wonShown = false;
   bool _lostShown = false;
   bool _revived = false;
+  Timer? _hintTimer;
 
   int _tutorialStep = 0;
   int? _dragSurfaceId;
@@ -81,6 +83,7 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   void dispose() {
+    _hintTimer?.cancel();
     _ticker.dispose();
     _scene.dispose();
     _controller.dispose();
@@ -633,7 +636,8 @@ class _GameScreenState extends State<GameScreen>
     final id = _controller.hint();
     _scene.setHint(id);
     _playSound('tap');
-    Future<void>.delayed(const Duration(seconds: 2), () {
+    _hintTimer?.cancel();
+    _hintTimer = Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
       _controller.clearHint();
       _scene.setHint(null);
