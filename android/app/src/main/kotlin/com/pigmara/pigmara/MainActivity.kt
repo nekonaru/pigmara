@@ -6,7 +6,6 @@ import android.media.SoundPool
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var soundPool: SoundPool? = null
@@ -59,14 +58,12 @@ class MainActivity : FlutterActivity() {
 
     private fun loadSound(name: String): Int {
         val pool = soundPool ?: return 0
-        // SoundPool needs a real file, assets may be compressed inside the apk.
-        val target = File(cacheDir, "sfx_$name.wav")
-        if (!target.exists()) {
-            assets.open("sfx/$name.wav").use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            }
+        // Stream the asset straight from the apk. WAV files are stored
+        // uncompressed, so an asset file descriptor works, and a fresh
+        // install can never reuse a stale or truncated cache copy.
+        assets.openFd("sfx/$name.wav").use { afd ->
+            return pool.load(afd, 1)
         }
-        return pool.load(target.absolutePath, 1)
     }
 
     private fun playSound(name: String) {
@@ -90,17 +87,17 @@ class MainActivity : FlutterActivity() {
             if (musicPlayer?.isPlaying == true) return
             if (musicPlayer == null) {
                 try {
-                    val target = File(cacheDir, "music_cozy_loop.wav")
-                    if (!target.exists()) {
-                        assets.open("music/cozy_loop.wav").use { input ->
-                            target.outputStream().use { output -> input.copyTo(output) }
+                    assets.openFd("music/cozy_loop.wav").use { afd ->
+                        musicPlayer = MediaPlayer().apply {
+                            setDataSource(
+                                afd.fileDescriptor,
+                                afd.startOffset,
+                                afd.length,
+                            )
+                            isLooping = true
+                            setVolume(0.5f, 0.5f)
+                            prepare()
                         }
-                    }
-                    musicPlayer = MediaPlayer().apply {
-                        setDataSource(target.absolutePath)
-                        isLooping = true
-                        setVolume(0.5f, 0.5f)
-                        prepare()
                     }
                 } catch (_: Exception) {
                     return
