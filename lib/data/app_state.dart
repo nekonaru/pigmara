@@ -656,6 +656,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   void resetProgress() {
     save = SaveGame();
+    unawaited(NativeBridge.setMusic(save.musicOn));
     _commit();
   }
 
