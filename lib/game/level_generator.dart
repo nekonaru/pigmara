@@ -34,7 +34,7 @@ class LevelSpec {
 LevelSpec specForLevel(int number) {
   final n = math.max(1, number);
   final levelType = n % 10 == 0 ? 2 : (n % 5 == 0 ? 1 : 0);
-  final colorCount = (4 + ((n - 1) ~/ 12)).clamp(4, 14);
+  final colorCount = (4 + ((n - 1) ~/ 30)).clamp(4, 10);
   final base = 12 + (n - 1) * 0.58;
   final typeFactor = [1.0, 1.12, 1.25][levelType];
   final targetPieces = (base * typeFactor).round().clamp(12, 240);
@@ -245,24 +245,69 @@ class LevelGenerator {
     }
     patches.sort((a, b) => b.triangles.length.compareTo(a.triangles.length));
 
-    // Palette selection: an analogous family plus one contrasting accent.
-    final colorCount = math.max(spec.colorCount, family.regionCount);
-    final base = rng.nextInt(woolPalette.length);
-    final int accent =
-        (base + (colorCount > 9 ? colorCount + 1 : 10)) % woolPalette.length;
-    final colors = <int>[
-      for (var i = 0; i < colorCount - 1; i++) (base + i) % woolPalette.length,
-      accent,
-    ];
-    final totalTris = patches.fold<int>(
-      0,
-      (sum, p) => sum + p.triangles.length,
-    );
+    // Enough patches for every color: split the largest ones in half along
+    // their widest axis. Otherwise small patches share one accent color and
+    // the level ends up with far fewer colors than its spec.
+    while (patches.length < spec.colorCount) {
+      patches.sort((a, b) => b.triangles.length.compareTo(a.triangles.length));
+      final big = patches.removeAt(0);
+      if (big.triangles.length < 2) {
+        patches.add(big);
+        break;
+      }
+      double spread(double Function(Vec3) axis) {
+        var lo = double.infinity;
+        var hi = -double.infinity;
+        for (final t in big.triangles) {
+          final v = axis(centroids[t]);
+          lo = math.min(lo, v);
+          hi = math.max(hi, v);
+        }
+        return hi - lo;
+      }
+
+      final axes = <double Function(Vec3)>[(p) => p.x, (p) => p.y, (p) => p.z];
+      final axis = axes.reduce((a, b) => spread(a) >= spread(b) ? a : b);
+      final tris = List<int>.of(big.triangles)
+        ..sort((a, b) => axis(centroids[a]).compareTo(axis(centroids[b])));
+      final mid = tris.length ~/ 2;
+      for (final half in [tris.sublist(0, mid), tris.sublist(mid)]) {
+        var c = Vec3.zero;
+        for (final t in half) {
+          c += centroids[t];
+        }
+        c = c * (1.0 / half.length);
+        var r = 0.0;
+        for (final t in half) {
+          r = math.max(r, (centroids[t] - c).length);
+        }
+        patches.add(_Patch(half, big.region, c, r));
+      }
+    }
+    patches.sort((a, b) => b.triangles.length.compareTo(a.triangles.length));
+
+    // A hue-spaced palette: pick colors far apart on the wheel instead of
+    // neighbors that look almost the same.
+    final wheel =
+        <int>[
+          for (var i = 0; i < woolPalette.length; i++)
+            if (_saturation(woolPalette[i].argb) >= 0.25) i,
+        ]..sort(
+          (a, b) =>
+              _hue(woolPalette[a].argb).compareTo(_hue(woolPalette[b].argb)),
+        );
+    final start = rng.nextInt(wheel.length);
+    final colors = <int>[];
+    for (var i = 0; i < spec.colorCount; i++) {
+      var index =
+          ((start + i * wheel.length / spec.colorCount).floor()) % wheel.length;
+      while (colors.contains(wheel[index])) {
+        index = (index + 1) % wheel.length;
+      }
+      colors.add(wheel[index]);
+    }
     for (var i = 0; i < patches.length; i++) {
-      final small = patches[i].triangles.length < totalTris * 0.05;
-      patches[i].colorId = small
-          ? accent
-          : colors[i % math.max(1, colors.length - 1)];
+      patches[i].colorId = colors[i % colors.length];
     }
 
     // Distribute the yarn piece budget across patches.
@@ -439,6 +484,36 @@ class LevelGenerator {
 
   static Vec3 _vertex(MeshGeometry g, int i) =>
       Vec3(g.positions[i * 3], g.positions[i * 3 + 1], g.positions[i * 3 + 2]);
+
+  /// Hue in degrees for a packed ARGB color.
+  static double _hue(int argb) {
+    final r = ((argb >> 16) & 0xFF) / 255.0;
+    final g = ((argb >> 8) & 0xFF) / 255.0;
+    final b = (argb & 0xFF) / 255.0;
+    final max = math.max(r, math.max(g, b));
+    final min = math.min(r, math.min(g, b));
+    final d = max - min;
+    if (d == 0) return 0;
+    final double h;
+    if (max == r) {
+      h = ((g - b) / d) % 6;
+    } else if (max == g) {
+      h = (b - r) / d + 2;
+    } else {
+      h = (r - g) / d + 4;
+    }
+    return (h * 60 + 360) % 360;
+  }
+
+  /// HSV saturation, used to skip near neutral colors in the hue wheel.
+  static double _saturation(int argb) {
+    final r = ((argb >> 16) & 0xFF) / 255.0;
+    final g = ((argb >> 8) & 0xFF) / 255.0;
+    final b = (argb & 0xFF) / 255.0;
+    final max = math.max(r, math.max(g, b));
+    if (max == 0) return 0;
+    return (max - math.min(r, math.min(g, b))) / max;
+  }
 
   static Vec3 _meshCenter(MeshGeometry g) {
     var min = Vec3(1e9, 1e9, 1e9);
