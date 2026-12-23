@@ -78,7 +78,13 @@ class CoinRewardRow extends StatelessWidget {
       children: [
         Icon(Icons.monetization_on_rounded, color: PigTheme.honey, size: 28),
         const SizedBox(width: 6),
-        LText('+$coins', style: titleStyle(size: 24)),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(begin: 0, end: coins),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) =>
+              LText('+$value', style: titleStyle(size: 24)),
+        ),
       ],
     );
   }

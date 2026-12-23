@@ -231,6 +231,18 @@ void main() {
     }
   });
 
+  testWidgets('the coin reward counts up', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PigTheme.theme(),
+        home: const Scaffold(body: CoinRewardRow(coins: 12)),
+      ),
+    );
+    expect(find.text('+0'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.text('+12'), findsOneWidget);
+  });
+
   testWidgets('coin rush holds the system back button', (tester) async {
     final app = AppState();
     await tester.pumpWidget(
