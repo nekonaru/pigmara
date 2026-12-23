@@ -125,6 +125,11 @@ class WoolPainter extends CustomPainter {
   static const Color _outlineColor = Color(0xFF3B241B);
   static const bool _drawOutline = true;
 
+  // Long lived paints, so a frame does not allocate them again.
+  static final Paint _outlinePaint = Paint()..color = _outlineColor;
+  static final Paint _rugPaint = Paint();
+  static final Paint _shadowPaint = Paint();
+
   static ui.Image? _stitchImage;
   static Paint? _stitchPaint;
 
@@ -460,11 +465,7 @@ class WoolPainter extends CustomPainter {
         ui.VertexMode.triangles,
         Float32List.sublistView(_outline, 0, outlineCount * 6),
       );
-      canvas.drawVertices(
-        outlineVertices,
-        BlendMode.srcOver,
-        Paint()..color = _outlineColor,
-      );
+      canvas.drawVertices(outlineVertices, BlendMode.srcOver, _outlinePaint);
       outlineVertices.dispose();
     }
 
@@ -508,29 +509,24 @@ class WoolPainter extends CustomPainter {
         width: span * 1.35,
         height: math.max(26.0, span * 0.38),
       );
-      canvas.drawOval(
-        rug,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            rug.center,
-            rug.width / 2,
-            const [Color(0x1F43291F), Color(0x0043291F)],
-            const [0.45, 1.0],
-          ),
+      _rugPaint.shader = ui.Gradient.radial(
+        rug.center,
+        rug.width / 2,
+        const [Color(0x1F43291F), Color(0x0043291F)],
+        const [0.45, 1.0],
       );
+      canvas.drawOval(rug, _rugPaint);
       final rect = Rect.fromCenter(
         center: Offset(midX, maxY),
         width: span * 0.85,
         height: math.max(18.0, span * 0.12),
       );
-      canvas.drawOval(
-        rect,
-        Paint()
-          ..shader = ui.Gradient.radial(rect.center, rect.width / 2, const [
-            Color(0x3043291F),
-            Color(0x0043291F),
-          ]),
+      _shadowPaint.shader = ui.Gradient.radial(
+        rect.center,
+        rect.width / 2,
+        const [Color(0x3043291F), Color(0x0043291F)],
       );
+      canvas.drawOval(rect, _shadowPaint);
     }
 
     final vertices = ui.Vertices.raw(
