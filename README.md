@@ -33,6 +33,7 @@
 - [Continuous Integration](#continuous-integration)
 - [FAQ](#faq)
 - [Author](#author)
+- [License](#license)
 
 ---
 
@@ -64,6 +65,7 @@
 | **Junk yarn** | Crazy levels start with two columns already clogged |
 | **Coin Rush** | Every tenth level ends with a 15 second coin catching bonus round |
 | **Step by step tutorial** | Teaches tapping, matching, rotating and boosters on the first three levels |
+| **Resume** | Closing the app mid level keeps your place |
 
 ### Boosters and fairness
 
@@ -73,6 +75,7 @@
 | **Clear Column** | Empties every column, discarding the yarn |
 | **Scissors** | Finds the color with the most wool left and collects three strands of it |
 | **Free hint** | Pulses a patch that can safely be pulled right now |
+| **Undo** | Steps back one collected strand, free of charge |
 | **No soft locks** | A jammed stockroom is detected and offers retry or revive |
 | **Zoom slider** | Pull the sculpture closer on crowded levels |
 
@@ -91,7 +94,7 @@
 | **Player profile** | Your name and one of ten wool avatars, shown on the leaderboard |
 | **Cards** | Four sets of collectible wool cards, standard and premium packs, duplicate cards turn into stars |
 | **Travel album** | Eight city pages that you build part by part into illustrated scenes |
-| **Battle pass** | Free and premium tracks with tiers powered by level XP |
+| **Battle pass** | Free and premium tracks in 30 day seasons, tiers powered by level XP |
 | **Mini Pass** | A five tier event track with its own rewards inside the battle pass |
 | **Shop and piggy bank** | Coin packs, hearts, boosters and coins saved from wins |
 | **Winning streak** | Keeps track of your best run of wins |
@@ -310,7 +313,7 @@ No. The game is fully offline, including saves, sounds and the shop demos.
 <details>
 <summary><b>Where is my progress saved?</b></summary>
 
-In a small JSON file inside the app's private storage on your device. Uninstalling the app deletes it.
+In a small JSON file inside the app's private storage on your device. It is plain JSON by design, since the game is fully offline. Uninstalling the app deletes it.
 
 </details>
 
@@ -354,3 +357,9 @@ Sound effects and music are bundled for Android in this build. The iOS runner is
 | [github.com/nekonaru](https://github.com/nekonaru) |
 
 </div>
+
+---
+
+## License
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.

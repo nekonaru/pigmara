@@ -33,6 +33,7 @@
 - [Integrasi Berkelanjutan](#integrasi-berkelanjutan)
 - [FAQ](#faq)
 - [Penulis](#penulis)
+- [Lisensi](#lisensi)
 
 ---
 
@@ -64,6 +65,7 @@
 | **Benang sumbatan** | Level Crazy dimulai dengan dua kolom yang sudah tersumbat |
 | **Coin Rush** | Setiap level kesepuluh ditutup babak bonus 15 detik menangkap koin |
 | **Tutorial bertahap** | Mengajarkan ketuk, mencocokkan, memutar, dan booster di tiga level pertama |
+| **Lanjutkan** | Menutup aplikasi di tengah level tidak menghapus posisimu |
 
 ### Booster dan keadilan
 
@@ -73,6 +75,7 @@
 | **Clear Column** | Mengosongkan semua kolom dan membuang benangnya |
 | **Scissors** | Mencari warna dengan sisa wol terbanyak lalu mengumpulkan tiga helainya |
 | **Hint gratis** | Menyorot potongan yang aman ditarik saat itu |
+| **Undo** | Mengembalikan satu helai yang terakhir diambil, gratis |
 | **Tanpa soft lock** | Stockroom yang macet terdeteksi dan menawarkan retry atau revive |
 | **Slider zoom** | Mendekatkan patung di level yang padat |
 
@@ -91,7 +94,7 @@
 | **Profil pemain** | Nama dan salah satu dari sepuluh avatar wol, tampil di leaderboard |
 | **Kartu** | Empat set kartu wol koleksi, pak standar dan premium, kartu duplikat menjadi bintang |
 | **Album perjalanan** | Delapan halaman kota yang dibangun bagian demi bagian menjadi scene bergambar |
-| **Battle pass** | Jalur gratis dan premium dengan tier dari XP level |
+| **Battle pass** | Jalur gratis dan premium dengan musim 30 hari, tier dari XP level |
 | **Mini Pass** | Jalur event lima tier dengan hadiahnya sendiri di dalam battle pass |
 | **Toko dan celengan** | Pak koin, hati, booster, dan koin yang tersimpan dari kemenangan |
 | **Winning streak** | Mencatat rangkaian kemenangan terbaikmu |
@@ -310,7 +313,7 @@ Tidak. Game sepenuhnya offline, termasuk save, suara, dan demo toko.
 <details>
 <summary><b>Di mana progres saya disimpan?</b></summary>
 
-Di file JSON kecil dalam penyimpanan privat aplikasi di perangkatmu. Menghapus instalasi aplikasi akan menghapusnya juga.
+Di file JSON kecil dalam penyimpanan privat aplikasi di perangkatmu. Formatnya JSON biasa karena game sepenuhnya offline. Menghapus instalasi aplikasi akan menghapusnya juga.
 
 </details>
 
@@ -354,3 +357,9 @@ Efek suara dan musik dibundel untuk Android di build ini. Runner iOS berfungsi t
 | [github.com/nekonaru](https://github.com/nekonaru) |
 
 </div>
+
+---
+
+## Lisensi
+
+Didistribusikan di bawah **MIT License**. Lihat [`LICENSE`](LICENSE) untuk informasi lebih lanjut.
