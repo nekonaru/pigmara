@@ -22,25 +22,26 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    // flutter_test uses the square Ahem font by default, which makes every
-    // glyph as wide as the font size. Load the real Roboto from the Flutter
-    // SDK so the layout check reflects a real device.
-    final exe = File(Platform.resolvedExecutable);
-    var dir = exe.parent;
-    File? font;
-    for (var i = 0; i < 8 && font == null; i++) {
-      final candidate = File(
-        '${dir.path}/artifacts/material_fonts/roboto-regular.ttf',
-      );
-      if (candidate.existsSync()) font = candidate;
-      dir = dir.parent;
-    }
-    if (font != null) {
-      final data = ByteData.sublistView(font.readAsBytesSync());
-      final loader = FontLoader('Roboto')
-        ..addFont(Future<ByteData>.value(data));
+    // Load the bundled fonts so the layout check reflects a real device.
+    Future<void> load(String family, List<String> files) async {
+      final loader = FontLoader(family);
+      for (final file in files) {
+        final bytes = File(file).readAsBytesSync();
+        loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+      }
       await loader.load();
     }
+
+    await load('Fredoka', [
+      'assets/fonts/Fredoka-SemiBold.ttf',
+      'assets/fonts/Fredoka-Bold.ttf',
+    ]);
+    await load('Nunito', [
+      'assets/fonts/Nunito-Regular.ttf',
+      'assets/fonts/Nunito-SemiBold.ttf',
+      'assets/fonts/Nunito-Bold.ttf',
+      'assets/fonts/Nunito-ExtraBold.ttf',
+    ]);
   });
   final screens = <String, Widget Function(AppState)>{
     'home': (app) => const HomeScreen(),

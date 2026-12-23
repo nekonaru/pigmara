@@ -66,7 +66,7 @@ class PigTheme {
             onSurface: cocoa,
           ),
       scaffoldBackgroundColor: cream,
-      fontFamily: 'Roboto',
+      fontFamily: 'Nunito',
     );
     return base.copyWith(
       textTheme: base.textTheme.apply(bodyColor: cocoa, displayColor: cocoa),
@@ -82,6 +82,7 @@ TextStyle titleStyle({
   Color color = PigTheme.cocoa,
   double spacing = 0.5,
 }) => TextStyle(
+  fontFamily: 'Fredoka',
   fontSize: size,
   fontWeight: FontWeight.w900,
   color: color,
@@ -93,4 +94,10 @@ TextStyle bodyStyle({
   double size = 15,
   Color color = PigTheme.cocoaSoft,
   FontWeight weight = FontWeight.w600,
-}) => TextStyle(fontSize: size, fontWeight: weight, color: color, height: 1.3);
+}) => TextStyle(
+  fontFamily: 'Nunito',
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: 1.3,
+);

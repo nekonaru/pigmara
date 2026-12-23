@@ -9,6 +9,10 @@ Pigmara bundles the following third party software and assets.
   pub.dev.
 - Material Icons font, Apache License 2.0.
 - Roboto font, Apache License 2.0.
+- Fredoka font, SIL Open Font License 1.1. License text in
+  `assets/fonts/OFL-Fredoka.txt`.
+- Nunito font, SIL Open Font License 1.1. License text in
+  `assets/fonts/OFL-Nunito.txt`.
 
 Copyright belongs to their respective authors. Source and license text are
 available at https://github.com/flutter/flutter and https://pub.dev.
