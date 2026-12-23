@@ -96,6 +96,10 @@
 | **Travel album** | Eight city pages that you build part by part into illustrated scenes |
 | **Battle pass** | Free and premium tracks in 30 day seasons, tiers powered by level XP |
 | **Mini Pass** | A five tier event track with its own rewards inside the battle pass |
+| **Zen mode** | Practice any level with no hearts and no rewards |
+| **Daily puzzle** | A date based level that pays a bonus once a day |
+| **Gallery** | Finished sculptures can be viewed and spun in 3D |
+| **Achievements** | Seven local milestones shown in Settings |
 | **Shop and piggy bank** | Coin packs, hearts, boosters and coins saved from wins |
 | **Winning streak** | Keeps track of your best run of wins |
 | **Stats page** | Levels won, stars, cards, postcards and best streak in Settings |
@@ -213,11 +217,14 @@ The result is at `build/app/outputs/flutter-apk/app-release.apk`.
 ### Everyday use
 
 - **PLAY** continues from your current level
+- **Zen** runs a level with no hearts and no rewards
+- **Puzzle** opens the daily puzzle
 - **Levels** opens the level browser for any level you have unlocked
 - **Daily** claims the daily reward
 - **Shop** buys coins, hearts, boosters and packs
 - **Cards** opens card packs and fills your collection
 - **Travel** shows the postcards you have earned
+- **Gallery** shows the sculptures you finished
 - **Battle Pass** tracks tier rewards from level XP
 - **Settings** toggles sound, music and vibration, and resets progress
 

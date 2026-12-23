@@ -96,6 +96,10 @@
 | **Album perjalanan** | Delapan halaman kota yang dibangun bagian demi bagian menjadi scene bergambar |
 | **Battle pass** | Jalur gratis dan premium dengan musim 30 hari, tier dari XP level |
 | **Mini Pass** | Jalur event lima tier dengan hadiahnya sendiri di dalam battle pass |
+| **Mode Zen** | Latihan level mana pun tanpa hati dan tanpa hadiah |
+| **Daily puzzle** | Level berdasarkan tanggal yang memberi bonus sekali sehari |
+| **Galeri** | Patung yang selesai bisa dilihat dan diputar dalam 3D |
+| **Pencapaian** | Tujuh tonggak lokal yang tampil di Settings |
 | **Toko dan celengan** | Pak koin, hati, booster, dan koin yang tersimpan dari kemenangan |
 | **Winning streak** | Mencatat rangkaian kemenangan terbaikmu |
 | **Halaman statistik** | Level menang, bintang, kartu, kartu pos, dan rekor streak di Pengaturan |
@@ -213,11 +217,14 @@ Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`.
 ### Pemakaian sehari-hari
 
 - **PLAY** melanjutkan dari level saat ini
+- **Zen** memainkan level tanpa hati dan tanpa hadiah
+- **Puzzle** membuka daily puzzle
 - **Levels** membuka daftar level untuk semua level yang sudah terbuka
 - **Daily** mengambil hadiah harian
 - **Shop** membeli koin, hati, booster, dan pak
 - **Cards** membuka pak kartu dan mengisi koleksi
 - **Travel** menampilkan kartu pos yang sudah didapat
+- **Galeri** menampilkan patung yang sudah selesai
 - **Battle Pass** memantau hadiah tier dari XP level
 - **Settings** mengatur suara, musik, getaran, dan reset progres
 
