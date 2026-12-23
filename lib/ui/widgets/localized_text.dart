@@ -38,7 +38,7 @@ class LText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      tr(data),
+      translate(LanguageScope.of(context), data),
       style: style,
       strutStyle: strutStyle,
       textAlign: textAlign,

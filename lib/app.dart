@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/l10n.dart';
 import 'data/app_state.dart';
 import 'ui/home_screen.dart';
 import 'ui/theme.dart';
@@ -44,18 +45,21 @@ class _PigmaraAppState extends State<PigmaraApp> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      app: _app,
-      child: MaterialApp(
-        title: 'Pigmara',
-        debugShowCheckedModeBanner: false,
-        theme: PigTheme.theme(),
-        home: AnimatedBuilder(
-          animation: _app,
-          builder: (context, _) {
-            if (!_app.loaded) return const _SplashScreen();
-            return const HomeScreen();
-          },
+    return LanguageScope(
+      notifier: uiLanguage,
+      child: AppScope(
+        app: _app,
+        child: MaterialApp(
+          title: 'Pigmara',
+          debugShowCheckedModeBanner: false,
+          theme: PigTheme.theme(),
+          home: AnimatedBuilder(
+            animation: _app,
+            builder: (context, _) {
+              if (!_app.loaded) return const _SplashScreen();
+              return const HomeScreen();
+            },
+          ),
         ),
       ),
     );

@@ -1,16 +1,42 @@
+import 'package:flutter/widgets.dart';
+
 /// Current UI language, either 'en' or 'id'. Kept in sync with the save.
 String _language = 'en';
 
-String get uiLanguage => _language;
+/// Fires whenever the language changes, so every [LText] rebuilds even when
+/// its parent widget is const.
+final ValueNotifier<String> uiLanguage = ValueNotifier<String>('en');
+
+String get uiLanguageCode => _language;
 
 void setUiLanguage(String value) {
-  _language = value == 'id' ? 'id' : 'en';
+  final next = value == 'id' ? 'id' : 'en';
+  _language = next;
+  uiLanguage.value = next;
+}
+
+/// Makes the current language available to the widget tree.
+class LanguageScope extends InheritedNotifier<ValueNotifier<String>> {
+  const LanguageScope({
+    super.key,
+    required super.notifier,
+    required super.child,
+  });
+
+  static String of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<LanguageScope>()
+          ?.notifier
+          ?.value ??
+      _language;
 }
 
 /// Translates an English source string. Anything without a translation stays
 /// in English, so the UI never shows a blank label.
-String tr(String en) {
-  if (_language != 'id') return en;
+String tr(String en) => translate(_language, en);
+
+String translate(String language, String en) {
+  if (language != 'id') return en;
   final direct = indonesianStrings[en];
   if (direct != null) return direct;
   for (final rule in _rules) {
@@ -69,8 +95,6 @@ final List<_TranslationRule> _rules = [
   ),
 ];
 
-/// Every Indonesian translation, keyed by its English source. A test checks
-/// that each `LText('...')` literal in the code has an entry here.
 const Map<String, String> indonesianStrings = {
   // Shared labels.
   'About': 'Tentang',

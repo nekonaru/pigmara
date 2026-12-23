@@ -376,7 +376,7 @@ void main() {
     expect(app.save.language, 'id');
     expect(SaveGame.decode(app.save.encode()).language, 'id');
     app.setLanguage('en');
-    expect(uiLanguage, 'en');
+    expect(uiLanguageCode, 'en');
   });
 
   test('an old save without lastSeenAt still decodes', () {
