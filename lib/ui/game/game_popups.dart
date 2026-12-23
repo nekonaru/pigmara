@@ -524,6 +524,7 @@ class NoHeartsPopup extends StatelessWidget {
                 color: PigTheme.coral,
                 width: 250,
                 fontSize: 16,
+                enabled: !app.heartsFull,
                 onTap: () {
                   if (app.heartsFull) return;
                   if (app.spendCoins(300)) {

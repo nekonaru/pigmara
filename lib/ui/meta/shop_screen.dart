@@ -241,6 +241,7 @@ class ShopScreen extends StatelessWidget {
                           subtitle: '300 coins',
                           icon: Icons.favorite_rounded,
                           color: PigTheme.coral,
+                          enabled: !app.heartsFull,
                           onTap: () {
                             if (app.heartsFull) return;
                             if (app.spendCoins(300)) app.refillHearts();
@@ -466,6 +467,7 @@ class _ShopTile extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.highlight = false,
+    this.enabled = true,
   });
 
   final String title;
@@ -474,35 +476,39 @@ class _ShopTile extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
   final bool highlight;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: highlight ? color.withValues(alpha: 0.18) : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: highlight ? color : PigTheme.cocoa.withValues(alpha: 0.06),
-            width: 2,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 30),
-            const SizedBox(height: 6),
-            Text(
-              title,
-              style: titleStyle(size: 12),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          decoration: BoxDecoration(
+            color: highlight ? color.withValues(alpha: 0.18) : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: highlight ? color : PigTheme.cocoa.withValues(alpha: 0.06),
+              width: 2,
             ),
-            const SizedBox(height: 2),
-            Text(subtitle, style: bodyStyle(size: 11)),
-          ],
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 30),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                style: titleStyle(size: 12),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(subtitle, style: bodyStyle(size: 11)),
+            ],
+          ),
         ),
       ),
     );
