@@ -175,6 +175,34 @@ class ShopScreen extends StatelessWidget {
                       app.markSpecialDealBought();
                     },
                   ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: PigTheme.honey.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          color: PigTheme.cocoa,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Demo build: purchases are free and do not '
+                            'charge money.',
+                            style: bodyStyle(size: 11),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 18),
                   const SectionTitle(title: 'Coin packs'),
                   const SizedBox(height: 10),
@@ -183,7 +211,7 @@ class ShopScreen extends StatelessWidget {
                       Expanded(
                         child: _ShopTile(
                           title: '500 coins',
-                          subtitle: r'$0.99',
+                          subtitle: r'$0.99 · demo',
                           icon: Icons.monetization_on_rounded,
                           color: PigTheme.honey,
                           onTap: () => _demoBuy(
@@ -199,7 +227,7 @@ class ShopScreen extends StatelessWidget {
                       Expanded(
                         child: _ShopTile(
                           title: '1 500 coins',
-                          subtitle: r'$2.99',
+                          subtitle: r'$2.99 · demo',
                           icon: Icons.monetization_on_rounded,
                           color: PigTheme.honey,
                           highlight: true,
@@ -216,7 +244,7 @@ class ShopScreen extends StatelessWidget {
                       Expanded(
                         child: _ShopTile(
                           title: '5 000 coins',
-                          subtitle: r'$7.99',
+                          subtitle: r'$7.99 · demo',
                           icon: Icons.monetization_on_rounded,
                           color: PigTheme.honey,
                           onTap: () => _demoBuy(

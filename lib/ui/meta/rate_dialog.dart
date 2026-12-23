@@ -51,7 +51,7 @@ class _RateDialogState extends State<RateDialog> {
               Text('Enjoying Pigmara?', style: titleStyle(size: 22)),
               const SizedBox(height: 4),
               Text(
-                'Tap the stars to rate us.',
+                'Tap the stars to tell us how it feels.',
                 style: bodyStyle(size: 13),
                 textAlign: TextAlign.center,
               ),
