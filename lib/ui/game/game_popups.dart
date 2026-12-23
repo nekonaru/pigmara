@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../data/app_state.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/countdown_text.dart';
 import '../widgets/mascot.dart';
 import '../widgets/staggered.dart';
 
@@ -493,11 +494,7 @@ class NoHeartsPopup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final next = app.timeToNextHeart;
-    final label = next == null
-        ? 'Full'
-        : '${next.inMinutes.toString().padLeft(2, '0')}:'
-              '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
+    final next = app.nextHeartAt;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -513,7 +510,14 @@ class NoHeartsPopup extends StatelessWidget {
               const SizedBox(height: 8),
               Text('No hearts left', style: titleStyle(size: 24)),
               const SizedBox(height: 4),
-              Text('Next heart in $label', style: bodyStyle()),
+              if (next == null)
+                Text('Hearts are full', style: bodyStyle())
+              else
+                CountdownText(
+                  target: next,
+                  prefix: 'Next heart in ',
+                  style: bodyStyle(),
+                ),
               const SizedBox(height: 16),
               ChunkyButton(
                 label: 'REFILL 5 HEARTS',

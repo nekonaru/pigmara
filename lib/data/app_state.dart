@@ -101,11 +101,17 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get heartsFull => save.hearts >= maxHearts;
 
-  Duration? get timeToNextHeart {
+  DateTime? get nextHeartAt {
     final at = save.nextHeartAt;
     if (heartsFull || at == null) return null;
-    final left = at - DateTime.now().millisecondsSinceEpoch;
-    return left <= 0 ? Duration.zero : Duration(milliseconds: left);
+    return DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
+  Duration? get timeToNextHeart {
+    final at = nextHeartAt;
+    if (at == null) return null;
+    final left = at.difference(DateTime.now());
+    return left.isNegative ? Duration.zero : left;
   }
 
   bool _regenerateHearts() {

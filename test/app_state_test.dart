@@ -32,6 +32,17 @@ void main() {
       expect(app.save.hearts, AppState.maxHearts - 1);
       expect(app.save.nextHeartAt, isNotNull);
     });
+
+    test('next heart target feeds a live countdown', () {
+      final app = AppState();
+      expect(app.nextHeartAt, isNull, reason: 'full hearts have no timer');
+      app.save.hearts = 2;
+      final at = DateTime.now().add(const Duration(minutes: 3));
+      app.save.nextHeartAt = at.millisecondsSinceEpoch;
+      expect(app.nextHeartAt!.millisecondsSinceEpoch, at.millisecondsSinceEpoch);
+      expect(app.timeToNextHeart, isNotNull);
+      expect(app.timeToNextHeart!.inSeconds, inInclusiveRange(170, 180));
+    });
   });
 
   group('daily reward', () {

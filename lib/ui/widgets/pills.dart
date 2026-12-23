@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'animated_count.dart';
+import 'countdown_text.dart';
 
 class CoinPill extends StatelessWidget {
   const CoinPill({super.key, required this.coins, this.onTap, this.width});
@@ -63,12 +64,12 @@ class HeartsPill extends StatelessWidget {
   const HeartsPill({
     super.key,
     required this.hearts,
-    this.timerLabel,
+    this.timerTarget,
     this.onTap,
   });
 
   final int hearts;
-  final String? timerLabel;
+  final DateTime? timerTarget;
   final VoidCallback? onTap;
 
   @override
@@ -92,10 +93,10 @@ class HeartsPill extends StatelessWidget {
             const Icon(Icons.favorite_rounded, color: PigTheme.coral, size: 21),
             const SizedBox(width: 5),
             AnimatedCount(hearts, style: titleStyle(size: 14)),
-            if (timerLabel != null) ...[
+            if (timerTarget != null) ...[
               const SizedBox(width: 6),
-              Text(
-                timerLabel!,
+              CountdownText(
+                target: timerTarget!,
                 style: bodyStyle(size: 11, color: PigTheme.cocoaSoft),
               ),
             ],

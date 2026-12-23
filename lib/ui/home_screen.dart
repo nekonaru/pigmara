@@ -134,11 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final save = app.save;
-    final next = app.timeToNextHeart;
-    final timerLabel = next == null
-        ? null
-        : '${next.inMinutes.toString().padLeft(2, '0')}:'
-              '${(next.inSeconds % 60).toString().padLeft(2, '0')}';
+    final next = app.nextHeartAt;
     final level = specForLevel(save.currentLevel);
 
     return Scaffold(
@@ -172,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 8),
                       HeartsPill(
                         hearts: save.hearts,
-                        timerLabel: timerLabel,
+                        timerTarget: next,
                         onTap: () async {
                           await showGameDialog<void>(
                             context,
