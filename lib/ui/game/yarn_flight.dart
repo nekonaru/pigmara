@@ -37,19 +37,21 @@ class YarnFlightLayer extends StatelessWidget {
   const YarnFlightLayer({
     super.key,
     required this.flights,
+    required this.bursts,
     required this.clock,
-    this.bursts = const [],
+    required this.repaint,
   });
 
   final List<YarnFlight> flights;
   final List<PopBurst> bursts;
-  final double clock;
+  final double Function() clock;
+  final Listenable repaint;
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: CustomPaint(
-        painter: _FlightPainter(flights, bursts, clock),
+        painter: _FlightPainter(flights, bursts, clock, repaint),
         size: Size.infinite,
       ),
     );
@@ -57,16 +59,18 @@ class YarnFlightLayer extends StatelessWidget {
 }
 
 class _FlightPainter extends CustomPainter {
-  _FlightPainter(this.flights, this.bursts, this.clock);
+  _FlightPainter(this.flights, this.bursts, this.clock, Listenable repaint)
+    : super(repaint: repaint);
 
   final List<YarnFlight> flights;
   final List<PopBurst> bursts;
-  final double clock;
+  final double Function() clock;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final now = clock();
     for (final burst in bursts) {
-      final age = clock - burst.startedAt;
+      final age = now - burst.startedAt;
       if (age < 0 || age > PopBurst.duration) continue;
       final t = age / PopBurst.duration;
       final eased = Curves.easeOut.transform(t);
@@ -87,7 +91,7 @@ class _FlightPainter extends CustomPainter {
     }
 
     for (final flight in flights) {
-      final age = clock - flight.startedAt;
+      final age = now - flight.startedAt;
       if (age < 0 || age > YarnFlight.duration) continue;
       final t = Curves.easeOutCubic.transform(age / YarnFlight.duration);
       final control = Offset(

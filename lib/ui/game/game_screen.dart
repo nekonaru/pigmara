@@ -104,7 +104,8 @@ class _GameScreenState extends State<GameScreen>
     _lastTick = elapsed;
     final step = dt.clamp(0.0, 0.1);
     if (!_dialogOpen) {
-      _scene.needsFrames = _showTutorial;
+      _scene.needsFrames =
+          _showTutorial || _flights.isNotEmpty || _bursts.isNotEmpty;
       _scene.tick(step);
     }
     // Turntable inertia after a swipe, in radians per second.
@@ -118,18 +119,14 @@ class _GameScreenState extends State<GameScreen>
       _pitchVelocity *= decay;
     }
     if (_flights.isNotEmpty) {
-      setState(() {
-        _flights.removeWhere(
-          (f) => _scene.clock - f.startedAt > YarnFlight.duration,
-        );
-      });
+      _flights.removeWhere(
+        (f) => _scene.clock - f.startedAt > YarnFlight.duration,
+      );
     }
     if (_bursts.isNotEmpty) {
-      setState(() {
-        _bursts.removeWhere(
-          (b) => _scene.clock - b.startedAt > PopBurst.duration,
-        );
-      });
+      _bursts.removeWhere(
+        (b) => _scene.clock - b.startedAt > PopBurst.duration,
+      );
     }
   }
 
@@ -738,7 +735,8 @@ class _GameScreenState extends State<GameScreen>
                 child: YarnFlightLayer(
                   flights: _flights,
                   bursts: _bursts,
-                  clock: _scene.clock,
+                  clock: () => _scene.clock,
+                  repaint: _scene,
                 ),
               ),
               if (_showTutorial) _buildTutorial(),
