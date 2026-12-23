@@ -55,6 +55,18 @@ final List<_TranslationRule> _rules = [
     RegExp(r'^(Add Column|Clear Column|Scissors) x(\d+)$'),
     (m) => '${indonesianStrings[m[1]] ?? m[1]} x${m[2]}',
   ),
+  _TranslationRule(
+    RegExp(r'^Next heart in (.+)$'),
+    (m) => 'Hati berikutnya dalam ${m[1]}',
+  ),
+  _TranslationRule(
+    RegExp(r'^(.+) unlocked$'),
+    (m) => '${indonesianStrings[m[1]] ?? m[1]} terbuka',
+  ),
+  _TranslationRule(
+    RegExp(r'^You earned (\d+) coins\.$'),
+    (m) => 'Kamu mendapat ${m[1]} koin.',
+  ),
 ];
 
 /// Every Indonesian translation, keyed by its English source. A test checks

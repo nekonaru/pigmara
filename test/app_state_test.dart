@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigmara/data/app_state.dart';
 import 'package:pigmara/data/achievements.dart';
+import 'package:pigmara/core/l10n.dart';
 import 'package:pigmara/data/cards.dart';
 import 'package:pigmara/data/live_ops.dart';
 import 'package:pigmara/data/save_game.dart';
@@ -368,6 +369,14 @@ void main() {
     final hundred = achievements.firstWhere((a) => a.id == 'hundred-wins');
     expect(hundred.progressOf(save), 10);
     expect(hundred.isDone(save), isFalse);
+  });
+
+  test('the language choice survives a save', () {
+    final app = AppState()..setLanguage('id');
+    expect(app.save.language, 'id');
+    expect(SaveGame.decode(app.save.encode()).language, 'id');
+    app.setLanguage('en');
+    expect(uiLanguage, 'en');
   });
 
   test('an old save without lastSeenAt still decodes', () {
