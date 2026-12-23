@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../data/native_bridge.dart';
 import '../theme.dart';
+import 'localized_text.dart';
 
 /// A chunky rounded button with a solid bottom edge, the house style.
 class ChunkyButton extends StatefulWidget {
@@ -103,7 +104,7 @@ class _ChunkyButtonState extends State<ChunkyButton> {
                     const SizedBox(width: 8),
                   ],
                   Flexible(
-                    child: Text(
+                    child: LText(
                       widget.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

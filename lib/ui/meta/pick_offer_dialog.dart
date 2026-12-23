@@ -5,6 +5,7 @@ import '../../data/live_ops.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 Future<void> showPickOffer(BuildContext context, AppState app) {
   return showGameDialog<void>(context, PickOfferDialog(app: app));
@@ -25,9 +26,9 @@ class PickOfferDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('CHOOSE YOUR OFFER', style: titleStyle(size: 18)),
+              LText('CHOOSE YOUR OFFER', style: titleStyle(size: 18)),
               const SizedBox(height: 4),
-              Text(
+              LText(
                 'Ten levels cleared. Pick one reward.',
                 style: bodyStyle(size: 12),
                 textAlign: TextAlign.center,
@@ -77,7 +78,7 @@ class _PickRow extends StatelessWidget {
             Icon(option.icon, color: Colors.white, size: 26),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: LText(
                 option.title,
                 style: titleStyle(size: 15, color: Colors.white),
               ),

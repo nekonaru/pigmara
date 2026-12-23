@@ -24,6 +24,7 @@ import 'widgets/avatar.dart';
 import 'widgets/chunky_button.dart';
 import 'widgets/mascot.dart';
 import 'widgets/pills.dart';
+import 'widgets/localized_text.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -102,13 +103,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   size: 58,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LText(
                   'All 340 levels cleared!',
                   style: titleStyle(size: 21),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 6),
-                Text(
+                LText(
                   'You finished the album. Replay any level to chase three stars.',
                   style: bodyStyle(size: 13),
                   textAlign: TextAlign.center,
@@ -214,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: LText(
                               app.saveWarning!,
                               style: bodyStyle(size: 11),
                             ),
@@ -231,9 +232,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const ChameleonMascot(size: 230),
-                            Text('Pigmara', style: titleStyle(size: 46)),
+                            LText('Pigmara', style: titleStyle(size: 46)),
                             const SizedBox(height: 4),
-                            Text(
+                            LText(
                               'Sort the yarn, free the wool',
                               style: bodyStyle(size: 14),
                             ),
@@ -332,7 +333,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     GestureDetector(
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(
+                          content: LText(
                             'Super Mode: your next level gets an extra column and double coins.',
                             style: bodyStyle(color: Colors.white),
                           ),
@@ -360,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(
+                              child: LText(
                                 'SUPER MODE READY',
                                 style: titleStyle(
                                   size: 12,
@@ -368,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                             ),
-                            Text(
+                            LText(
                               'x${save.superCharges}',
                               style: titleStyle(size: 13, color: Colors.white),
                             ),
@@ -397,7 +398,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             size: 18,
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          LText(
                             'WIN STREAK x${save.winningStreak}',
                             style: titleStyle(size: 11.5),
                           ),
@@ -438,14 +439,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LText(
                                   'Battle Pass',
                                   style: titleStyle(
                                     size: 15,
                                     color: Colors.white,
                                   ),
                                 ),
-                                Text(
+                                LText(
                                   'Tier ${1 + save.battlePassXp ~/ 50}  ·  '
                                   '${save.battlePassXp % 50}/50 XP',
                                   style: bodyStyle(
@@ -507,11 +508,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      LText(
                                         'LEVELS',
                                         style: titleStyle(size: 12),
                                       ),
-                                      Text(
+                                      LText(
                                         '${level.shapeName} · ${save.currentLevel}',
                                         style: bodyStyle(size: 11),
                                         maxLines: 1,

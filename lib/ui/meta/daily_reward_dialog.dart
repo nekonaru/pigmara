@@ -4,6 +4,7 @@ import '../../data/app_state.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 Future<void> showDailyReward(BuildContext context, AppState app) {
   return showGameDialog<void>(context, DailyRewardDialog(app: app));
@@ -31,9 +32,9 @@ class DailyRewardDialog extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Daily Reward', style: titleStyle(size: 26)),
+                  LText('Daily Reward', style: titleStyle(size: 26)),
                   const SizedBox(height: 4),
-                  Text(
+                  LText(
                     'Come back every day for more',
                     style: bodyStyle(size: 13),
                   ),
@@ -68,7 +69,7 @@ class DailyRewardDialog extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text('Later', style: bodyStyle()),
+                    child: LText('Later', style: bodyStyle()),
                   ),
                 ],
               ),
@@ -113,7 +114,7 @@ class _DailyCell extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Day $day', style: titleStyle(size: 9.5)),
+          LText('Day $day', style: titleStyle(size: 9.5)),
           const SizedBox(height: 3),
           Icon(
             reward['coins'] != null
@@ -131,7 +132,7 @@ class _DailyCell extends StatelessWidget {
             size: 22,
           ),
           const SizedBox(height: 3),
-          Text(
+          LText(
             reward['coins'] != null
                 ? '${reward['coins']}'
                 : reward['booster'] != null
@@ -180,9 +181,9 @@ class PiggyBankDialog extends StatelessWidget {
                 color: PigTheme.coral,
               ),
               const SizedBox(height: 6),
-              Text('Piggy Bank', style: titleStyle(size: 24)),
+              LText('Piggy Bank', style: titleStyle(size: 24)),
               const SizedBox(height: 4),
-              Text(
+              LText(
                 coins > 0
                     ? 'You have collected $coins coins in here.'
                     : 'Win levels to fill the piggy bank.',
@@ -202,7 +203,7 @@ class PiggyBankDialog extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onClose,
-                child: Text('Close', style: bodyStyle()),
+                child: LText('Close', style: bodyStyle()),
               ),
             ],
           ),

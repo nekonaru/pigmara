@@ -6,6 +6,7 @@ import '../../data/live_ops.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/pills.dart';
+import '../widgets/localized_text.dart';
 
 /// Daily quest board, the Pigmara version of the Flower Quest.
 class QuestsScreen extends StatelessWidget {
@@ -40,7 +41,7 @@ class QuestsScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Quests',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -55,7 +56,7 @@ class QuestsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(
+                  LText(
                     'Three fresh quests every day. Finish them for coins.',
                     style: bodyStyle(size: 13),
                   ),
@@ -80,7 +81,7 @@ class QuestsScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: LText(
                             'Quests reset at midnight, local time.',
                             style: bodyStyle(size: 12),
                           ),
@@ -137,7 +138,7 @@ class _QuestCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(quest.title, style: titleStyle(size: 13.5)),
+                LText(quest.title, style: titleStyle(size: 13.5)),
                 const SizedBox(height: 5),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
@@ -149,7 +150,7 @@ class _QuestCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                LText(
                   '$progress / ${quest.target}',
                   style: bodyStyle(size: 10.5),
                 ),

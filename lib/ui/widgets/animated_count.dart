@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'localized_text.dart';
 
 /// A number that rolls smoothly whenever it changes.
 class AnimatedCount extends StatelessWidget {
@@ -24,7 +25,7 @@ class AnimatedCount extends StatelessWidget {
       duration: duration,
       curve: PigMotion.enter,
       builder: (context, animated, _) =>
-          Text('$prefix${animated.round()}', style: style),
+          LText('$prefix${animated.round()}', style: style),
     );
   }
 }

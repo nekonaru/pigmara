@@ -9,6 +9,7 @@ import '../../data/native_bridge.dart';
 import '../../game/balance_config.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 /// Bonus coin rush: catch flying coins, dodge bombs, keep what you catch.
 /// Returns the collected coins through Navigator.pop.
@@ -158,12 +159,12 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
                   size: 46,
                 ),
                 const SizedBox(height: 8),
-                Text('Coin Rush!', style: titleStyle(size: 24)),
+                LText('Coin Rush!', style: titleStyle(size: 24)),
                 const SizedBox(height: 4),
-                Text('You caught $_coins coins.', style: bodyStyle(size: 14)),
+                LText('You caught $_coins coins.', style: bodyStyle(size: 14)),
                 if (_bombs > 0) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  LText(
                     'Bombs hit: $_bombs',
                     style: bodyStyle(size: 12, color: PigTheme.coral),
                   ),
@@ -234,7 +235,7 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
                                 size: 20,
                               ),
                               const SizedBox(width: 4),
-                              Text(
+                              LText(
                                 '$_coins',
                                 style: titleStyle(
                                   size: 16,
@@ -254,7 +255,7 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
                             color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Text(
+                          child: LText(
                             '${math.max(0, duration - _elapsed).ceil()}s',
                             style: titleStyle(size: 16, color: Colors.white),
                           ),
@@ -268,7 +269,7 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
                       right: 0,
                       top: 90,
                       child: IgnorePointer(
-                        child: Text(
+                        child: LText(
                           'Tap the coins, avoid the bombs!',
                           textAlign: TextAlign.center,
                           style: titleStyle(

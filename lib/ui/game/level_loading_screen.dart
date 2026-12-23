@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/mascot.dart';
 import 'game_screen.dart';
+import '../widgets/localized_text.dart';
 
 /// Shows while a level mesh is generated off the UI isolate.
 class LevelLoadingScreen extends StatefulWidget {
@@ -70,12 +71,12 @@ class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
           children: [
             const ChameleonMascot(size: 150),
             const SizedBox(height: 10),
-            Text('LEVEL ${widget.levelNumber}', style: titleStyle(size: 26)),
+            LText('LEVEL ${widget.levelNumber}', style: titleStyle(size: 26)),
             const SizedBox(height: 2),
-            Text(spec.shapeName, style: bodyStyle(size: 14)),
+            LText(spec.shapeName, style: bodyStyle(size: 14)),
             const SizedBox(height: 18),
             if (_failed) ...[
-              Text('The wool got tangled.', style: bodyStyle(size: 14)),
+              LText('The wool got tangled.', style: bodyStyle(size: 14)),
               const SizedBox(height: 10),
               ChunkyButton(
                 label: 'TRY AGAIN',
@@ -88,7 +89,7 @@ class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: Text('Back', style: bodyStyle()),
+                child: LText('Back', style: bodyStyle()),
               ),
             ] else
               const SizedBox(

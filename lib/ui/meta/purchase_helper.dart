@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 /// Pigmara ships without billing SDKs. Purchases are clearly marked demos.
 Future<bool> confirmDemoPurchase(
@@ -26,15 +27,15 @@ Future<bool> confirmDemoPurchase(
                 size: 42,
               ),
               const SizedBox(height: 8),
-              Text(
+              LText(
                 title,
                 style: titleStyle(size: 20),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 4),
-              Text(price, style: titleStyle(size: 18, color: PigTheme.coral)),
+              LText(price, style: titleStyle(size: 18, color: PigTheme.coral)),
               const SizedBox(height: 6),
-              Text(
+              LText(
                 blurb,
                 style: bodyStyle(size: 12),
                 textAlign: TextAlign.center,
@@ -48,7 +49,7 @@ Future<bool> confirmDemoPurchase(
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: Text('Cancel', style: bodyStyle()),
+                child: LText('Cancel', style: bodyStyle()),
               ),
             ],
           ),

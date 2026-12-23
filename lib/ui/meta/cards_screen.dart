@@ -7,6 +7,7 @@ import '../game/stockroom.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/pills.dart';
+import '../widgets/localized_text.dart';
 
 class CardsScreen extends StatelessWidget {
   const CardsScreen({super.key});
@@ -35,7 +36,7 @@ class CardsScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                LText(
                   card != null
                       ? (premium ? 'Premium card!' : 'New card!')
                       : starred.isNotEmpty
@@ -59,7 +60,7 @@ class CardsScreen extends StatelessWidget {
                   stars: starCount,
                 ),
                 const SizedBox(height: 10),
-                Text(
+                LText(
                   card == null
                       ? (starred.isNotEmpty
                             ? 'Star $starCount/3, +20 coins'
@@ -113,7 +114,7 @@ class CardsScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Cards',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -139,7 +140,7 @@ class CardsScreen extends StatelessWidget {
                           size: 20,
                         ),
                         const SizedBox(width: 5),
-                        Text('${save.cardToken}', style: titleStyle(size: 14)),
+                        LText('${save.cardToken}', style: titleStyle(size: 14)),
                       ],
                     ),
                   ),
@@ -171,7 +172,7 @@ class CardsScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
+                              child: LText(
                                 'Card packs',
                                 style: titleStyle(
                                   size: 19,
@@ -179,7 +180,7 @@ class CardsScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Text(
+                            LText(
                               '${owned.length}/${allCardIds.length}',
                               style: titleStyle(size: 14, color: Colors.white),
                             ),
@@ -317,7 +318,7 @@ class CardTile extends StatelessWidget {
               size: big ? 48 : 26,
             ),
           const SizedBox(height: 4),
-          Text(
+          LText(
             owned ? card.name : '???',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

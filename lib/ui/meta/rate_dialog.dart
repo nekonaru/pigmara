@@ -4,6 +4,7 @@ import '../../data/app_state.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 Future<void> showRatePrompt(BuildContext context, AppState app) {
   return showGameDialog<void>(context, RateDialog(app: app));
@@ -28,7 +29,7 @@ class _RateDialogState extends State<RateDialog> {
     if (_stars < 4) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LText(
             'Thanks for the feedback!',
             style: bodyStyle(color: Colors.white),
           ),
@@ -48,9 +49,9 @@ class _RateDialogState extends State<RateDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Enjoying Pigmara?', style: titleStyle(size: 22)),
+              LText('Enjoying Pigmara?', style: titleStyle(size: 22)),
               const SizedBox(height: 4),
-              Text(
+              LText(
                 'Tap the stars to tell us how it feels.',
                 style: bodyStyle(size: 13),
                 textAlign: TextAlign.center,
@@ -83,7 +84,7 @@ class _RateDialogState extends State<RateDialog> {
               ),
               if (_stars >= 4) ...[
                 const SizedBox(height: 8),
-                Text(
+                LText(
                   'Glad you like it!',
                   style: bodyStyle(size: 12, color: PigTheme.mintDark),
                   textAlign: TextAlign.center,
@@ -102,7 +103,7 @@ class _RateDialogState extends State<RateDialog> {
                   widget.app.markRateShown(dismissed: true);
                   Navigator.of(context).pop();
                 },
-                child: Text('Maybe later', style: bodyStyle()),
+                child: LText('Maybe later', style: bodyStyle()),
               ),
             ],
           ),

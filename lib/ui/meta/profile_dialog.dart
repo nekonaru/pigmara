@@ -6,6 +6,7 @@ import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/avatar.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 Future<void> showProfile(BuildContext context, AppState app) {
   return showGameDialog<void>(context, ProfileDialog(app: app));
@@ -46,9 +47,9 @@ class _WelcomeDialogState extends State<WelcomeDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Welcome to Pigmara!', style: titleStyle(size: 22)),
+                LText('Welcome to Pigmara!', style: titleStyle(size: 22)),
                 const SizedBox(height: 4),
-                Text(
+                LText(
                   'Sort the yarn, free the wool. Pick a name and an avatar.',
                   style: bodyStyle(size: 12.5),
                   textAlign: TextAlign.center,
@@ -149,9 +150,9 @@ class _ProfileDialogState extends State<ProfileDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Your profile', style: titleStyle(size: 22)),
+                LText('Your profile', style: titleStyle(size: 22)),
                 const SizedBox(height: 4),
-                Text(
+                LText(
                   'This name shows on leaderboards.',
                   style: bodyStyle(size: 12),
                 ),
@@ -211,7 +212,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text('Cancel', style: bodyStyle()),
+                  child: LText('Cancel', style: bodyStyle()),
                 ),
               ],
             ),

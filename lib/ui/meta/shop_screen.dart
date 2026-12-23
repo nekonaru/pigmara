@@ -10,6 +10,7 @@ import '../widgets/countdown_text.dart';
 import '../widgets/pills.dart';
 import 'daily_reward_dialog.dart';
 import 'purchase_helper.dart';
+import '../widgets/localized_text.dart';
 
 class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key});
@@ -26,7 +27,10 @@ class ShopScreen extends StatelessWidget {
     grant();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$title unlocked', style: bodyStyle(color: Colors.white)),
+        content: LText(
+          '$title unlocked',
+          style: bodyStyle(color: Colors.white),
+        ),
         backgroundColor: PigTheme.mint,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -64,7 +68,7 @@ class ShopScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Shop',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -101,14 +105,14 @@ class ShopScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LText(
                                   'Daily free coins',
                                   style: titleStyle(
                                     size: 15,
                                     color: Colors.white,
                                   ),
                                 ),
-                                Text(
+                                LText(
                                   app.shopFreeCoinAvailable
                                       ? 'Tap to claim 100 coins'
                                       : 'Already claimed, come back tomorrow',
@@ -129,7 +133,7 @@ class ShopScreen extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Text(
+                            child: LText(
                               app.shopFreeCoinAvailable ? '+100' : 'DONE',
                               style: titleStyle(size: 12, color: Colors.white),
                             ),
@@ -194,9 +198,8 @@ class ShopScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            'Demo build: purchases are free and do not '
-                            'charge money.',
+                          child: LText(
+                            'Demo build: purchases are free and do not charge money.',
                             style: bodyStyle(size: 11),
                           ),
                         ),
@@ -430,7 +433,7 @@ class _FeaturedDeal extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(
+                      child: LText(
                         deal.title,
                         style: titleStyle(size: 16, color: Colors.white),
                         maxLines: 1,
@@ -447,7 +450,7 @@ class _FeaturedDeal extends StatelessWidget {
                         color: Colors.white.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(7),
                       ),
-                      child: Text(
+                      child: LText(
                         badge,
                         style: bodyStyle(size: 8.5, color: Colors.white),
                       ),
@@ -455,7 +458,7 @@ class _FeaturedDeal extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(
+                LText(
                   deal.blurb,
                   style: bodyStyle(size: 10.5, color: Colors.white),
                   maxLines: 1,
@@ -526,7 +529,7 @@ class _ShopTile extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 30),
               const SizedBox(height: 6),
-              Text(
+              LText(
                 title,
                 style: titleStyle(size: 12),
                 textAlign: TextAlign.center,
@@ -534,7 +537,7 @@ class _ShopTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
-              Text(subtitle, style: bodyStyle(size: 11)),
+              LText(subtitle, style: bodyStyle(size: 11)),
             ],
           ),
         ),
@@ -586,8 +589,8 @@ class _BoosterRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: titleStyle(size: 14)),
-                Text('Owned: $count', style: bodyStyle(size: 11)),
+                LText(title, style: titleStyle(size: 14)),
+                LText('Owned: $count', style: bodyStyle(size: 11)),
               ],
             ),
           ),
@@ -655,8 +658,8 @@ class _PremiumRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: titleStyle(size: 14)),
-                  Text(subtitle, style: bodyStyle(size: 11)),
+                  LText(title, style: titleStyle(size: 14)),
+                  LText(subtitle, style: bodyStyle(size: 11)),
                 ],
               ),
             ),

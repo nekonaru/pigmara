@@ -9,6 +9,7 @@ import '../widgets/chunky_button.dart';
 import '../widgets/countdown_text.dart';
 import '../widgets/mascot.dart';
 import '../widgets/staggered.dart';
+import '../widgets/localized_text.dart';
 
 Future<T?> showGameDialog<T>(BuildContext context, Widget child) {
   return showGeneralDialog<T>(
@@ -77,7 +78,7 @@ class CoinRewardRow extends StatelessWidget {
       children: [
         Icon(Icons.monetization_on_rounded, color: PigTheme.honey, size: 28),
         const SizedBox(width: 6),
-        Text('+$coins', style: titleStyle(size: 24)),
+        LText('+$coins', style: titleStyle(size: 24)),
       ],
     );
   }
@@ -119,12 +120,12 @@ class WinPopup extends StatelessWidget {
                 children: [
                   const ChameleonMascot(size: 96),
                   const SizedBox(height: 4),
-                  Text(
+                  LText(
                     'LEVEL $level CLEARED',
                     style: titleStyle(size: 13, color: PigTheme.coral),
                   ),
                   const SizedBox(height: 6),
-                  Text('Wool collected!', style: titleStyle(size: 26)),
+                  LText('Wool collected!', style: titleStyle(size: 26)),
                   const SizedBox(height: 10),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0.4, end: 1),
@@ -146,7 +147,7 @@ class WinPopup extends StatelessWidget {
                   const SizedBox(height: 10),
                   TextButton(
                     onPressed: onHome,
-                    child: Text(
+                    child: LText(
                       'Back to home',
                       style: bodyStyle(color: PigTheme.cocoaSoft),
                     ),
@@ -220,9 +221,9 @@ class FailPopup extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Stockroom jammed!', style: titleStyle(size: 24)),
+              LText('Stockroom jammed!', style: titleStyle(size: 24)),
               const SizedBox(height: 6),
-              Text(
+              LText(
                 'No column can take that yarn.',
                 style: bodyStyle(),
                 textAlign: TextAlign.center,
@@ -255,7 +256,7 @@ class FailPopup extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: onHome,
-                child: Text(
+                child: LText(
                   'Quit level',
                   style: bodyStyle(color: PigTheme.cocoaSoft),
                 ),
@@ -293,7 +294,7 @@ class PausePopup extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Paused', style: titleStyle(size: 26)),
+              LText('Paused', style: titleStyle(size: 26)),
               const SizedBox(height: 14),
               _ToggleRow(
                 label: 'Sound',
@@ -334,7 +335,7 @@ class PausePopup extends StatelessWidget {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: onQuit,
-                child: Text(
+                child: LText(
                   'Quit level',
                   style: bodyStyle(color: PigTheme.cocoaSoft),
                 ),
@@ -372,7 +373,7 @@ class _ToggleRow extends StatelessWidget {
             Icon(icon, color: PigTheme.cocoa, size: 22),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: LText(
                 label,
                 style: bodyStyle(size: 16, color: PigTheme.cocoa),
               ),
@@ -463,9 +464,9 @@ class _DemoAdDialogState extends State<DemoAdDialog> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text('Demo ad placeholder', style: titleStyle(size: 18)),
+              LText('Demo ad placeholder', style: titleStyle(size: 18)),
               const SizedBox(height: 4),
-              Text(
+              LText(
                 'Pigmara ships without ad SDKs. This stand-in keeps the reward flow.',
                 style: bodyStyle(size: 13),
                 textAlign: TextAlign.center,
@@ -508,10 +509,10 @@ class NoHeartsPopup extends StatelessWidget {
                 size: 46,
               ),
               const SizedBox(height: 8),
-              Text('No hearts left', style: titleStyle(size: 24)),
+              LText('No hearts left', style: titleStyle(size: 24)),
               const SizedBox(height: 4),
               if (next == null)
-                Text('Hearts are full', style: bodyStyle())
+                LText('Hearts are full', style: bodyStyle())
               else
                 CountdownText(
                   target: next,
@@ -535,7 +536,7 @@ class NoHeartsPopup extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onClose,
-                child: Text('Later', style: bodyStyle()),
+                child: LText('Later', style: bodyStyle()),
               ),
             ],
           ),

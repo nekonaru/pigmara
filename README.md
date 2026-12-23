@@ -228,6 +228,12 @@ The result is at `build/app/outputs/flutter-apk/app-release.apk`.
 - **Battle Pass** tracks tier rewards from level XP
 - **Settings** toggles sound, music and vibration, and resets progress
 
+### Display Language
+
+1. Open **Settings** from the home screen.
+2. Tap **Language**.
+3. Pick **English** or **Bahasa Indonesia**. The choice is saved with your progress.
+
 ---
 
 ## Project Structure

@@ -18,6 +18,7 @@ import 'bonus_level_screen.dart';
 import 'game_popups.dart';
 import 'stockroom.dart';
 import 'yarn_flight.dart';
+import '../widgets/localized_text.dart';
 
 enum PauseAction { resume, restart, quit }
 
@@ -407,13 +408,13 @@ class _GameScreenState extends State<GameScreen>
                     size: 46,
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  LText(
                     widget.dailyPuzzle ? 'Daily puzzle cleared' : 'Zen cleared',
                     style: titleStyle(size: 24),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  LText(
                     earned > 0
                         ? 'You earned $earned coins.'
                         : widget.dailyPuzzle
@@ -431,7 +432,7 @@ class _GameScreenState extends State<GameScreen>
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: Text('Home', style: bodyStyle()),
+                    child: LText('Home', style: bodyStyle()),
                   ),
                 ],
               ),
@@ -667,9 +668,9 @@ class _GameScreenState extends State<GameScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: titleStyle(size: 20)),
+                LText(title, style: titleStyle(size: 20)),
                 const SizedBox(height: 4),
-                Text(
+                LText(
                   message,
                   style: bodyStyle(size: 13),
                   textAlign: TextAlign.center,
@@ -683,7 +684,7 @@ class _GameScreenState extends State<GameScreen>
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: Text('Keep playing', style: bodyStyle()),
+                  child: LText('Keep playing', style: bodyStyle()),
                 ),
               ],
             ),
@@ -758,9 +759,9 @@ class _GameScreenState extends State<GameScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Out of ${labels[type]}', style: titleStyle(size: 22)),
+                  LText('Out of ${labels[type]}', style: titleStyle(size: 22)),
                   const SizedBox(height: 6),
-                  Text(
+                  LText(
                     'Buy one for $price coins?',
                     style: bodyStyle(),
                     textAlign: TextAlign.center,
@@ -774,7 +775,7 @@ class _GameScreenState extends State<GameScreen>
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(false),
-                    child: Text('Cancel', style: bodyStyle()),
+                    child: LText('Cancel', style: bodyStyle()),
                   ),
                 ],
               ),
@@ -868,14 +869,14 @@ class _GameScreenState extends State<GameScreen>
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                LText(
                                   'LEVEL ${widget.levelNumber}',
                                   style: titleStyle(
                                     size: 26,
                                     color: Colors.white,
                                   ),
                                 ),
-                                Text(
+                                LText(
                                   _controller.level.shapeName,
                                   style: bodyStyle(
                                     size: 13,
@@ -941,7 +942,7 @@ class _GameScreenState extends State<GameScreen>
                             ),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text(
+                          child: const LText(
                             'SUPER x2',
                             style: TextStyle(
                               fontSize: 8,
@@ -963,7 +964,7 @@ class _GameScreenState extends State<GameScreen>
                             color: PigTheme.mint,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
+                          child: LText(
                             widget.dailyPuzzle ? 'DAILY' : 'ZEN',
                             style: const TextStyle(
                               fontSize: 8,
@@ -976,7 +977,7 @@ class _GameScreenState extends State<GameScreen>
                       ],
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: LText(
                           'LEVEL ${widget.levelNumber} · $shapeName'
                               .toUpperCase(),
                           maxLines: 1,
@@ -1329,7 +1330,7 @@ class _GameScreenState extends State<GameScreen>
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: LText(
                   text,
                   style: bodyStyle(size: 14, color: Colors.white),
                 ),
@@ -1443,7 +1444,7 @@ class _ColorChip extends StatelessWidget {
             ],
           ),
           child: Center(
-            child: Text(
+            child: LText(
               '${colorblind ? colorLetter(colorId) : ''}$count',
               style: TextStyle(
                 color: inkFor(color),
@@ -1533,7 +1534,7 @@ class _CoinPill extends StatelessWidget {
             size: 22,
           ),
           const SizedBox(width: 4),
-          Text('$coins', style: titleStyle(size: 14)),
+          LText('$coins', style: titleStyle(size: 14)),
         ],
       ),
     );
@@ -1563,7 +1564,7 @@ class _LevelTypeDot extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(
+      child: LText(
         label,
         style: const TextStyle(
           fontSize: 8.5,
@@ -1669,7 +1670,7 @@ class _BoosterButton extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white, width: 1.5),
                   ),
-                  child: Text(
+                  child: LText(
                     '$count',
                     style: const TextStyle(
                       color: Colors.white,
@@ -1745,7 +1746,7 @@ class _HintBadge extends StatelessWidget {
           children: [
             const Icon(Icons.lightbulb_rounded, size: 14, color: Colors.white),
             const SizedBox(width: 4),
-            Text(
+            LText(
               text,
               style: const TextStyle(
                 fontSize: 11,

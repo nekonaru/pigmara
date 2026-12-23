@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'animated_count.dart';
 import 'countdown_text.dart';
+import 'localized_text.dart';
 
 class CoinPill extends StatelessWidget {
   const CoinPill({super.key, required this.coins, this.onTap, this.width});
@@ -198,7 +199,7 @@ class QuickAction extends StatelessWidget {
             badge: badge,
           ),
           const SizedBox(height: 6),
-          Text(label, style: titleStyle(size: 11.5, color: PigTheme.cocoa)),
+          LText(label, style: titleStyle(size: 11.5, color: PigTheme.cocoa)),
         ],
       ),
     );
@@ -222,12 +223,12 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(title, style: titleStyle(size: 20)),
+        LText(title, style: titleStyle(size: 20)),
         const Spacer(),
         if (action != null)
           GestureDetector(
             onTap: onAction,
-            child: Text(
+            child: LText(
               action!,
               style: bodyStyle(size: 13, color: PigTheme.coral),
             ),

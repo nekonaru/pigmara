@@ -8,6 +8,7 @@ import '../game/level_loading_screen.dart';
 import '../navigation.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/localized_text.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -69,7 +70,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Levels',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -84,7 +85,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         size: 22,
                       ),
                       const SizedBox(width: 3),
-                      Text('${save.totalStars}', style: titleStyle(size: 16)),
+                      LText('${save.totalStars}', style: titleStyle(size: 16)),
                     ],
                   ),
                 ],
@@ -144,7 +145,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                               ),
                             ),
                           const SizedBox(height: 4),
-                          Text(
+                          LText(
                             '$number',
                             style: titleStyle(
                               size: 15,
@@ -190,7 +191,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                   ),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text(
+                    child: LText(
                       '$start - $end of $total',
                       style: bodyStyle(size: 13),
                       maxLines: 1,

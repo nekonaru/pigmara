@@ -228,6 +228,12 @@ Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`.
 - **Battle Pass** memantau hadiah tier dari XP level
 - **Settings** mengatur suara, musik, getaran, dan reset progres
 
+### Bahasa Tampilan
+
+1. Buka **Settings** dari layar utama.
+2. Ketuk **Language**.
+3. Pilih **English** atau **Bahasa Indonesia**. Pilihan tersimpan bersama progresmu.
+
 ---
 
 ## Struktur Proyek

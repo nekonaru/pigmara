@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../game/game_controller.dart';
 import '../../game/palette.dart';
 import '../theme.dart';
+import '../widgets/localized_text.dart';
 
 /// A round ball of yarn drawn with a few curved strands.
 class YarnBall extends StatelessWidget {
@@ -220,7 +221,7 @@ class StockroomCellView extends StatelessWidget {
                             color: PigTheme.cocoa,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
+                          child: LText(
                             '${yarns.length}',
                             style: const TextStyle(
                               color: Colors.white,

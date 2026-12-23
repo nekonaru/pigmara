@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import 'purchase_helper.dart';
+import '../widgets/localized_text.dart';
 
 class _BpReward {
   const _BpReward({
@@ -82,7 +83,7 @@ class BattlePassScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Battle Pass',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -117,12 +118,12 @@ class BattlePassScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Text(
+                            LText(
                               'Tier $tier',
                               style: titleStyle(size: 22, color: Colors.white),
                             ),
                             const Spacer(),
-                            Text(
+                            LText(
                               '$xpInTier / 50 XP',
                               style: bodyStyle(size: 13, color: Colors.white),
                             ),
@@ -143,7 +144,7 @@ class BattlePassScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        LText(
                           'Earn 12 XP for every level you clear.',
                           style: bodyStyle(size: 12, color: Colors.white),
                         ),
@@ -243,9 +244,9 @@ class _MiniPass extends StatelessWidget {
             children: [
               const Icon(Icons.bolt_rounded, color: PigTheme.mint, size: 20),
               const SizedBox(width: 4),
-              Text('Mini Pass', style: titleStyle(size: 15)),
+              LText('Mini Pass', style: titleStyle(size: 15)),
               const Spacer(),
-              Text('$tier / 5', style: bodyStyle(size: 12)),
+              LText('$tier / 5', style: bodyStyle(size: 12)),
             ],
           ),
           const SizedBox(height: 6),
@@ -297,7 +298,7 @@ class _MiniPass extends StatelessWidget {
                                 : PigTheme.cocoa.withValues(alpha: 0.3),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          LText(
                             _miniRewards[i].label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -371,7 +372,7 @@ class _TierRow extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
+              child: LText(
                 '$tier',
                 style: titleStyle(size: 14, color: Colors.white),
               ),
@@ -456,7 +457,7 @@ class _RewardChip extends StatelessWidget {
               ),
               const SizedBox(width: 3),
               Expanded(
-                child: Text(
+                child: LText(
                   reward.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

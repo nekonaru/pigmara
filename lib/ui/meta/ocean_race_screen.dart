@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/avatar.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/pills.dart';
+import '../widgets/localized_text.dart';
 
 /// Ocean Race: a time boxed points race with a local leaderboard.
 class OceanRaceScreen extends StatelessWidget {
@@ -56,7 +57,7 @@ class OceanRaceScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Ocean Race',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -92,7 +93,7 @@ class OceanRaceScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
+                              child: LText(
                                 'Sailing Race',
                                 style: titleStyle(
                                   size: 20,
@@ -109,7 +110,7 @@ class OceanRaceScreen extends StatelessWidget {
                                 color: Colors.white.withValues(alpha: 0.25),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Text(
+                              child: LText(
                                 'Ends in ${_remaining()}',
                                 style: bodyStyle(
                                   size: 10.5,
@@ -136,7 +137,7 @@ class OceanRaceScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                        LText(
                           'Every level you clear earns race points. Beat the other sailors before the tide turns.',
                           style: bodyStyle(size: 11.5, color: Colors.white),
                         ),
@@ -164,11 +165,11 @@ class OceanRaceScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LText(
                                   'Last race reward',
                                   style: titleStyle(size: 14),
                                 ),
-                                Text(
+                                LText(
                                   'Rank #$pendingRank  +$pendingCoins coins',
                                   style: bodyStyle(size: 12),
                                 ),
@@ -190,9 +191,9 @@ class OceanRaceScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      Text('Leaderboard', style: titleStyle(size: 17)),
+                      LText('Leaderboard', style: titleStyle(size: 17)),
                       const Spacer(),
-                      Text(
+                      LText(
                         '${raceRivalNames.length + 1} sailors',
                         style: bodyStyle(size: 12),
                       ),
@@ -210,7 +211,7 @@ class OceanRaceScreen extends StatelessWidget {
                           : (i * 3) % 10,
                     ),
                   const SizedBox(height: 12),
-                  Text(
+                  LText(
                     'Ranking is computed from points earned during the running event. Rivals are computer sailors, so the race works fully offline.',
                     style: bodyStyle(size: 11),
                   ),
@@ -241,8 +242,8 @@ class _StatChip extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(label, style: bodyStyle(size: 8.5, color: Colors.white)),
-            Text(value, style: titleStyle(size: 15, color: Colors.white)),
+            LText(label, style: bodyStyle(size: 8.5, color: Colors.white)),
+            LText(value, style: titleStyle(size: 15, color: Colors.white)),
           ],
         ),
       ),
@@ -296,7 +297,7 @@ class _RacerRow extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
+              child: LText(
                 '$rank',
                 style: titleStyle(size: 12, color: PigTheme.cocoa),
               ),
@@ -306,14 +307,14 @@ class _RacerRow extends StatelessWidget {
           PlayerAvatar(index: avatarIndex, size: 32),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: LText(
               isPlayer ? '$name (you)' : name,
               style: titleStyle(size: 13),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(
+          LText(
             '$points pts',
             style: bodyStyle(size: 12, color: PigTheme.cocoa),
           ),

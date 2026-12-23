@@ -6,6 +6,7 @@ import '../../app.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/pills.dart';
+import '../widgets/localized_text.dart';
 
 class TravelCity {
   const TravelCity({
@@ -148,7 +149,7 @@ class TravelScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Travel Album',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -172,7 +173,7 @@ class TravelScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Flexible(
-                        child: Text(
+                        child: LText(
                           '$postcards postcards collected',
                           style: bodyStyle(size: 12.5),
                           maxLines: 1,
@@ -181,7 +182,7 @@ class TravelScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: LText(
                           'Win levels to earn more',
                           style: bodyStyle(size: 11),
                           maxLines: 1,
@@ -259,12 +260,12 @@ class _CityCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LText(
                       unlocked ? city.name : 'Locked page',
                       style: titleStyle(size: 17),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    LText(
                       unlocked
                           ? city.tagline
                           : 'Win ${city.postcardsNeeded * 5} levels to unlock ${city.name}',
@@ -287,7 +288,7 @@ class _CityCard extends StatelessWidget {
                                   : PigTheme.cocoa.withValues(alpha: 0.2),
                             ),
                           ),
-                        Text('$parts/3 built', style: bodyStyle(size: 10.5)),
+                        LText('$parts/3 built', style: bodyStyle(size: 10.5)),
                       ],
                     ),
                   ],
@@ -326,7 +327,7 @@ class _CityCard extends StatelessWidget {
                           size: 16,
                         ),
                         const SizedBox(width: 6),
-                        Text('Page complete!', style: titleStyle(size: 12)),
+                        LText('Page complete!', style: titleStyle(size: 12)),
                       ],
                     ),
                   ),

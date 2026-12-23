@@ -72,6 +72,9 @@ class SaveGame {
 
   /// Day stamp of the last completed daily puzzle.
   int dailyPuzzleDay = 0;
+
+  /// UI language, 'en' or 'id'.
+  String language = 'en';
   int rateShownAtLevel = 0;
   int? rateDismissedAt;
 
@@ -130,6 +133,7 @@ class SaveGame {
     'lastSeenAt': lastSeenAt,
     'runState': runState,
     'dailyPuzzleDay': dailyPuzzleDay,
+    'language': language,
     'rateShownAtLevel': rateShownAtLevel,
     'rateDismissedAt': rateDismissedAt,
   };
@@ -242,6 +246,7 @@ class SaveGame {
     final run = json['runState'];
     g.runState = run is String && run.isNotEmpty ? run : null;
     g.dailyPuzzleDay = asInt('dailyPuzzleDay', 0);
+    g.language = asString('language', 'en') == 'id' ? 'id' : 'en';
     g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
     g.rateDismissedAt = asNullableInt('rateDismissedAt');
     return g;

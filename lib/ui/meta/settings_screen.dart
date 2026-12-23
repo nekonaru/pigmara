@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../core/app_info.dart';
 import '../../data/achievements.dart';
+import '../../data/app_state.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import '../widgets/pills.dart';
 import 'profile_dialog.dart';
+import '../widgets/localized_text.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -27,11 +29,11 @@ class SettingsScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: titleStyle(size: 20)),
+                LText(title, style: titleStyle(size: 20)),
                 const SizedBox(height: 10),
                 Flexible(
                   child: SingleChildScrollView(
-                    child: Text(body, style: bodyStyle(size: 13)),
+                    child: LText(body, style: bodyStyle(size: 13)),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -53,6 +55,41 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _pickLanguage(BuildContext context, AppState app) async {
+    final value = await showGameDialog<String>(
+      context,
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: SoftCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LText('Language', style: titleStyle(size: 20)),
+                const SizedBox(height: 12),
+                ChunkyButton(
+                  label: 'English',
+                  color: PigTheme.mint,
+                  width: 230,
+                  onTap: () => Navigator.of(context).pop('en'),
+                ),
+                const SizedBox(height: 8),
+                ChunkyButton(
+                  label: 'Bahasa Indonesia',
+                  color: PigTheme.honey,
+                  width: 230,
+                  fontSize: 15,
+                  onTap: () => Navigator.of(context).pop('id'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (value != null) app.setLanguage(value);
+  }
+
   Future<void> _confirmReset(BuildContext context) async {
     final app = AppScope.of(context);
     final ok = await showGameDialog<bool>(
@@ -70,9 +107,9 @@ class SettingsScreen extends StatelessWidget {
                   size: 44,
                 ),
                 const SizedBox(height: 8),
-                Text('Reset progress?', style: titleStyle(size: 20)),
+                LText('Reset progress?', style: titleStyle(size: 20)),
                 const SizedBox(height: 4),
-                Text(
+                LText(
                   'Every level, coin and card will be lost.',
                   style: bodyStyle(size: 13),
                   textAlign: TextAlign.center,
@@ -86,7 +123,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: Text('Keep my progress', style: bodyStyle()),
+                  child: LText('Keep my progress', style: bodyStyle()),
                 ),
               ],
             ),
@@ -127,7 +164,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       'Settings',
                       style: titleStyle(size: 24),
                       maxLines: 1,
@@ -178,6 +215,14 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Colorblind letters',
                     value: save.colorblindMode,
                     onTap: app.toggleColorblindMode,
+                  ),
+                  _InfoTile(
+                    icon: Icons.translate_rounded,
+                    title: 'Language',
+                    trailing: save.language == 'id'
+                        ? 'Bahasa Indonesia'
+                        : 'English',
+                    onTap: () => _pickLanguage(context, app),
                   ),
                   const SizedBox(height: 18),
                   const SectionTitle(title: 'About'),
@@ -283,7 +328,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Center(
-                    child: Text(
+                    child: LText(
                       'Pigmara $appVersion',
                       style: bodyStyle(size: 12),
                     ),
@@ -331,7 +376,7 @@ class _SettingTile extends StatelessWidget {
           children: [
             Icon(icon, color: PigTheme.cocoaSoft, size: 22),
             const SizedBox(width: 12),
-            Expanded(child: Text(title, style: titleStyle(size: 14))),
+            Expanded(child: LText(title, style: titleStyle(size: 14))),
             Container(
               width: 46,
               height: 26,
@@ -403,7 +448,7 @@ class _InfoTile extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: LText(
                 title,
                 style: titleStyle(
                   size: 14,
@@ -411,7 +456,7 @@ class _InfoTile extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing != null) Text(trailing!, style: bodyStyle(size: 13)),
+            if (trailing != null) LText(trailing!, style: bodyStyle(size: 13)),
             if (onTap != null)
               Icon(
                 Icons.chevron_right_rounded,

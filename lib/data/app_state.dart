@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 
+import '../core/l10n.dart';
 import 'cards.dart';
 import 'live_ops.dart';
 import 'native_bridge.dart';
@@ -57,6 +58,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       }
     }
     refreshTimeBasedState();
+    setUiLanguage(save.language);
     _heartTimer?.cancel();
     _heartTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       refreshTimeBasedState();
@@ -750,8 +752,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  void setLanguage(String value) {
+    save.language = value == 'id' ? 'id' : 'en';
+    setUiLanguage(save.language);
+    _commit();
+  }
+
   void resetProgress() {
     save = SaveGame();
+    setUiLanguage(save.language);
     unawaited(NativeBridge.setMusic(save.musicOn));
     _commit();
   }

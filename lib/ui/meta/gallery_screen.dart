@@ -6,6 +6,7 @@ import '../../game/level_generator.dart';
 import '../../render/wool_scene.dart';
 import '../theme.dart';
 import '../widgets/mascot.dart';
+import '../widgets/localized_text.dart';
 
 /// Every sculpture the player has already completed, with a 3D viewer.
 class GalleryScreen extends StatelessWidget {
@@ -41,7 +42,7 @@ class GalleryScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Gallery', style: titleStyle(size: 24)),
+                  LText('Gallery', style: titleStyle(size: 24)),
                 ],
               ),
             ),
@@ -53,12 +54,12 @@ class GalleryScreen extends StatelessWidget {
                         children: [
                           const ChameleonMascot(size: 120),
                           const SizedBox(height: 8),
-                          Text(
+                          LText(
                             'No sculptures yet',
                             style: titleStyle(size: 20),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          LText(
                             'Clear a level to unlock it here.',
                             style: bodyStyle(size: 13),
                           ),
@@ -126,9 +127,9 @@ class _GalleryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Level $levelNumber', style: titleStyle(size: 16)),
+            LText('Level $levelNumber', style: titleStyle(size: 16)),
             const SizedBox(height: 2),
-            Text(spec.shapeName, style: bodyStyle(size: 12)),
+            LText(spec.shapeName, style: bodyStyle(size: 12)),
             const Spacer(),
             Row(
               children: [
@@ -208,7 +209,7 @@ class _GalleryViewerState extends State<GalleryViewer>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
+                  LText(
                     'Level ${widget.levelNumber}',
                     style: titleStyle(size: 22),
                   ),
@@ -230,7 +231,7 @@ class _GalleryViewerState extends State<GalleryViewer>
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: Text(
+              child: LText(
                 'Drag to spin',
                 style: bodyStyle(size: 12, color: PigTheme.cocoaSoft),
               ),
