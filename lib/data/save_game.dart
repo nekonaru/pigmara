@@ -69,6 +69,9 @@ class SaveGame {
 
   /// A level in progress, serialized by the game controller.
   String? runState;
+
+  /// Day stamp of the last completed daily puzzle.
+  int dailyPuzzleDay = 0;
   int rateShownAtLevel = 0;
   int? rateDismissedAt;
 
@@ -126,6 +129,7 @@ class SaveGame {
     'shopFreeCoinAt': shopFreeCoinAt,
     'lastSeenAt': lastSeenAt,
     'runState': runState,
+    'dailyPuzzleDay': dailyPuzzleDay,
     'rateShownAtLevel': rateShownAtLevel,
     'rateDismissedAt': rateDismissedAt,
   };
@@ -237,6 +241,7 @@ class SaveGame {
     g.lastSeenAt = asInt('lastSeenAt', 0);
     final run = json['runState'];
     g.runState = run is String && run.isNotEmpty ? run : null;
+    g.dailyPuzzleDay = asInt('dailyPuzzleDay', 0);
     g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
     g.rateDismissedAt = asNullableInt('rateDismissedAt');
     return g;

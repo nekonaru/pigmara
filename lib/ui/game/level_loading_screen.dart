@@ -14,11 +14,13 @@ class LevelLoadingScreen extends StatefulWidget {
     required this.app,
     required this.levelNumber,
     this.zenMode = false,
+    this.dailyPuzzle = false,
   });
 
   final AppState app;
   final int levelNumber;
   final bool zenMode;
+  final bool dailyPuzzle;
 
   @override
   State<LevelLoadingScreen> createState() => _LevelLoadingScreenState();
@@ -51,6 +53,7 @@ class _LevelLoadingScreenState extends State<LevelLoadingScreen> {
           app: widget.app,
           levelNumber: widget.levelNumber,
           zenMode: widget.zenMode,
+          dailyPuzzle: widget.dailyPuzzle,
         ),
       ),
     );

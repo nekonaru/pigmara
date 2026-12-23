@@ -349,6 +349,17 @@ void main() {
     expect(app.save.battlePassSeason, current);
   });
 
+  test('the daily puzzle pays once a day', () {
+    final app = AppState();
+    final level = app.dailyPuzzleLevelNumber;
+    expect(level, inInclusiveRange(1, 340));
+    expect(app.dailyPuzzleLevelNumber, level, reason: 'stable within a day');
+    expect(app.dailyPuzzleAvailable, isTrue);
+    expect(app.claimDailyPuzzle(), AppState.dailyPuzzleCoins);
+    expect(app.claimDailyPuzzle(), 0);
+    expect(app.dailyPuzzleAvailable, isFalse);
+  });
+
   test('an old save without lastSeenAt still decodes', () {
     final decoded = SaveGame.decode('{"coins": 42}');
     expect(decoded.coins, 42);

@@ -29,6 +29,7 @@ class GameScreen extends StatefulWidget {
     required this.app,
     required this.levelNumber,
     this.zenMode = false,
+    this.dailyPuzzle = false,
   });
 
   final AppState app;
@@ -36,6 +37,9 @@ class GameScreen extends StatefulWidget {
 
   /// Practice mode: no hearts and no rewards.
   final bool zenMode;
+
+  /// The date based puzzle, which pays a bonus once per day.
+  final bool dailyPuzzle;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -80,11 +84,15 @@ class _GameScreenState extends State<GameScreen>
       widget.levelNumber > widget.app.save.tutorialDone &&
       _tutorialStep < 90;
 
+  bool get _practice => widget.zenMode || widget.dailyPuzzle;
+
   @override
   void initState() {
     super.initState();
     final run = widget.app.save.runState;
-    if (run != null && !widget.zenMode) _controller.restoreRun(run);
+    if (run != null && !widget.zenMode && !widget.dailyPuzzle) {
+      _controller.restoreRun(run);
+    }
     _scene.reset(_controller.level);
     _scene.autoRotate = widget.app.save.autoRotate;
     _scene.colorblind = widget.app.save.colorblindMode;
@@ -182,7 +190,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _persistRun() {
-    if (widget.zenMode) return;
+    if (widget.zenMode || widget.dailyPuzzle) return;
     widget.app.setRunState(_controller.snapshotRun());
   }
 
@@ -377,9 +385,10 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onWon() async {
     if (_wonShown) return;
     _wonShown = true;
-    if (widget.zenMode) {
+    if (widget.zenMode || widget.dailyPuzzle) {
       _playSound('win');
       _buzz(Haptic.heavy);
+      final earned = widget.dailyPuzzle ? widget.app.claimDailyPuzzle() : 0;
       _dialogOpen = true;
       final again = await showGameDialog<bool>(
         context,
@@ -390,12 +399,26 @@ class _GameScreenState extends State<GameScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.spa_rounded, color: PigTheme.mint, size: 46),
+                  Icon(
+                    widget.dailyPuzzle
+                        ? Icons.calendar_month_rounded
+                        : Icons.spa_rounded,
+                    color: PigTheme.mint,
+                    size: 46,
+                  ),
                   const SizedBox(height: 8),
-                  Text('Zen cleared', style: titleStyle(size: 24)),
+                  Text(
+                    widget.dailyPuzzle ? 'Daily puzzle cleared' : 'Zen cleared',
+                    style: titleStyle(size: 24),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    'No hearts, no rewards, just the puzzle.',
+                    earned > 0
+                        ? 'You earned $earned coins.'
+                        : widget.dailyPuzzle
+                        ? 'Come back tomorrow for a new puzzle.'
+                        : 'No hearts, no rewards, just the puzzle.',
                     style: bodyStyle(size: 13),
                     textAlign: TextAlign.center,
                   ),
@@ -424,7 +447,8 @@ class _GameScreenState extends State<GameScreen>
             builder: (_) => GameScreen(
               app: widget.app,
               levelNumber: widget.levelNumber,
-              zenMode: true,
+              zenMode: widget.zenMode,
+              dailyPuzzle: widget.dailyPuzzle,
             ),
           ),
         );
@@ -516,7 +540,7 @@ class _GameScreenState extends State<GameScreen>
       if (!mounted) return;
       switch (action) {
         case FailAction.retry:
-          if (!widget.zenMode) {
+          if (!_practice) {
             widget.app.loseLevel();
             if (widget.app.save.hearts <= 0) {
               await _showNoHearts();
@@ -526,7 +550,7 @@ class _GameScreenState extends State<GameScreen>
           _restart();
           return;
         case FailAction.revive:
-          var claimed = widget.zenMode || widget.app.save.removeAds;
+          var claimed = _practice || widget.app.save.removeAds;
           if (!claimed) {
             claimed =
                 await showGameDialog<bool>(context, const DemoAdDialog()) ==
@@ -545,7 +569,7 @@ class _GameScreenState extends State<GameScreen>
           return;
         case FailAction.quit:
         case null:
-          if (!widget.zenMode) {
+          if (!_practice) {
             widget.app.loseLevel();
             widget.app.setRunState(null);
           }
@@ -568,13 +592,14 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _restart() {
-    if (!widget.zenMode) widget.app.setRunState(null);
+    if (!_practice) widget.app.setRunState(null);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => GameScreen(
           app: widget.app,
           levelNumber: widget.levelNumber,
           zenMode: widget.zenMode,
+          dailyPuzzle: widget.dailyPuzzle,
         ),
       ),
     );
@@ -599,7 +624,7 @@ class _GameScreenState extends State<GameScreen>
     if (!mounted) return;
     switch (action) {
       case PauseAction.restart:
-        if (!widget.zenMode && _controller.hasMoves) {
+        if (!_practice && _controller.hasMoves) {
           final confirmed = await _confirmLeave(
             title: 'Restart level?',
             message: 'You will lose one heart and start this level over.',
@@ -618,8 +643,8 @@ class _GameScreenState extends State<GameScreen>
           action: 'QUIT',
         );
         if (confirmed && mounted) {
-          if (!widget.zenMode && _controller.hasMoves) widget.app.loseLevel();
-          if (!widget.zenMode) widget.app.setRunState(null);
+          if (!_practice && _controller.hasMoves) widget.app.loseLevel();
+          if (!_practice) widget.app.setRunState(null);
           Navigator.of(context).pop();
         }
       case PauseAction.resume:
@@ -927,7 +952,7 @@ class _GameScreenState extends State<GameScreen>
                           ),
                         ),
                       ],
-                      if (widget.zenMode) ...[
+                      if (_practice) ...[
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -938,9 +963,9 @@ class _GameScreenState extends State<GameScreen>
                             color: PigTheme.mint,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text(
-                            'ZEN',
-                            style: TextStyle(
+                          child: Text(
+                            widget.dailyPuzzle ? 'DAILY' : 'ZEN',
+                            style: const TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w900,
                               color: Colors.white,

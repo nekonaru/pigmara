@@ -277,6 +277,28 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   // ---------------------------------------------------------------- daily
 
+  static const int dailyPuzzleCoins = 150;
+
+  /// Today's puzzle level, deterministic from the date.
+  int get dailyPuzzleLevelNumber {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final day = start.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    return 1 + (day * 37) % 340;
+  }
+
+  bool get dailyPuzzleAvailable =>
+      save.dailyPuzzleDay != dayStamp(DateTime.now());
+
+  /// Pays the daily puzzle bonus once per day. Returns the coins granted.
+  int claimDailyPuzzle() {
+    if (!dailyPuzzleAvailable) return 0;
+    save.dailyPuzzleDay = dayStamp(DateTime.now());
+    save.coins += dailyPuzzleCoins;
+    _commit();
+    return dailyPuzzleCoins;
+  }
+
   bool get dailyAvailable {
     if (_clockMovedBack) return false;
     final last = save.dailyClaimedAt;

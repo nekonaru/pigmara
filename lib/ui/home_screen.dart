@@ -301,6 +301,21 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.calendar_month_rounded,
+                          label: 'Puzzle',
+                          color: PigTheme.mint,
+                          badge: app.dailyPuzzleAvailable,
+                          onTap: () => _push(
+                            LevelLoadingScreen(
+                              app: app,
+                              levelNumber: app.dailyPuzzleLevelNumber,
+                              zenMode: true,
+                              dailyPuzzle: true,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
