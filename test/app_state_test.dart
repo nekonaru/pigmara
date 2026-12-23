@@ -324,6 +324,23 @@ void main() {
     expect(app.saveWarning, isNotNull);
   });
 
+  test('a clock rollback holds time based rewards', () {
+    final app = AppState();
+    app.save.lastSeenAt =
+        DateTime.now().millisecondsSinceEpoch +
+        const Duration(days: 1).inMilliseconds;
+    app.refreshTimeBasedState();
+    expect(app.clockMovedBack, isTrue);
+    expect(app.dailyAvailable, isFalse);
+    expect(app.shopFreeCoinAvailable, isFalse);
+  });
+
+  test('an old save without lastSeenAt still decodes', () {
+    final decoded = SaveGame.decode('{"coins": 42}');
+    expect(decoded.coins, 42);
+    expect(decoded.lastSeenAt, 0);
+  });
+
   test('a recovered backup replaces the corrupt save', () async {
     final dir = await Directory.systemTemp.createTemp('pigmara_save_test');
     addTearDown(() async {

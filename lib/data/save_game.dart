@@ -64,6 +64,7 @@ class SaveGame {
   bool autoRotate = true;
   bool colorblindMode = false;
   int? shopFreeCoinAt;
+  int lastSeenAt = 0;
   int rateShownAtLevel = 0;
   int? rateDismissedAt;
 
@@ -118,6 +119,7 @@ class SaveGame {
     'autoRotate': autoRotate,
     'colorblindMode': colorblindMode,
     'shopFreeCoinAt': shopFreeCoinAt,
+    'lastSeenAt': lastSeenAt,
     'rateShownAtLevel': rateShownAtLevel,
     'rateDismissedAt': rateDismissedAt,
   };
@@ -225,6 +227,7 @@ class SaveGame {
     g.autoRotate = asBool('autoRotate', true);
     g.colorblindMode = asBool('colorblindMode', false);
     g.shopFreeCoinAt = asNullableInt('shopFreeCoinAt');
+    g.lastSeenAt = asInt('lastSeenAt', 0);
     g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
     g.rateDismissedAt = asNullableInt('rateDismissedAt');
     return g;

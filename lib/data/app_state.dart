@@ -78,9 +78,25 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Runs the time based updates (hearts, quest day). The timer calls it too.
   void refreshTimeBasedState() {
+    _noteClock();
     final changed = _regenerateHearts();
     _ensureQuestDay();
     if (changed) notifyListeners();
+  }
+
+  bool _clockMovedBack = false;
+
+  /// True when the device clock is behind the last run, so time based
+  /// rewards are held back.
+  bool get clockMovedBack => _clockMovedBack;
+
+  void _noteClock() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    // One minute of tolerance for small clock corrections.
+    if (save.lastSeenAt > 0 && now < save.lastSeenAt - 60000) {
+      _clockMovedBack = true;
+    }
+    if (now > save.lastSeenAt) save.lastSeenAt = now;
   }
 
   @override
@@ -261,6 +277,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   // ---------------------------------------------------------------- daily
 
   bool get dailyAvailable {
+    if (_clockMovedBack) return false;
     final last = save.dailyClaimedAt;
     if (last == null) return true;
     final lastDate = DateTime.fromMillisecondsSinceEpoch(last);
@@ -357,6 +374,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   bool claimQuest(String id) {
+    if (_clockMovedBack) return false;
     _ensureQuestDay();
     final def = todaysQuests.where((q) => q.id == id).firstOrNull;
     if (def == null) return false;
@@ -473,6 +491,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void grantDeal(SpecialDeal deal) {
+    if (_clockMovedBack) return;
     save.coins += deal.coins;
     if (deal.hearts > 0) {
       save.hearts = (save.hearts + deal.hearts).clamp(0, maxHearts);
@@ -592,6 +611,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   bool get shopFreeCoinAvailable {
+    if (_clockMovedBack) return false;
     final at = save.shopFreeCoinAt;
     if (at == null) return true;
     return dayStamp(DateTime.fromMillisecondsSinceEpoch(at)) !=
