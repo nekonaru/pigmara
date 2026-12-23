@@ -66,10 +66,11 @@ class GameController extends ChangeNotifier {
   GameController(this.levelNumber, {this.superMode = false}) {
     spec = specForLevel(levelNumber);
     level = LevelGenerator.generate(levelNumber).clone();
+    final openColumns = Balance.baseColumns - spec.lockedColumns;
     cells = <QueueCell>[
-      for (var i = 0; i < Balance.baseColumns; i++) QueueCell(id: i),
+      for (var i = 0; i < openColumns; i++) QueueCell(id: i),
       for (var i = 0; i < spec.lockedColumns; i++)
-        QueueCell(id: 5 + i)..locked = true,
+        QueueCell(id: openColumns + i)..locked = true,
     ];
     if (superMode) {
       cells.add(QueueCell(id: cells.length));
