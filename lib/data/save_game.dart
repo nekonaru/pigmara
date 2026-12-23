@@ -75,6 +75,9 @@ class SaveGame {
 
   /// UI language, 'en' or 'id'.
   String language = 'en';
+
+  /// Chosen stage theme, -1 means automatic by level.
+  int stageTheme = -1;
   int rateShownAtLevel = 0;
   int? rateDismissedAt;
 
@@ -134,6 +137,7 @@ class SaveGame {
     'runState': runState,
     'dailyPuzzleDay': dailyPuzzleDay,
     'language': language,
+    'stageTheme': stageTheme,
     'rateShownAtLevel': rateShownAtLevel,
     'rateDismissedAt': rateDismissedAt,
   };
@@ -247,6 +251,7 @@ class SaveGame {
     g.runState = run is String && run.isNotEmpty ? run : null;
     g.dailyPuzzleDay = asInt('dailyPuzzleDay', 0);
     g.language = asString('language', 'en') == 'id' ? 'id' : 'en';
+    g.stageTheme = asInt('stageTheme', -1).clamp(-1, 3);
     g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
     g.rateDismissedAt = asNullableInt('rateDismissedAt');
     return g;

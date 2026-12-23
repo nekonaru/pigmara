@@ -379,6 +379,21 @@ void main() {
     expect(uiLanguageCode, 'en');
   });
 
+  test('card sets unlock stage themes', () {
+    final app = AppState();
+    expect(app.isStageThemeUnlocked(0), isFalse);
+    app.save.ownedCards = [for (final c in cardSets.first.cards) c.id];
+    expect(app.isStageThemeUnlocked(0), isTrue);
+    expect(app.isStageThemeUnlocked(1), isFalse);
+    app.setStageTheme(1);
+    expect(app.save.stageTheme, -1, reason: 'locked themes are refused');
+    app.setStageTheme(0);
+    expect(app.save.stageTheme, 0);
+    expect(SaveGame.decode(app.save.encode()).stageTheme, 0);
+    app.setStageTheme(-1);
+    expect(app.save.stageTheme, -1);
+  });
+
   test('an old save without lastSeenAt still decodes', () {
     final decoded = SaveGame.decode('{"coins": 42}');
     expect(decoded.coins, 42);

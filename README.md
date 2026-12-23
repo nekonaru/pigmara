@@ -92,7 +92,7 @@
 | **Rotating offers** | A one time Starter Pack plus a limited deal that rotates every three days |
 | **Choose your offer** | Every ten cleared levels you pick one of three free rewards |
 | **Player profile** | Your name and one of ten wool avatars, shown on the leaderboard |
-| **Cards** | Four sets of collectible wool cards, standard and premium packs, duplicate cards turn into stars |
+| **Cards** | Four sets of collectible wool cards, standard and premium packs, duplicate cards turn into stars, a full set unlocks a stage theme |
 | **Travel album** | Eight city pages that you build part by part into illustrated scenes |
 | **Battle pass** | Free and premium tracks in 30 day seasons, tiers powered by level XP |
 | **Mini Pass** | A five tier event track with its own rewards inside the battle pass |

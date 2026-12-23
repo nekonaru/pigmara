@@ -1023,7 +1023,10 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _buildStage() {
-    final theme = stageThemeFor(widget.levelNumber);
+    final chosen = widget.app.save.stageTheme;
+    final theme = chosen >= 0 && widget.app.isStageThemeUnlocked(chosen)
+        ? stageThemeAt(chosen)
+        : stageThemeFor(widget.levelNumber);
     return LayoutBuilder(
       builder: (context, constraints) {
         _stageSize = Size(constraints.maxWidth, constraints.maxHeight);

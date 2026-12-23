@@ -4,6 +4,7 @@ import '../../app.dart';
 import '../../core/app_info.dart';
 import '../../data/achievements.dart';
 import '../../data/app_state.dart';
+import '../game/stage_theme.dart';
 import '../game/game_popups.dart';
 import '../theme.dart';
 import '../widgets/chunky_button.dart';
@@ -88,6 +89,49 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (value != null) app.setLanguage(value);
+  }
+
+  Future<void> _pickStageTheme(BuildContext context, AppState app) async {
+    final value = await showGameDialog<int>(
+      context,
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: SoftCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LText('Stage theme', style: titleStyle(size: 20)),
+                const SizedBox(height: 4),
+                LText(
+                  'Finish a card set to unlock its theme.',
+                  style: bodyStyle(size: 12),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                ChunkyButton(
+                  label: 'Auto',
+                  color: PigTheme.mint,
+                  width: 240,
+                  onTap: () => Navigator.of(context).pop(-1),
+                ),
+                for (var i = 0; i < stageThemeNames.length; i++) ...[
+                  const SizedBox(height: 8),
+                  ChunkyButton(
+                    label: stageThemeNames[i],
+                    color: PigTheme.honey,
+                    width: 240,
+                    enabled: app.isStageThemeUnlocked(i),
+                    onTap: () => Navigator.of(context).pop(i),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (value != null) app.setStageTheme(value);
   }
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -223,6 +267,14 @@ class SettingsScreen extends StatelessWidget {
                         ? 'Bahasa Indonesia'
                         : 'English',
                     onTap: () => _pickLanguage(context, app),
+                  ),
+                  _InfoTile(
+                    icon: Icons.palette_rounded,
+                    title: 'Stage theme',
+                    trailing: save.stageTheme < 0
+                        ? 'Auto'
+                        : stageThemeNames[save.stageTheme],
+                    onTap: () => _pickStageTheme(context, app),
                   ),
                   const SizedBox(height: 18),
                   const SectionTitle(title: 'About'),

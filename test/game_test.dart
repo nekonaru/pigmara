@@ -217,6 +217,8 @@ void main() {
     expect(stageThemeFor(20), isNot(stageThemeFor(21)));
     expect(stageThemeFor(1), stageThemeFor(81));
     expect(stageThemeFor(5).dots, hasLength(6));
+    expect(stageThemeNames, hasLength(4));
+    expect(stageThemeAt(1), stageThemeAt(5));
   });
 
   testWidgets('the mascot paints every mood', (tester) async {

@@ -65,4 +65,9 @@ const List<StageTheme> _themes = [
 ];
 
 StageTheme stageThemeFor(int levelNumber) =>
-    _themes[((levelNumber - 1) ~/ 20) % _themes.length];
+    stageThemeAt(((levelNumber - 1) ~/ 20) % _themes.length);
+
+/// Theme names shown in Settings, one per card set.
+const List<String> stageThemeNames = ['Kitchen', 'Garden', 'Beach', 'Night'];
+
+StageTheme stageThemeAt(int index) => _themes[index % _themes.length];

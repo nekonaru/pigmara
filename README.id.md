@@ -92,7 +92,7 @@
 | **Penawaran bergilir** | Starter Pack sekali saja plus penawaran terbatas yang berganti setiap tiga hari |
 | **Pilih penawaranmu** | Setiap sepuluh level selesai kamu memilih satu dari tiga hadiah gratis |
 | **Profil pemain** | Nama dan salah satu dari sepuluh avatar wol, tampil di leaderboard |
-| **Kartu** | Empat set kartu wol koleksi, pak standar dan premium, kartu duplikat menjadi bintang |
+| **Kartu** | Empat set kartu wol koleksi, pak standar dan premium, kartu duplikat menjadi bintang, set lengkap membuka tema panggung |
 | **Album perjalanan** | Delapan halaman kota yang dibangun bagian demi bagian menjadi scene bergambar |
 | **Battle pass** | Jalur gratis dan premium dengan musim 30 hari, tier dari XP level |
 | **Mini Pass** | Jalur event lima tier dengan hadiahnya sendiri di dalam battle pass |

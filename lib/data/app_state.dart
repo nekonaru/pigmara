@@ -758,6 +758,20 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  /// A stage theme is unlocked by finishing its card set.
+  bool isStageThemeUnlocked(int index) {
+    if (index < 0 || index >= cardSets.length) return false;
+    return cardSets[index].cards.every(
+      (card) => save.ownedCards.contains(card.id),
+    );
+  }
+
+  void setStageTheme(int index) {
+    if (index >= 0 && !isStageThemeUnlocked(index)) return;
+    save.stageTheme = index.clamp(-1, cardSets.length - 1);
+    _commit();
+  }
+
   void resetProgress() {
     save = SaveGame();
     setUiLanguage(save.language);
