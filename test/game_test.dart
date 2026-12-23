@@ -6,6 +6,7 @@ import 'package:pigmara/game/palette.dart';
 import 'package:pigmara/ui/game/bonus_level_screen.dart';
 import 'package:pigmara/ui/game/game_popups.dart';
 import 'package:pigmara/ui/game/game_screen.dart';
+import 'package:pigmara/ui/game/stage_theme.dart';
 import 'package:pigmara/ui/game/stockroom.dart';
 import 'package:pigmara/ui/theme.dart';
 
@@ -208,6 +209,13 @@ void main() {
     await tester.tapAt(arena.center);
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
+  });
+
+  test('stage themes rotate every twenty levels', () {
+    expect(stageThemeFor(1), stageThemeFor(20));
+    expect(stageThemeFor(20), isNot(stageThemeFor(21)));
+    expect(stageThemeFor(1), stageThemeFor(81));
+    expect(stageThemeFor(5).dots, hasLength(6));
   });
 
   testWidgets('coin rush holds the system back button', (tester) async {

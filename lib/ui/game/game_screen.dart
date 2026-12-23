@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../widgets/chunky_button.dart';
 import 'bonus_level_screen.dart';
 import 'game_popups.dart';
+import 'stage_theme.dart';
 import 'stockroom.dart';
 import 'yarn_flight.dart';
 import '../widgets/localized_text.dart';
@@ -1022,6 +1023,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _buildStage() {
+    final theme = stageThemeFor(widget.levelNumber);
     return LayoutBuilder(
       builder: (context, constraints) {
         _stageSize = Size(constraints.maxWidth, constraints.maxHeight);
@@ -1072,17 +1074,17 @@ class _GameScreenState extends State<GameScreen>
                         height: 240,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: PigTheme.blush.withValues(alpha: 0.45),
+                          color: theme.glow.withValues(alpha: 0.45),
                         ),
                       ),
                     ),
-                    for (final dot in const [
-                      (0.12, 0.18, 10.0, PigTheme.honey),
-                      (0.85, 0.12, 7.0, PigTheme.mint),
-                      (0.08, 0.72, 8.0, PigTheme.lilac),
-                      (0.9, 0.62, 11.0, PigTheme.sky),
-                      (0.22, 0.92, 6.0, PigTheme.coral),
-                      (0.72, 0.9, 9.0, PigTheme.honey),
+                    for (final dot in [
+                      (0.12, 0.18, 10.0, theme.dots[0]),
+                      (0.85, 0.12, 7.0, theme.dots[1]),
+                      (0.08, 0.72, 8.0, theme.dots[2]),
+                      (0.9, 0.62, 11.0, theme.dots[3]),
+                      (0.22, 0.92, 6.0, theme.dots[4]),
+                      (0.72, 0.9, 9.0, theme.dots[5]),
                     ])
                       Positioned(
                         left: constraints.maxWidth * dot.$1,
