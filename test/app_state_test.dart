@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigmara/data/app_state.dart';
 import 'package:pigmara/data/cards.dart';
 import 'package:pigmara/data/live_ops.dart';
+import 'package:pigmara/data/save_game.dart';
 import 'package:pigmara/game/game_controller.dart';
 
 void main() {
@@ -304,5 +307,29 @@ void main() {
     expect(app.save.coins, 250);
     expect(app.save.currentLevel, 1);
     expect(app.save.playerName, 'Player');
+  });
+
+  test('a recovered backup replaces the corrupt save', () async {
+    final dir = await Directory.systemTemp.createTemp('pigmara_save_test');
+    addTearDown(() async {
+      // Windows may hold the directory until the last write finishes.
+      for (var i = 0; i < 10; i++) {
+        try {
+          await dir.delete(recursive: true);
+          return;
+        } catch (_) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      }
+    });
+    final main = File('${dir.path}/pigmara_save.json')
+      ..writeAsStringSync('{broken');
+    final good = SaveGame()..coins = 777;
+    File('${main.path}.bak').writeAsStringSync(good.encode());
+    final app = AppState(saveDir: dir);
+    addTearDown(app.dispose);
+    await app.load();
+    expect(app.save.coins, 777);
+    expect(main.existsSync(), isFalse);
   });
 }

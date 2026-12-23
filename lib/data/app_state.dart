@@ -10,7 +10,9 @@ import 'save_game.dart';
 
 /// Central game state: economy, progress, settings and persistence.
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState();
+  AppState({Directory? saveDir}) : _saveDirOverride = saveDir;
+
+  final Directory? _saveDirOverride;
 
   SaveGame save = SaveGame();
   bool loaded = false;
@@ -22,7 +24,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   static const Duration heartInterval = Duration(minutes: 20);
 
   Future<void> load() async {
-    final dir = await NativeBridge.saveDirectory();
+    final dir = _saveDirOverride?.path ?? await NativeBridge.saveDirectory();
     final base = dir ?? Directory.systemTemp.path;
     _file = File('$base/pigmara_save.json');
     try {
@@ -35,12 +37,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         }
       }
     } catch (_) {
-      // A corrupt save falls back to the backup, then to a fresh game.
+      // A corrupt save falls back to the backup, then to a fresh game. Drop
+      // the corrupt file so the next write cannot copy it over the backup.
       try {
         final backup = File('${_file!.path}.bak');
         save = await backup.exists()
             ? SaveGame.decode(await backup.readAsString())
             : SaveGame();
+        if (await _file!.exists()) await _file!.delete();
       } catch (_) {
         save = SaveGame();
       }
