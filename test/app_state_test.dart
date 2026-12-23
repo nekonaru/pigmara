@@ -335,6 +335,20 @@ void main() {
     expect(app.shopFreeCoinAvailable, isFalse);
   });
 
+  test('a new battle pass season resets xp and claims', () {
+    final app = AppState();
+    final current = app.battlePassSeasonId;
+    app.save.battlePassSeason = current - 1;
+    app.save.battlePassXp = 120;
+    app.save.battlePassClaimed = [0, 1];
+    app.save.battlePassPremium = true;
+    expect(app.battlePassTier, 1);
+    expect(app.save.battlePassXp, 0);
+    expect(app.save.battlePassClaimed, isEmpty);
+    expect(app.save.battlePassPremium, isFalse);
+    expect(app.save.battlePassSeason, current);
+  });
+
   test('an old save without lastSeenAt still decodes', () {
     final decoded = SaveGame.decode('{"coins": 42}');
     expect(decoded.coins, 42);

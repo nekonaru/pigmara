@@ -229,6 +229,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     save.coins += coinReward;
     save.piggyBankCoins += (coinReward * 0.5).round();
+    _ensureBattlePassSeason();
     save.battlePassXp += 12;
     save.miniBpXp += 6;
     save.levelsWon++;
@@ -648,11 +649,34 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void buyBattlePassPremium() {
+    _ensureBattlePassSeason();
     save.battlePassPremium = true;
     _commit();
   }
 
-  int get battlePassTier => 1 + save.battlePassXp ~/ 50;
+  static const Duration battlePassSeasonLength = Duration(days: 30);
+
+  int get battlePassSeasonId =>
+      DateTime.now().millisecondsSinceEpoch ~/
+      battlePassSeasonLength.inMilliseconds;
+
+  /// Rolls the pass over after each 30 day season.
+  void _ensureBattlePassSeason() {
+    final id = battlePassSeasonId;
+    if (save.battlePassSeason == id) return;
+    // First run after an update adopts the season without wiping progress.
+    if (save.battlePassSeason != 0) {
+      save.battlePassXp = 0;
+      save.battlePassClaimed = [];
+      save.battlePassPremium = false;
+    }
+    save.battlePassSeason = id;
+  }
+
+  int get battlePassTier {
+    _ensureBattlePassSeason();
+    return 1 + save.battlePassXp ~/ 50;
+  }
 
   /// Mini Pass: five tiers, 20 XP each, capped.
   int get miniBpTier => (save.miniBpXp ~/ 20).clamp(0, 5);
@@ -682,6 +706,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required String? booster,
     required int cardTokens,
   }) {
+    _ensureBattlePassSeason();
     final key = tier * 2 + (premiumTrack ? 1 : 0);
     if (save.battlePassClaimed.contains(key)) return false;
     if (tier > battlePassTier) return false;

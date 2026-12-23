@@ -20,6 +20,7 @@ class SaveGame {
   bool musicOn = true;
   bool vibrateOn = true;
   int battlePassXp = 0;
+  int battlePassSeason = 0;
   bool battlePassPremium = false;
   List<int> battlePassClaimed = [];
   int miniBpXp = 0;
@@ -86,6 +87,7 @@ class SaveGame {
     'musicOn': musicOn,
     'vibrateOn': vibrateOn,
     'battlePassXp': battlePassXp,
+    'battlePassSeason': battlePassSeason,
     'battlePassPremium': battlePassPremium,
     'battlePassClaimed': battlePassClaimed,
     'miniBpXp': miniBpXp,
@@ -194,6 +196,7 @@ class SaveGame {
     g.musicOn = asBool('musicOn', true);
     g.vibrateOn = asBool('vibrateOn', true);
     g.battlePassXp = asInt('battlePassXp', 0).clamp(0, 999999);
+    g.battlePassSeason = asInt('battlePassSeason', 0);
     g.battlePassPremium = asBool('battlePassPremium', false);
     g.battlePassClaimed = asList<int>('battlePassClaimed');
     g.miniBpXp = asInt('miniBpXp', 0).clamp(0, 999999);
