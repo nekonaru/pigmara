@@ -97,6 +97,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('coin rush holds the system back button', (tester) async {
+    final app = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PigTheme.theme(),
+        home: BonusLevelScreen(app: app, levelNumber: 10),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(BonusLevelScreen), findsOneWidget);
+  });
+
   test('completing a task target pays bonus coins', () {
     final controller = GameController(1);
     expect(controller.targets.length, 3);

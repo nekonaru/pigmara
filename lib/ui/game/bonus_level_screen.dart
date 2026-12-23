@@ -187,97 +187,103 @@ class _BonusLevelScreenState extends State<BonusLevelScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF2B2A55),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            _size = Size(constraints.maxWidth, constraints.maxHeight);
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (d) => _onTap(d.localPosition),
-                    child: CustomPaint(
-                      painter: _BonusPainter(
-                        items: _items,
-                        elapsed: _elapsed,
-                        duration: duration,
-                        flash: _flash,
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF2B2A55),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              _size = Size(constraints.maxWidth, constraints.maxHeight);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (d) => _onTap(d.localPosition),
+                      child: CustomPaint(
+                        painter: _BonusPainter(
+                          items: _items,
+                          elapsed: _elapsed,
+                          duration: duration,
+                          flash: _flash,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  top: 12,
-                  left: 16,
-                  right: 16,
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.monetization_on_rounded,
-                              color: PigTheme.honey,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$_coins',
-                              style: titleStyle(size: 16, color: Colors.white),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          '${math.max(0, duration - _elapsed).ceil()}s',
-                          style: titleStyle(size: 16, color: Colors.white),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (_elapsed < 3)
                   Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 90,
-                    child: IgnorePointer(
-                      child: Text(
-                        'Tap the coins, avoid the bombs!',
-                        textAlign: TextAlign.center,
-                        style: titleStyle(
-                          size: 15,
-                          color: Colors.white.withValues(
-                            alpha: (3 - _elapsed) / 3,
+                    top: 12,
+                    left: 16,
+                    right: 16,
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.monetization_on_rounded,
+                                color: PigTheme.honey,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '$_coins',
+                                style: titleStyle(
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            '${math.max(0, duration - _elapsed).ceil()}s',
+                            style: titleStyle(size: 16, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_elapsed < 3)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 90,
+                      child: IgnorePointer(
+                        child: Text(
+                          'Tap the coins, avoid the bombs!',
+                          textAlign: TextAlign.center,
+                          style: titleStyle(
+                            size: 15,
+                            color: Colors.white.withValues(
+                              alpha: (3 - _elapsed) / 3,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
