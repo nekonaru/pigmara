@@ -36,5 +36,10 @@ const List<WoolColor> woolPalette = [
 
 int paletteArgb(int id) => woolPalette[id % woolPalette.length].argb;
 
+/// Dark or light ink that stays readable on top of [color].
+Color inkFor(Color color) => color.computeLuminance() > 0.45
+    ? const Color(0xFF3D2A1F)
+    : const Color(0xFFFFFFFF);
+
 /// A unique letter per color, shown in colorblind mode.
 String colorLetter(int id) => String.fromCharCode(65 + id % 26);

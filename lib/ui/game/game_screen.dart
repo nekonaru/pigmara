@@ -1265,8 +1265,8 @@ class _ColorChip extends StatelessWidget {
           child: Center(
             child: Text(
               '${colorblind ? colorLetter(colorId) : ''}$count',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: inkFor(color),
                 fontWeight: FontWeight.w900,
                 fontSize: 12,
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigmara/data/app_state.dart';
 import 'package:pigmara/game/game_controller.dart';
+import 'package:pigmara/game/palette.dart';
 import 'package:pigmara/ui/game/bonus_level_screen.dart';
 import 'package:pigmara/ui/game/game_popups.dart';
 import 'package:pigmara/ui/game/game_screen.dart';
@@ -58,6 +59,13 @@ void main() {
     );
     controller.tapSurface(surface.id);
     expect(controller.hasMoves, isTrue);
+  });
+
+  test('chip ink stays readable on light wool', () {
+    final snow = woolPalette.firstWhere((c) => c.name == 'Snow').color;
+    final cobalt = woolPalette.firstWhere((c) => c.name == 'Cobalt').color;
+    expect(inkFor(snow), isNot(Colors.white));
+    expect(inkFor(cobalt), Colors.white);
   });
 
   test('crazy levels start with junk yarn in the stockroom', () {

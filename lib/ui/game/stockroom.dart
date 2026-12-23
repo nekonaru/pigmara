@@ -73,7 +73,7 @@ class _YarnBallPainter extends CustomPainter {
         text: TextSpan(
           text: text,
           style: TextStyle(
-            color: Colors.white,
+            color: inkFor(color),
             fontSize: size.width * 0.44,
             fontWeight: FontWeight.w900,
           ),
