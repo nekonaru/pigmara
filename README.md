@@ -70,7 +70,7 @@
 | Feature | Description |
 |---------|-------------|
 | **Add Column** | Opens an extra stockroom column when the queue feels tight |
-| **Clear Column** | Empties every column and sends the yarn back |
+| **Clear Column** | Empties every column, discarding the yarn |
 | **Scissors** | Finds the color with the most wool left and collects three strands of it |
 | **Free hint** | Pulses a patch that can safely be pulled right now |
 | **No soft locks** | A jammed stockroom is detected and offers retry or revive |

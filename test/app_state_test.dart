@@ -216,6 +216,18 @@ void main() {
       expect(controller.piecesLeft, before);
     });
 
+    test('clear column discards the yarn, it does not return it', () {
+      final controller = GameController(1);
+      final surface = controller.level.surfaces.firstWhere(
+        (s) => s.active && !s.isGone,
+      );
+      controller.tapSurface(surface.id);
+      final left = controller.piecesLeft;
+      expect(controller.clearColumn(), isTrue);
+      expect(controller.cells.every((c) => c.yarns.isEmpty), isTrue);
+      expect(controller.piecesLeft, left);
+    });
+
     test('revive clears the stockroom and adds a column', () {
       final controller = GameController(1);
       final surface = controller.level.surfaces.firstWhere(

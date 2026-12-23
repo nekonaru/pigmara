@@ -70,7 +70,7 @@
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Add Column** | Membuka kolom stockroom tambahan saat antrean terasa sesak |
-| **Clear Column** | Mengosongkan semua kolom dan mengembalikan benangnya |
+| **Clear Column** | Mengosongkan semua kolom dan membuang benangnya |
 | **Scissors** | Mencari warna dengan sisa wol terbanyak lalu mengumpulkan tiga helainya |
 | **Hint gratis** | Menyorot potongan yang aman ditarik saat itu |
 | **Tanpa soft lock** | Stockroom yang macet terdeteksi dan menawarkan retry atau revive |
