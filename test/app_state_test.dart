@@ -161,6 +161,17 @@ void main() {
     });
   });
 
+  group('losing', () {
+    test('costs one heart and resets the streak', () {
+      final app = AppState();
+      app.save.hearts = 3;
+      app.save.winningStreak = 4;
+      app.loseLevel();
+      expect(app.save.hearts, 2);
+      expect(app.save.winningStreak, 0);
+    });
+  });
+
   group('boosters', () {
     test('buy and consume', () {
       final app = AppState()..save.coins = 250;

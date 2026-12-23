@@ -418,43 +418,41 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onLost() async {
     if (_lostShown) return;
     _lostShown = true;
-    widget.app.loseLevel();
     _playSound('fail');
     _buzz(Haptic.heavy);
-    _dialogOpen = true;
-    final action = await showGameDialog<FailAction>(
-      context,
-      FailPopup(
-        canRevive: !_revived,
-        onRetry: () => Navigator.of(context).pop(FailAction.retry),
-        onRevive: () => Navigator.of(context).pop(FailAction.revive),
-        onHome: () => Navigator.of(context).pop(FailAction.quit),
-      ),
-    );
-    _dialogOpen = false;
-    if (!mounted) return;
-    switch (action) {
-      case FailAction.retry:
-        if (widget.app.save.hearts <= 0) {
-          await _showNoHearts();
-          if (!mounted || widget.app.save.hearts <= 0) return;
-        }
-        _restart();
-      case FailAction.revive:
-        if (widget.app.save.removeAds) {
-          _revived = true;
-          _lostShown = false;
-          _controller.revive();
-          _ensureCellKeys();
-          setState(() {});
+    while (mounted) {
+      _dialogOpen = true;
+      final action = await showGameDialog<FailAction>(
+        context,
+        FailPopup(
+          canRevive: !_revived,
+          onRetry: () => Navigator.of(context).pop(FailAction.retry),
+          onRevive: () => Navigator.of(context).pop(FailAction.revive),
+          onHome: () => Navigator.of(context).pop(FailAction.quit),
+        ),
+      );
+      _dialogOpen = false;
+      if (!mounted) return;
+      switch (action) {
+        case FailAction.retry:
+          widget.app.loseLevel();
+          if (widget.app.save.hearts <= 0) {
+            await _showNoHearts();
+            if (!mounted || widget.app.save.hearts <= 0) return;
+          }
+          _restart();
           return;
-        }
-        final claimed = await showGameDialog<bool>(
-          context,
-          const DemoAdDialog(),
-        );
-        if (!mounted) return;
-        if (claimed == true) {
+        case FailAction.revive:
+          var claimed = false;
+          if (widget.app.save.removeAds) {
+            claimed = true;
+          } else {
+            claimed =
+                await showGameDialog<bool>(context, const DemoAdDialog()) ==
+                true;
+            if (!mounted) return;
+          }
+          if (!claimed) continue;
           _revived = true;
           _lostShown = false;
           _controller.revive();
@@ -462,10 +460,13 @@ class _GameScreenState extends State<GameScreen>
           _scene.setHint(null);
           _ensureCellKeys();
           setState(() {});
-        }
-      case FailAction.quit:
-      case null:
-        if (mounted) Navigator.of(context).pop();
+          return;
+        case FailAction.quit:
+        case null:
+          widget.app.loseLevel();
+          if (mounted) Navigator.of(context).pop();
+          return;
+      }
     }
   }
 
