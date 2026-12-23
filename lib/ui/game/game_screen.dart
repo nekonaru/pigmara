@@ -77,6 +77,7 @@ class _GameScreenState extends State<GameScreen>
     super.initState();
     _scene.reset(_controller.level);
     _scene.autoRotate = widget.app.save.autoRotate;
+    _scene.colorblind = widget.app.save.colorblindMode;
     _ensureCellKeys();
     _ticker = createTicker(_onTick)..start();
   }
@@ -1088,7 +1089,10 @@ class _GameScreenState extends State<GameScreen>
               for (final target in _controller.targets)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: _TargetCard(target: target),
+                  child: _TargetCard(
+                    target: target,
+                    colorblind: widget.app.save.colorblindMode,
+                  ),
                 ),
             ],
           ),
@@ -1171,9 +1175,10 @@ enum Haptic { selection, medium, heavy }
 
 /// A 2D order card with three holes that fill as its color is collected.
 class _TargetCard extends StatelessWidget {
-  const _TargetCard({required this.target});
+  const _TargetCard({required this.target, this.colorblind = false});
 
   final TaskTarget target;
+  final bool colorblind;
 
   @override
   Widget build(BuildContext context) {
@@ -1190,7 +1195,11 @@ class _TargetCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          YarnBall(color: color, size: 20),
+          YarnBall(
+            color: color,
+            size: 20,
+            label: colorblind ? colorLetter(target.colorId) : null,
+          ),
           const SizedBox(width: 5),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,

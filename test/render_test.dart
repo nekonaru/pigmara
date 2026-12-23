@@ -26,6 +26,28 @@ void main() {
     expect(notified, 2);
   });
 
+  testWidgets('colorblind letters paint over the sculpture', (tester) async {
+    final level = LevelGenerator.generate(1);
+    final scene = WoolSceneState()
+      ..reset(level)
+      ..colorblind = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 400,
+              height: 400,
+              child: CustomPaint(painter: WoolPainter(scene)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('wool painter draws a colorful, visible sculpture', (
     tester,
   ) async {

@@ -21,6 +21,9 @@ class WoolSceneState extends ChangeNotifier {
   int? focusColorId;
   bool autoRotate = true;
 
+  /// Draws a letter on every visible patch, for colorblind players.
+  bool colorblind = false;
+
   /// Set while the host needs continuous frames (for example the tutorial
   /// hint icon) even when nothing else moves.
   bool needsFrames = false;
@@ -107,6 +110,7 @@ class WoolPainter extends CustomPainter {
 
   // Scratch buffers reused across frames.
   final List<int> _visible = <int>[];
+  final Set<int> _visibleSurfaces = <int>{};
   Float64List _depth = Float64List(0);
   Float64List _screen = Float64List(0);
   Int32List _colors = Int32List(0);
@@ -200,6 +204,7 @@ class WoolPainter extends CustomPainter {
       _uvOut = Float32List(triCount * 6);
     }
     _visible.clear();
+    _visibleSurfaces.clear();
     var outlineCount = 0;
     _ensureStitch();
 
@@ -273,6 +278,7 @@ class WoolPainter extends CustomPainter {
 
       final area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
       if (area >= 0) continue;
+      if (!gone) _visibleSurfaces.add(sid);
 
       // A slightly expanded copy forms the outline behind every fill. All
       // outlines are drawn first, so fills cover the interior ones.
@@ -534,6 +540,39 @@ class WoolPainter extends CustomPainter {
     );
     canvas.drawVertices(vertices, BlendMode.modulate, _stitchPaint!);
     vertices.dispose();
+
+    if (state.colorblind) {
+      for (final sid in _visibleSurfaces) {
+        final surface = surfaces[sid];
+        if (!surface.active || surface.isGone) continue;
+        final sc = surface.center;
+        final lx = sc.x - cx, ly = sc.y - cyy, lz = sc.z - cz;
+        final rx = cy * lx + sy * lz;
+        final rz = -sy * lx + cy * lz;
+        final vy = cp * ly - sp * rz;
+        final vz = sp * ly + cp * rz;
+        final d = camDist - vz;
+        if (d < 0.1) continue;
+        final sx = halfW + rx * f / d;
+        final sy2 = halfH - vy * f / d;
+        if (sx < 0 || sx > w || sy2 < 0 || sy2 > h) continue;
+        final tp = TextPainter(
+          text: TextSpan(
+            text: colorLetter(surface.colorId),
+            style: TextStyle(
+              color: inkFor(
+                woolPalette[surface.colorId % woolPalette.length].color,
+              ),
+              fontSize: (f / d * 0.6).clamp(9.0, 20.0),
+              fontWeight: FontWeight.w900,
+              shadows: const [Shadow(color: Color(0x66000000), blurRadius: 2)],
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(sx - tp.width / 2, sy2 - tp.height / 2));
+      }
+    }
   }
 
   @override
