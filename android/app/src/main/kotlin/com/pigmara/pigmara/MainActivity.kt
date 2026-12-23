@@ -26,16 +26,16 @@ class MainActivity : FlutterActivity() {
             )
             .build()
 
-        // Warm the sound cache so the first tap is not silent.
-        Thread {
-            for (name in ALLOWED_SOUNDS) {
-                try {
-                    soundIds[name] = loadSound(name)
-                } catch (_: Exception) {
-                    soundIds[name] = 0
-                }
+        // Warm the sound cache so the first tap is not silent. SoundPool
+        // decodes asynchronously, so this stays cheap on the main thread and
+        // keeps soundIds owned by a single thread.
+        for (name in ALLOWED_SOUNDS) {
+            try {
+                soundIds[name] = loadSound(name)
+            } catch (_: Exception) {
+                soundIds[name] = 0
             }
-        }.start()
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pigmara/native")
             .setMethodCallHandler { call, result ->
