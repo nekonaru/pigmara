@@ -66,6 +66,9 @@ class SaveGame {
   bool colorblindMode = false;
   int? shopFreeCoinAt;
   int lastSeenAt = 0;
+
+  /// A level in progress, serialized by the game controller.
+  String? runState;
   int rateShownAtLevel = 0;
   int? rateDismissedAt;
 
@@ -122,6 +125,7 @@ class SaveGame {
     'colorblindMode': colorblindMode,
     'shopFreeCoinAt': shopFreeCoinAt,
     'lastSeenAt': lastSeenAt,
+    'runState': runState,
     'rateShownAtLevel': rateShownAtLevel,
     'rateDismissedAt': rateDismissedAt,
   };
@@ -231,6 +235,8 @@ class SaveGame {
     g.colorblindMode = asBool('colorblindMode', false);
     g.shopFreeCoinAt = asNullableInt('shopFreeCoinAt');
     g.lastSeenAt = asInt('lastSeenAt', 0);
+    final run = json['runState'];
+    g.runState = run is String && run.isNotEmpty ? run : null;
     g.rateShownAtLevel = asInt('rateShownAtLevel', 0).clamp(0, 999999);
     g.rateDismissedAt = asNullableInt('rateDismissedAt');
     return g;

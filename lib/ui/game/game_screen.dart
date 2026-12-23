@@ -75,6 +75,8 @@ class _GameScreenState extends State<GameScreen>
   @override
   void initState() {
     super.initState();
+    final run = widget.app.save.runState;
+    if (run != null) _controller.restoreRun(run);
     _scene.reset(_controller.level);
     _scene.autoRotate = widget.app.save.autoRotate;
     _scene.colorblind = widget.app.save.colorblindMode;
@@ -166,8 +168,13 @@ class _GameScreenState extends State<GameScreen>
     }
     if (outcome.targetCompleted) _playSound('coin');
     _afterCollect(outcome);
+    _persistRun();
     if (outcome.won) _onWon();
     setState(() {});
+  }
+
+  void _persistRun() {
+    widget.app.setRunState(_controller.snapshotRun());
   }
 
   void _handleTap(Offset local) {
@@ -354,6 +361,7 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _onWon() async {
     if (_wonShown) return;
     _wonShown = true;
+    widget.app.setRunState(null);
     _dialogOpen = true;
     _playSound('win');
     _buzz(Haptic.heavy);
@@ -460,11 +468,13 @@ class _GameScreenState extends State<GameScreen>
           _controller.clearHint();
           _scene.setHint(null);
           _ensureCellKeys();
+          _persistRun();
           setState(() {});
           return;
         case FailAction.quit:
         case null:
           widget.app.loseLevel();
+          widget.app.setRunState(null);
           if (mounted) Navigator.of(context).pop();
           return;
       }
@@ -484,6 +494,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _restart() {
+    widget.app.setRunState(null);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) =>
@@ -531,6 +542,7 @@ class _GameScreenState extends State<GameScreen>
         );
         if (confirmed && mounted) {
           if (_controller.hasMoves) widget.app.loseLevel();
+          widget.app.setRunState(null);
           Navigator.of(context).pop();
         }
       case PauseAction.resume:
@@ -610,6 +622,7 @@ class _GameScreenState extends State<GameScreen>
     if (!ok) return;
     if (booster == Booster.addColumn) _ensureCellKeys();
     _finishBooster(type);
+    _persistRun();
     if (_controller.status == GameStatus.won) {
       _onWon();
     } else if (_controller.status == GameStatus.lost) {

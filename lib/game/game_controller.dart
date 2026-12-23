@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -398,6 +399,76 @@ class GameController extends ChangeNotifier {
     _addColumn();
     status = GameStatus.playing;
     notifyListeners();
+  }
+
+  /// Serializes a level in progress, or null when it cannot be resumed.
+  String? snapshotRun() {
+    if (status != GameStatus.playing) return null;
+    return jsonEncode({
+      'level': levelNumber,
+      'super': superMode,
+      'cells': [
+        for (final c in cells) {'yarns': c.yarns, 'locked': c.locked},
+      ],
+      'pieces': [for (final s in level.surfaces) s.piecesLeft],
+      'active': [for (final s in level.surfaces) s.active],
+      'targets': [
+        for (final t in targets) {'color': t.colorId, 'filled': t.filled},
+      ],
+      'boosters': boostersUsed,
+      'revive': reviveCount,
+      'cleared': clearedGroups,
+      'bonus': bonusCoins,
+    });
+  }
+
+  /// Restores a run saved by [snapshotRun]. Returns false when it does not
+  /// fit this level.
+  bool restoreRun(String state) {
+    try {
+      final data = jsonDecode(state) as Map<String, dynamic>;
+      if (data['level'] != levelNumber || data['super'] != superMode) {
+        return false;
+      }
+      final cellsJson = (data['cells'] as List).cast<Map<String, dynamic>>();
+      final pieces = (data['pieces'] as List).cast<int>();
+      final active = (data['active'] as List).cast<bool>();
+      if (cellsJson.length != cells.length ||
+          pieces.length != level.surfaces.length ||
+          active.length != level.surfaces.length) {
+        return false;
+      }
+      for (var i = 0; i < cells.length; i++) {
+        final c = cellsJson[i];
+        final yarns = (c['yarns'] as List).cast<int>();
+        if (yarns.length > cells[i].capacity) return false;
+        cells[i].yarns
+          ..clear()
+          ..addAll(yarns);
+        cells[i].locked = c['locked'] as bool;
+      }
+      for (var i = 0; i < level.surfaces.length; i++) {
+        final s = level.surfaces[i];
+        if (pieces[i] < 0 || pieces[i] > s.piecesTotal) return false;
+        s
+          ..piecesLeft = pieces[i]
+          ..active = active[i];
+      }
+      final targetsJson = (data['targets'] as List)
+          .cast<Map<String, dynamic>>();
+      for (var i = 0; i < targets.length && i < targetsJson.length; i++) {
+        targets[i]
+          ..colorId = targetsJson[i]['color'] as int
+          ..filled = targetsJson[i]['filled'] as int;
+      }
+      boostersUsed = data['boosters'] as int? ?? 0;
+      reviveCount = data['revive'] as int? ?? 0;
+      clearedGroups = data['cleared'] as int? ?? 0;
+      bonusCoins = data['bonus'] as int? ?? 0;
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Adds one column, respecting the maximum. Returns true when added.

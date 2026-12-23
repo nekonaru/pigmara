@@ -51,6 +51,32 @@ void main() {
     expect(find.textContaining('Tap a wool piece'), findsOneWidget);
   });
 
+  test('a level in progress round trips through the save', () {
+    final a = GameController(3);
+    final surface = a.level.surfaces.firstWhere((s) => s.active && !s.isGone);
+    a.tapSurface(surface.id);
+    final state = a.snapshotRun();
+    expect(state, isNotNull);
+    final b = GameController(3);
+    expect(b.restoreRun(state!), isTrue);
+    expect(b.piecesLeft, a.piecesLeft);
+    for (var i = 0; i < a.cells.length; i++) {
+      expect(b.cells[i].yarns, a.cells[i].yarns);
+      expect(b.cells[i].locked, a.cells[i].locked);
+    }
+  });
+
+  test('a run from another level is ignored', () {
+    final state = GameController(1).snapshotRun();
+    expect(state, isNotNull);
+    expect(GameController(2).restoreRun(state!), isFalse);
+  });
+
+  test('a finished level has no run to save', () {
+    final controller = GameController(1)..status = GameStatus.won;
+    expect(controller.snapshotRun(), isNull);
+  });
+
   test('a level counts moves once a piece is collected', () {
     final controller = GameController(1);
     expect(controller.hasMoves, isFalse);
@@ -66,6 +92,28 @@ void main() {
     final cobalt = woolPalette.firstWhere((c) => c.name == 'Cobalt').color;
     expect(inkFor(snow), isNot(Colors.white));
     expect(inkFor(cobalt), Colors.white);
+  });
+
+  testWidgets('game screen resumes a saved run', (tester) async {
+    final app = AppState();
+    final controller = GameController(1);
+    final surface = controller.level.surfaces.firstWhere(
+      (s) => s.active && !s.isGone,
+    );
+    controller.tapSurface(surface.id);
+    app.save.runState = controller.snapshotRun();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PigTheme.theme(),
+        home: GameScreen(app: app, levelNumber: 1),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    final views = tester.widgetList<StockroomCellView>(
+      find.byType(StockroomCellView),
+    );
+    final yarns = views.fold<int>(0, (sum, v) => sum + v.cell.yarns.length);
+    expect(yarns, greaterThan(0), reason: 'the saved stockroom came back');
   });
 
   test('crazy levels start with junk yarn in the stockroom', () {

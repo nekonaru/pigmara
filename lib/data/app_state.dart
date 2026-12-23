@@ -721,6 +721,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
+  /// Stores the level in progress so a system kill does not lose it.
+  void setRunState(String? state) {
+    if (save.runState == state) return;
+    save.runState = state;
+    _commit();
+  }
+
   void resetProgress() {
     save = SaveGame();
     unawaited(NativeBridge.setMusic(save.musicOn));
