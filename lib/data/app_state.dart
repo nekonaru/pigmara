@@ -357,10 +357,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   int get currentRaceStart =>
       raceEventStart(DateTime.now().millisecondsSinceEpoch);
 
-  bool get raceRewardPending =>
-      save.raceStartAt != 0 &&
-      save.raceStartAt != currentRaceStart &&
-      save.raceSettledAt < save.raceStartAt;
+  bool get raceRewardPending => save.pendingRaceStart != 0;
 
   void _ensureRaceEvent() {
     if (save.raceStartAt == 0) {
@@ -368,8 +365,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       save.racePoints = 0;
       return;
     }
-    if (save.raceStartAt != currentRaceStart &&
-        save.raceSettledAt >= save.raceStartAt) {
+    if (save.raceStartAt != currentRaceStart) {
+      // Park the finished event so its reward survives the new one.
+      save.pendingRaceStart = save.raceStartAt;
+      save.pendingRacePoints = save.racePoints;
       save.raceStartAt = currentRaceStart;
       save.racePoints = 0;
     }
@@ -395,10 +394,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   int get pendingRaceRank {
     if (!raceRewardPending) return 0;
     final finals = raceRivalPoints(
-      save.raceStartAt,
-      save.raceStartAt + raceEventDurationMs,
+      save.pendingRaceStart,
+      save.pendingRaceStart + raceEventDurationMs,
     );
-    var rank = 1 + finals.where((p) => p > save.racePoints).length;
+    var rank = 1 + finals.where((p) => p > save.pendingRacePoints).length;
     return rank;
   }
 
@@ -407,9 +406,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final rank = pendingRaceRank;
     final coins = raceRankCoins[(rank - 1).clamp(0, raceRankCoins.length - 1)];
     save.coins += coins;
-    save.raceSettledAt = save.raceStartAt;
-    save.raceStartAt = currentRaceStart;
-    save.racePoints = 0;
+    save.pendingRaceStart = 0;
+    save.pendingRacePoints = 0;
     _commit();
   }
 

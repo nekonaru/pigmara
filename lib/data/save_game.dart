@@ -49,7 +49,8 @@ class SaveGame {
   // Ocean Race event.
   int raceStartAt = 0;
   int racePoints = 0;
-  int raceSettledAt = 0;
+  int pendingRaceStart = 0;
+  int pendingRacePoints = 0;
 
   // Rotating shop offers.
   bool starterPackBought = false;
@@ -107,7 +108,8 @@ class SaveGame {
     'questClaimed': questClaimed,
     'raceStartAt': raceStartAt,
     'racePoints': racePoints,
-    'raceSettledAt': raceSettledAt,
+    'pendingRaceStart': pendingRaceStart,
+    'pendingRacePoints': pendingRacePoints,
     'starterPackBought': starterPackBought,
     'specialDealAt': specialDealAt,
     'lastChooseAtLevel': lastChooseAtLevel,
@@ -213,7 +215,8 @@ class SaveGame {
     g.questClaimed = asList<String>('questClaimed');
     g.raceStartAt = asInt('raceStartAt', 0);
     g.racePoints = asInt('racePoints', 0).clamp(0, 999999);
-    g.raceSettledAt = asInt('raceSettledAt', 0);
+    g.pendingRaceStart = asInt('pendingRaceStart', 0);
+    g.pendingRacePoints = asInt('pendingRacePoints', 0);
     g.starterPackBought = asBool('starterPackBought', false);
     g.specialDealAt = asInt('specialDealAt', 0);
     g.lastChooseAtLevel = asInt('lastChooseAtLevel', 0).clamp(0, 999999);

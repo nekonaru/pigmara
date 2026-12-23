@@ -14,7 +14,7 @@ void main() {
       ..questClaimed = ['pops']
       ..raceStartAt = 123
       ..racePoints = 42
-      ..raceSettledAt = 100
+      ..pendingRaceStart = 100
       ..starterPackBought = true
       ..specialDealAt = 999
       ..lastChooseAtLevel = 10
@@ -30,7 +30,7 @@ void main() {
     expect(h.questClaimed, ['pops']);
     expect(h.raceStartAt, 123);
     expect(h.racePoints, 42);
-    expect(h.raceSettledAt, 100);
+    expect(h.pendingRaceStart, 100);
     expect(h.starterPackBought, true);
     expect(h.specialDealAt, 999);
     expect(h.lastChooseAtLevel, 10);
@@ -124,12 +124,12 @@ void main() {
     expect(raceEventStart(start + 12345), raceEventStart(start + 12345));
   });
 
-  test('new race events reset only after settling', () {
+  test('a finished race is parked and paid after the event rolls over', () {
     final app = AppState();
     final now = DateTime.now().millisecondsSinceEpoch;
     app.save.raceStartAt = raceEventStart(now) - raceEventDurationMs;
     app.save.racePoints = 77;
-    app.save.raceSettledAt = 0;
+    app.raceStandings; // rolls the event over
     expect(app.raceRewardPending, isTrue);
     final rank = app.pendingRaceRank;
     expect(rank, inInclusiveRange(1, 8));
