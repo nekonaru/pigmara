@@ -1697,27 +1697,34 @@ class _ZoomSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RotatedBox(
-      quarterTurns: 3,
-      child: SizedBox(
-        width: 110,
-        child: SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 3,
-            activeTrackColor: PigTheme.cocoa.withValues(alpha: 0.25),
-            inactiveTrackColor: PigTheme.cocoa.withValues(alpha: 0.08),
-            thumbColor: Colors.white,
-            overlayShape: SliderComponentShape.noOverlay,
-            thumbShape: const RoundSliderThumbShape(
-              enabledThumbRadius: 8,
-              elevation: 2,
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: RotatedBox(
+        quarterTurns: 3,
+        child: SizedBox(
+          width: 110,
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+              activeTrackColor: PigTheme.coral.withValues(alpha: 0.55),
+              inactiveTrackColor: PigTheme.cocoa.withValues(alpha: 0.14),
+              thumbColor: PigTheme.coral,
+              overlayShape: SliderComponentShape.noOverlay,
+              thumbShape: const RoundSliderThumbShape(
+                enabledThumbRadius: 8,
+                elevation: 2,
+              ),
             ),
-          ),
-          child: Slider(
-            value: value.clamp(0.7, 1.6),
-            min: 0.7,
-            max: 1.6,
-            onChanged: onChanged,
+            child: Slider(
+              value: value.clamp(0.7, 1.6),
+              min: 0.7,
+              max: 1.6,
+              onChanged: onChanged,
+            ),
           ),
         ),
       ),
