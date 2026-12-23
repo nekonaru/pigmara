@@ -7,6 +7,7 @@ import 'package:pigmara/ui/game/bonus_level_screen.dart';
 import 'package:pigmara/ui/game/game_popups.dart';
 import 'package:pigmara/ui/game/game_screen.dart';
 import 'package:pigmara/ui/game/stage_theme.dart';
+import 'package:pigmara/ui/widgets/mascot.dart';
 import 'package:pigmara/ui/game/stockroom.dart';
 import 'package:pigmara/ui/theme.dart';
 
@@ -216,6 +217,18 @@ void main() {
     expect(stageThemeFor(20), isNot(stageThemeFor(21)));
     expect(stageThemeFor(1), stageThemeFor(81));
     expect(stageThemeFor(5).dots, hasLength(6));
+  });
+
+  testWidgets('the mascot paints every mood', (tester) async {
+    for (final mood in MascotMood.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ChameleonMascot(mood: mood)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('coin rush holds the system back button', (tester) async {

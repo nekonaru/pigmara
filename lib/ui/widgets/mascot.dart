@@ -4,12 +4,20 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
+/// How the mascot feels, which changes its eyes and mouth.
+enum MascotMood { happy, celebrate, worried }
+
 /// Pigmara's mascot: a color-shifting chameleon lounging on a yarn ball.
 /// Pure vector drawing, animated through a slow hue cycle.
 class ChameleonMascot extends StatefulWidget {
-  const ChameleonMascot({super.key, this.size = 200});
+  const ChameleonMascot({
+    super.key,
+    this.size = 200,
+    this.mood = MascotMood.happy,
+  });
 
   final double size;
+  final MascotMood mood;
 
   @override
   State<ChameleonMascot> createState() => _ChameleonMascotState();
@@ -45,18 +53,20 @@ class _ChameleonMascotState extends State<ChameleonMascot>
       height: widget.size,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (context, _) =>
-            CustomPaint(painter: _ChameleonPainter(_controller.value)),
+        builder: (context, _) => CustomPaint(
+          painter: _ChameleonPainter(_controller.value, widget.mood),
+        ),
       ),
     );
   }
 }
 
 class _ChameleonPainter extends CustomPainter {
-  _ChameleonPainter(this.t);
+  _ChameleonPainter(this.t, this.mood);
 
   /// 0..1 hue cycle position.
   final double t;
+  final MascotMood mood;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -226,25 +236,86 @@ class _ChameleonPainter extends CustomPainter {
     // Eye turret and eye.
     fill.color = bodyDark;
     canvas.drawCircle(const Offset(150, 86), 13, fill);
-    fill.color = Colors.white;
-    canvas.drawCircle(const Offset(150, 86), 10.5, fill);
-    fill.color = const Color(0xFF43291F);
-    canvas.drawCircle(const Offset(152, 86), 5.6, fill);
-    fill.color = Colors.white;
-    canvas.drawCircle(const Offset(153.6, 84), 1.8, fill);
+    final eyeInk = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFF43291F);
+    switch (mood) {
+      case MascotMood.celebrate:
+        // A happy squint.
+        canvas.drawArc(
+          Rect.fromCenter(center: const Offset(150, 88), width: 18, height: 14),
+          0,
+          math.pi,
+          false,
+          eyeInk,
+        );
+      case MascotMood.worried:
+        fill.color = Colors.white;
+        canvas.drawCircle(const Offset(150, 86), 10.5, fill);
+        fill.color = const Color(0xFF43291F);
+        canvas.drawCircle(const Offset(148, 82), 5.2, fill);
+        canvas.drawArc(
+          Rect.fromCenter(center: const Offset(150, 71), width: 16, height: 8),
+          math.pi * 1.15,
+          math.pi * 0.7,
+          false,
+          eyeInk,
+        );
+      case MascotMood.happy:
+        fill.color = Colors.white;
+        canvas.drawCircle(const Offset(150, 86), 10.5, fill);
+        fill.color = const Color(0xFF43291F);
+        canvas.drawCircle(const Offset(152, 86), 5.6, fill);
+        fill.color = Colors.white;
+        canvas.drawCircle(const Offset(153.6, 84), 1.8, fill);
+    }
 
     // Smile.
-    canvas.drawArc(
-      Rect.fromCenter(center: const Offset(168, 106), width: 20, height: 12),
-      0.25,
-      1.5,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round
-        ..color = PigTheme.cocoa,
-    );
+    final mouth = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..color = PigTheme.cocoa;
+    switch (mood) {
+      case MascotMood.happy:
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: const Offset(168, 106),
+            width: 20,
+            height: 12,
+          ),
+          0.25,
+          1.5,
+          false,
+          mouth,
+        );
+      case MascotMood.celebrate:
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: const Offset(168, 104),
+            width: 24,
+            height: 20,
+          ),
+          0.15,
+          math.pi - 0.3,
+          true,
+          mouth,
+        );
+      case MascotMood.worried:
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: const Offset(168, 112),
+            width: 18,
+            height: 10,
+          ),
+          math.pi + 0.4,
+          1.4,
+          false,
+          mouth,
+        );
+    }
 
     // Nostril.
     fill.color = PigTheme.cocoa.withValues(alpha: 0.7);
@@ -279,5 +350,5 @@ class _ChameleonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ChameleonPainter oldDelegate) =>
-      oldDelegate.t != t;
+      oldDelegate.t != t || oldDelegate.mood != mood;
 }

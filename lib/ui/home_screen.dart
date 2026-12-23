@@ -231,7 +231,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const ChameleonMascot(size: 230),
+                            ChameleonMascot(
+                              size: 230,
+                              mood: save.hearts == 0
+                                  ? MascotMood.worried
+                                  : MascotMood.happy,
+                            ),
                             LText('Pigmara', style: titleStyle(size: 46)),
                             const SizedBox(height: 4),
                             LText(

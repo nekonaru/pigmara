@@ -118,7 +118,7 @@ class WinPopup extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
               child: StaggeredColumn(
                 children: [
-                  const ChameleonMascot(size: 96),
+                  const ChameleonMascot(size: 96, mood: MascotMood.celebrate),
                   const SizedBox(height: 4),
                   LText(
                     'LEVEL $level CLEARED',
