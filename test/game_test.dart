@@ -77,6 +77,32 @@ void main() {
     expect(controller.snapshotRun(), isNull);
   });
 
+  test('undo restores the last move', () {
+    final controller = GameController(1);
+    final surface = controller.level.surfaces.firstWhere(
+      (s) => s.active && !s.isGone,
+    );
+    final before = controller.piecesLeft;
+    expect(controller.canUndo, isFalse);
+    controller.tapSurface(surface.id);
+    expect(controller.canUndo, isTrue);
+    controller.undo();
+    expect(controller.piecesLeft, before);
+    expect(controller.cells.every((c) => c.yarns.isEmpty), isTrue);
+    expect(controller.canUndo, isFalse);
+    expect(controller.status, GameStatus.playing);
+  });
+
+  test('a booster clears the undo step', () {
+    final controller = GameController(1);
+    final surface = controller.level.surfaces.firstWhere(
+      (s) => s.active && !s.isGone,
+    );
+    controller.tapSurface(surface.id);
+    controller.addColumn();
+    expect(controller.canUndo, isFalse);
+  });
+
   test('a level counts moves once a piece is collected', () {
     final controller = GameController(1);
     expect(controller.hasMoves, isFalse);

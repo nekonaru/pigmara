@@ -221,6 +221,7 @@ class GameController extends ChangeNotifier {
       notifyListeners();
       return null;
     }
+    _remember();
     return _collect(surface, cellIndex);
   }
 
@@ -231,6 +232,7 @@ class GameController extends ChangeNotifier {
     if (!surface.active || surface.isGone) return null;
     if (cellIndex < 0 || cellIndex >= cells.length) return null;
     if (!cells[cellIndex].canAccept(surface.colorId)) return null;
+    _remember();
     return _collect(surface, cellIndex);
   }
 
@@ -326,6 +328,7 @@ class GameController extends ChangeNotifier {
 
   bool addColumn() {
     if (status != GameStatus.playing) return false;
+    _undo = null;
     // Unlock a locked cell first, then add a brand new cell.
     for (final c in cells) {
       if (c.locked) {
@@ -346,6 +349,7 @@ class GameController extends ChangeNotifier {
 
   bool clearColumn() {
     if (status != GameStatus.playing) return false;
+    _undo = null;
     var any = false;
     for (final c in cells) {
       if (c.yarns.isNotEmpty) any = true;
@@ -360,6 +364,7 @@ class GameController extends ChangeNotifier {
   List<TapOutcome> scissors() {
     final outcomes = <TapOutcome>[];
     if (status != GameStatus.playing) return outcomes;
+    _undo = null;
     // Pick the color with most remaining pieces and collect up to three
     // through the normal placement path (active surfaces only).
     final remaining = remainingByColor;
@@ -392,12 +397,64 @@ class GameController extends ChangeNotifier {
   void revive() {
     if (status != GameStatus.lost) return;
     reviveCount++;
+    _undo = null;
     // A second chance: clear the stockroom and open a fresh column.
     for (final c in cells) {
       c.yarns.clear();
     }
     _addColumn();
     status = GameStatus.playing;
+    notifyListeners();
+  }
+
+  _UndoState? _undo;
+
+  bool get canUndo => _undo != null;
+
+  void _remember() {
+    _undo = _UndoState(
+      cellYarns: [for (final c in cells) List<int>.of(c.yarns)],
+      cellLocked: [for (final c in cells) c.locked],
+      piecesLeft: [for (final s in level.surfaces) s.piecesLeft],
+      active: [for (final s in level.surfaces) s.active],
+      targetColors: [for (final t in targets) t.colorId],
+      targetFilled: [for (final t in targets) t.filled],
+      boostersUsed: boostersUsed,
+      reviveCount: reviveCount,
+      clearedGroups: clearedGroups,
+      bonusCoins: bonusCoins,
+    );
+  }
+
+  /// Steps back one collected strand. Only one step is kept.
+  void undo() {
+    final u = _undo;
+    if (u == null) return;
+    while (cells.length > u.cellYarns.length) {
+      cells.removeLast();
+    }
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].yarns
+        ..clear()
+        ..addAll(u.cellYarns[i]);
+      cells[i].locked = u.cellLocked[i];
+    }
+    for (var i = 0; i < level.surfaces.length; i++) {
+      level.surfaces[i]
+        ..piecesLeft = u.piecesLeft[i]
+        ..active = u.active[i];
+    }
+    for (var i = 0; i < targets.length; i++) {
+      targets[i]
+        ..colorId = u.targetColors[i]
+        ..filled = u.targetFilled[i];
+    }
+    boostersUsed = u.boostersUsed;
+    reviveCount = u.reviveCount;
+    clearedGroups = u.clearedGroups;
+    bonusCoins = u.bonusCoins;
+    status = GameStatus.playing;
+    _undo = null;
     notifyListeners();
   }
 
@@ -479,4 +536,30 @@ class GameController extends ChangeNotifier {
     cells.add(QueueCell(id: cells.length));
     return true;
   }
+}
+
+class _UndoState {
+  _UndoState({
+    required this.cellYarns,
+    required this.cellLocked,
+    required this.piecesLeft,
+    required this.active,
+    required this.targetColors,
+    required this.targetFilled,
+    required this.boostersUsed,
+    required this.reviveCount,
+    required this.clearedGroups,
+    required this.bonusCoins,
+  });
+
+  final List<List<int>> cellYarns;
+  final List<bool> cellLocked;
+  final List<int> piecesLeft;
+  final List<bool> active;
+  final List<int> targetColors;
+  final List<int> targetFilled;
+  final int boostersUsed;
+  final int reviveCount;
+  final int clearedGroups;
+  final int bonusCoins;
 }

@@ -177,6 +177,13 @@ class _GameScreenState extends State<GameScreen>
     widget.app.setRunState(_controller.snapshotRun());
   }
 
+  void _undo() {
+    if (!_controller.canUndo) return;
+    _controller.undo();
+    _persistRun();
+    setState(() {});
+  }
+
   void _handleTap(Offset local) {
     if (_dialogOpen || _controller.status != GameStatus.playing) return;
     final sid = WoolPicker.pick(
@@ -803,6 +810,12 @@ class _GameScreenState extends State<GameScreen>
           Row(
             children: [
               _RoundIconButton(icon: Icons.pause_rounded, onTap: _openPause),
+              const SizedBox(width: 8),
+              _RoundIconButton(
+                icon: Icons.undo_rounded,
+                onTap: _undo,
+                enabled: _controller.canUndo,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Container(
@@ -1301,33 +1314,42 @@ class _ColorChip extends StatelessWidget {
 }
 
 class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap});
+  const _RoundIconButton({
+    required this.icon,
+    required this.onTap,
+    this.enabled = true,
+  });
 
   final IconData icon;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Semantics(
         button: true,
+        enabled: enabled,
         label: _labelFor(icon),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: PigTheme.coral,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: PigTheme.coralDark.withValues(alpha: 0.4),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: PigTheme.coral,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: PigTheme.coralDark.withValues(alpha: 0.4),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 24),
           ),
-          child: Icon(icon, color: Colors.white, size: 24),
         ),
       ),
     );
@@ -1335,6 +1357,7 @@ class _RoundIconButton extends StatelessWidget {
 
   static String _labelFor(IconData icon) {
     if (icon == Icons.pause_rounded) return 'Pause';
+    if (icon == Icons.undo_rounded) return 'Undo';
     return 'Button';
   }
 }
