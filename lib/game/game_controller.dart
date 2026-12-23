@@ -209,6 +209,13 @@ class GameController extends ChangeNotifier {
     return true;
   }
 
+  /// True when only one open column is left, so the next color can jam.
+  bool get isDanger {
+    if (status != GameStatus.playing) return false;
+    final empty = cells.where((c) => !c.locked && c.isEmpty).length;
+    return empty <= 1;
+  }
+
   TapOutcome? tapSurface(int surfaceId) {
     if (status != GameStatus.playing) return null;
     final surface = level.surfaces[surfaceId];

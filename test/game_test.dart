@@ -103,6 +103,16 @@ void main() {
     expect(controller.canUndo, isFalse);
   });
 
+  test('the last empty column counts as danger', () {
+    final controller = GameController(1);
+    expect(controller.isDanger, isFalse);
+    final open = controller.cells.where((c) => !c.locked).toList();
+    for (var i = 0; i < open.length - 1; i++) {
+      open[i].yarns.add(0);
+    }
+    expect(controller.isDanger, isTrue);
+  });
+
   test('a level counts moves once a piece is collected', () {
     final controller = GameController(1);
     expect(controller.hasMoves, isFalse);

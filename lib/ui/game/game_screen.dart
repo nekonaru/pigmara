@@ -105,7 +105,10 @@ class _GameScreenState extends State<GameScreen>
     final step = dt.clamp(0.0, 0.1);
     if (!_dialogOpen) {
       _scene.needsFrames =
-          _showTutorial || _flights.isNotEmpty || _bursts.isNotEmpty;
+          _showTutorial ||
+          _controller.isDanger ||
+          _flights.isNotEmpty ||
+          _bursts.isNotEmpty;
       _scene.tick(step);
     }
     // Turntable inertia after a swipe, in radians per second.
@@ -1026,6 +1029,33 @@ class _GameScreenState extends State<GameScreen>
                 right: 10,
                 top: 8,
                 child: _HintBadge(text: 'Look for a glowing patch'),
+              ),
+            if (_controller.isDanger)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _scene,
+                    builder: (context, _) {
+                      final pulse = 0.5 + 0.5 * math.sin(_scene.clock * 6);
+                      final shake = math.sin(_scene.clock * 40) * 1.2;
+                      return Transform.translate(
+                        offset: Offset(shake, 0),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(
+                              color: PigTheme.coral.withValues(
+                                alpha: 0.20 + 0.35 * pulse,
+                              ),
+                              width: 3,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             if (_showTutorial)
               Positioned.fill(
