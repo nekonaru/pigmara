@@ -636,9 +636,27 @@ class WoolPicker {
     final ox = origin.x, oy = origin.y, oz = origin.z;
     final rdx = dir.x, rdy = dir.y, rdz = dir.z;
 
+    // Reject surfaces whose bounding sphere the ray misses. The sphere holds
+    // every vertex, so this never changes which triangle wins.
+    final bounds = _boundsFor(level);
+    final couldHit = List<bool>.filled(surfaces.length, false);
+    for (var i = 0; i < surfaces.length; i++) {
+      final s = surfaces[i];
+      if (!s.active || s.isGone) continue;
+      final r = bounds[i] + 1e-4;
+      final sx = ox - s.center.x, sy = oy - s.center.y, sz = oz - s.center.z;
+      final b = sx * rdx + sy * rdy + sz * rdz;
+      final c = sx * sx + sy * sy + sz * sz - r * r;
+      if (c > 0 && b > 0) continue;
+      if (b * b - c < 0) continue;
+      couldHit[i] = true;
+    }
+
     // Inlined Moller-Trumbore, no allocations per triangle.
     for (var t = 0; t < triCount; t++) {
-      final surface = surfaces[level.surfaceOfTriangle[t]];
+      final sid = level.surfaceOfTriangle[t];
+      if (sid < 0 || !couldHit[sid]) continue;
+      final surface = surfaces[sid];
       if (!surface.active || surface.isGone) continue;
       final ax = pos[t * 9], ay = pos[t * 9 + 1], az = pos[t * 9 + 2];
       final e1x = pos[t * 9 + 3] - ax;
@@ -669,5 +687,30 @@ class WoolPicker {
       }
     }
     return bestSurface;
+  }
+
+  /// Longest vertex distance from each surface center, computed once per
+  /// level and cached weakly.
+  static final Expando<Float64List> _surfaceBounds = Expando<Float64List>();
+
+  static Float64List _boundsFor(WoolLevel level) {
+    final cached = _surfaceBounds[level];
+    if (cached != null) return cached;
+    final out = Float64List(level.surfaces.length);
+    final pos = level.positions;
+    for (var t = 0; t < level.surfaceOfTriangle.length; t++) {
+      final sid = level.surfaceOfTriangle[t];
+      if (sid < 0) continue;
+      final s = level.surfaces[sid];
+      for (var v = 0; v < 3; v++) {
+        final dx = pos[t * 9 + v * 3] - s.center.x;
+        final dy = pos[t * 9 + v * 3 + 1] - s.center.y;
+        final dz = pos[t * 9 + v * 3 + 2] - s.center.z;
+        final d = math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d > out[sid]) out[sid] = d;
+      }
+    }
+    _surfaceBounds[level] = out;
+    return out;
   }
 }
