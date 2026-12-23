@@ -8,6 +8,7 @@ import 'game/level_loading_screen.dart';
 import 'meta/battle_pass_screen.dart';
 import 'meta/cards_screen.dart';
 import 'meta/daily_reward_dialog.dart';
+import 'meta/gallery_screen.dart';
 import 'meta/level_select_screen.dart';
 import 'navigation.dart';
 import 'meta/ocean_race_screen.dart';
@@ -315,6 +316,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               dailyPuzzle: true,
                             ),
                           ),
+                        ),
+                        const SizedBox(width: 14),
+                        QuickAction(
+                          icon: Icons.palette_rounded,
+                          label: 'Gallery',
+                          color: PigTheme.honey,
+                          onTap: () => _push(GalleryScreen(app: app)),
                         ),
                       ],
                     ),
