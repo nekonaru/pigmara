@@ -5,6 +5,8 @@ import 'package:pigmara/data/live_ops.dart';
 import 'package:pigmara/game/game_controller.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('hearts', () {
     test('one heart regenerates per interval', () {
       final app = AppState();
