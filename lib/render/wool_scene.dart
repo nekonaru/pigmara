@@ -465,6 +465,7 @@ class WoolPainter extends CustomPainter {
         BlendMode.srcOver,
         Paint()..color = _outlineColor,
       );
+      outlineVertices.dispose();
     }
 
     final positions = Float32List.sublistView(_posOut, 0, visible * 6);
