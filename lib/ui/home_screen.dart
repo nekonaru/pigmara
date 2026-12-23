@@ -193,6 +193,35 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                  if (app.saveWarning != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PigTheme.coral.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            color: PigTheme.coral,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              app.saveWarning!,
+                              style: bodyStyle(size: 11),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   Expanded(
                     child: Center(
                       child: FittedBox(

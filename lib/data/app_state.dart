@@ -16,6 +16,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   SaveGame save = SaveGame();
   bool loaded = false;
+
+  /// Non null when progress is being written somewhere temporary.
+  String? saveWarning;
+
   File? _file;
   Timer? _heartTimer;
   Future<void> _writeQueue = Future<void>.value();
@@ -24,8 +28,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   static const Duration heartInterval = Duration(minutes: 20);
 
   Future<void> load() async {
-    final dir = _saveDirOverride?.path ?? await NativeBridge.saveDirectory();
-    final base = dir ?? Directory.systemTemp.path;
+    final dir = _saveDirOverride ?? await _resolveSaveDir();
+    if (dir == null) {
+      saveWarning = 'Progress cannot be saved on this device right now.';
+    }
+    final base = dir?.path ?? Directory.systemTemp.path;
     _file = File('$base/pigmara_save.json');
     try {
       if (await _file!.exists()) {
@@ -58,6 +65,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     loaded = true;
     notifyListeners();
     if (save.musicOn) unawaited(NativeBridge.setMusic(true));
+  }
+
+  /// Asks the platform for a persistent directory, with retries.
+  Future<Directory?> _resolveSaveDir() async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final path = await NativeBridge.saveDirectory();
+      if (path != null) return Directory(path);
+    }
+    return null;
   }
 
   /// Runs the time based updates (hearts, quest day). The timer calls it too.

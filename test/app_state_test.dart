@@ -309,6 +309,13 @@ void main() {
     expect(app.save.playerName, 'Player');
   });
 
+  test('warns when the save directory is unavailable', () async {
+    final app = AppState();
+    addTearDown(app.dispose);
+    await app.load();
+    expect(app.saveWarning, isNotNull);
+  });
+
   test('a recovered backup replaces the corrupt save', () async {
     final dir = await Directory.systemTemp.createTemp('pigmara_save_test');
     addTearDown(() async {
