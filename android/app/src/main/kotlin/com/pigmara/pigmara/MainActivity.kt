@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
     private var soundPool: SoundPool? = null
     private val soundIds = HashMap<String, Int>()
     private var musicPlayer: MediaPlayer? = null
+    private var musicPrepared = false
     private var musicWanted = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -96,14 +97,19 @@ class MainActivity : FlutterActivity() {
                             )
                             isLooping = true
                             setVolume(0.5f, 0.5f)
-                            prepare()
+                            setOnPreparedListener {
+                                musicPrepared = true
+                                if (musicWanted) it.start()
+                            }
+                            prepareAsync()
                         }
                     }
                 } catch (_: Exception) {
                     return
                 }
+            } else if (musicPrepared) {
+                musicPlayer?.start()
             }
-            musicPlayer?.start()
         } else {
             musicPlayer?.pause()
         }
@@ -116,12 +122,13 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (musicWanted) musicPlayer?.start()
+        if (musicWanted && musicPrepared) musicPlayer?.start()
     }
 
     override fun onDestroy() {
         musicPlayer?.release()
         musicPlayer = null
+        musicPrepared = false
         soundPool?.release()
         soundPool = null
         super.onDestroy()
